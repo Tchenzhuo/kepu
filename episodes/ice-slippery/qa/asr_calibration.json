@@ -1,0 +1,275 @@
+[
+ {
+  "kind": "real",
+  "id": "l01",
+  "expected": "你一脚踩上结冰的路面",
+  "heard": "你一脚踩上结冰的露面。",
+  "lp_exp": -2.39,
+  "lp_heard": -2.57,
+  "delta": -0.18,
+  "same": false
+ },
+ {
+  "kind": "real",
+  "id": "l02",
+  "expected": "还没站稳 脚下就溜了出去",
+  "heard": "还没站稳,脚下就溜了出去。",
+  "lp_exp": -2.61,
+  "lp_heard": -2.61,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "real",
+  "id": "l03",
+  "expected": "冰 为什么这么滑？",
+  "heard": "冰﹑为什么这么滑﹑",
+  "lp_exp": -2.99,
+  "lp_heard": -2.99,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "real",
+  "id": "l04",
+  "expected": "流传最广的说法是 压力把冰压化了",
+  "heard": "流传最广的说法是 压力把冰压化。",
+  "lp_exp": -7.9,
+  "lp_heard": -3.1,
+  "delta": 4.8,
+  "same": false
+ },
+ {
+  "kind": "real",
+  "id": "l05",
+  "expected": "可是算一算",
+  "heard": "可是算一算。",
+  "lp_exp": -0.15,
+  "lp_heard": -0.15,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "real",
+  "id": "l06",
+  "expected": "一个人单脚站在冰上",
+  "heard": "一个人单脚站在冰上。",
+  "lp_exp": -0.66,
+  "lp_heard": -0.66,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "real",
+  "id": "l07",
+  "expected": "熔点只会降低大约千分之三度",
+  "heard": "容点只会降低大约千分之三度。",
+  "lp_exp": -6.78,
+  "lp_heard": -5.68,
+  "delta": 1.1,
+  "same": false
+ },
+ {
+  "kind": "real",
+  "id": "l08",
+  "expected": "可零下十几度的冰面 照样能让人摔跤",
+  "heard": "可临下十几度的冰面照样能让人衰焦。",
+  "lp_exp": -5.35,
+  "lp_heard": -2.87,
+  "delta": 2.48,
+  "same": false
+ },
+ {
+  "kind": "real",
+  "id": "l09",
+  "expected": "1850年 伦敦",
+  "heard": "1850年 伦敦",
+  "lp_exp": -6.21,
+  "lp_heard": -6.21,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "real",
+  "id": "l10",
+  "expected": "法拉第把两块冰贴在一起",
+  "heard": "法拉蒂把两块冰贴在一起。",
+  "lp_exp": -5.88,
+  "lp_heard": -2.49,
+  "delta": 3.39,
+  "same": false
+ },
+ {
+  "kind": "real",
+  "id": "l11",
+  "expected": "它们竟然冻成了一块",
+  "heard": "他们竟然动成了一块。",
+  "lp_exp": -7.93,
+  "lp_heard": -1.03,
+  "delta": 6.9,
+  "same": false
+ },
+ {
+  "kind": "real",
+  "id": "l12",
+  "expected": "他猜冰的表面 本来就裹着一层像水的膜",
+  "heard": "他猜兵的表面本来就裹着一层象水的膜。",
+  "lp_exp": -5.44,
+  "lp_heard": -4.15,
+  "delta": 1.29,
+  "same": false
+ },
+ {
+  "kind": "real",
+  "id": "l13",
+  "expected": "今天的研究大体支持了他",
+  "heard": "今天的研究大体支持了它。",
+  "lp_exp": -0.95,
+  "lp_heard": -1.22,
+  "delta": -0.27,
+  "same": false
+ },
+ {
+  "kind": "real",
+  "id": "l14",
+  "expected": "冰面最外层的水分子 少了邻居的牵绊",
+  "heard": "冰面最外层的水分子 少了邻居的牵绊。",
+  "lp_exp": -5.12,
+  "lp_heard": -5.12,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "real",
+  "id": "l15",
+  "expected": "一直在晃动 像一层极薄的液体",
+  "heard": "一直在晃动像一层极薄的液体。",
+  "lp_exp": -1.42,
+  "lp_heard": -1.42,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "real",
+  "id": "l16",
+  "expected": "这层「准液态层」 是冰这么滑的关键之一",
+  "heard": "这层准液态层是冰这么滑的关键之一。",
+  "lp_exp": -2.15,
+  "lp_heard": -2.15,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "real",
+  "id": "l17",
+  "expected": "下次脚下一滑",
+  "heard": "下次脚下一滑。",
+  "lp_exp": -2.64,
+  "lp_heard": -2.64,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "real",
+  "id": "l18",
+  "expected": "你踩到的 其实是一层看不见的“水”",
+  "heard": "你踩到的,其实是一层看不见的水。",
+  "lp_exp": -2.32,
+  "lp_heard": -2.32,
+  "delta": 0.0,
+  "same": true
+ },
+ {
+  "kind": "neg",
+  "id": "neg0",
+  "expected": "熔点只会降低大约千分之三度",
+  "spoken": "熔点只会降低大约三分之三度",
+  "heard": "溶点只会降低大约三分之三度。",
+  "lp_exp": -18.44,
+  "lp_heard": -2.09,
+  "lp_spoken": -4.36,
+  "delta": 16.36
+ },
+ {
+  "kind": "neg",
+  "id": "neg1",
+  "expected": "熔点只会降低大约千分之三度",
+  "spoken": "熔点只会降低大约百分之三度",
+  "heard": "容点只会降低大约3%度。",
+  "lp_exp": -21.83,
+  "lp_heard": -8.79,
+  "lp_spoken": -8.77,
+  "delta": 13.04
+ },
+ {
+  "kind": "neg",
+  "id": "neg2",
+  "expected": "可零下十几度的冰面 照样能让人摔跤",
+  "spoken": "可零上十几度的冰面 照样能让人摔跤",
+  "heard": "可淋上十几度的冰面,照样能让人衰焦。",
+  "lp_exp": -14.59,
+  "lp_heard": -2.2,
+  "lp_spoken": -7.57,
+  "delta": 12.4
+ },
+ {
+  "kind": "neg",
+  "id": "neg3",
+  "expected": "法拉第把两块冰贴在一起",
+  "spoken": "法拉第把三块冰贴在一起",
+  "heard": "法拉蒂把三块冰贴在一起。",
+  "lp_exp": -17.75,
+  "lp_heard": -2.56,
+  "lp_spoken": -5.69,
+  "delta": 15.19
+ },
+ {
+  "kind": "neg",
+  "id": "neg4",
+  "expected": "它们竟然冻成了一块",
+  "spoken": "它们竟然分成了两块",
+  "heard": "他们竟然分成了两块。",
+  "lp_exp": -29.97,
+  "lp_heard": -1.06,
+  "lp_spoken": -3.77,
+  "delta": 28.91
+ },
+ {
+  "kind": "neg",
+  "id": "neg5",
+  "expected": "冰面最外层的水分子 少了邻居的牵绊",
+  "spoken": "冰面最外层的水分子 多了邻居的牵绊",
+  "heard": "冰面最外层的水分子多了邻居的千半。",
+  "lp_exp": -18.82,
+  "lp_heard": -4.91,
+  "lp_spoken": -6.55,
+  "delta": 13.91
+ },
+ {
+  "kind": "pos_syn",
+  "id": "pos0",
+  "expected": "熔点只会降低大约千分之三度",
+  "heard": "溶点只会降低大约三千度。",
+  "lp_exp": -7.53,
+  "lp_heard": -3.72,
+  "delta": 3.8
+ },
+ {
+  "kind": "pos_syn",
+  "id": "pos1",
+  "expected": "可零下十几度的冰面 照样能让人摔跤",
+  "heard": "可淋下十几度的冰面,照样能让人衰焦。",
+  "lp_exp": -5.47,
+  "lp_heard": -2.89,
+  "delta": 2.58
+ },
+ {
+  "kind": "pos_syn",
+  "id": "pos2",
+  "expected": "法拉第把两块冰贴在一起",
+  "heard": "法拉蒂把两块冰贴在一起。",
+  "lp_exp": -5.15,
+  "lp_heard": -1.82,
+  "delta": 3.33
+ }
+]

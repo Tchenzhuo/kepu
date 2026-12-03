@@ -87,7 +87,11 @@ def test_auto_sfx_suppressed_near_explicit():
     finally:
         ov.close()
     sup = {(e["shot"], e["cue"]) for e in ev if e.get("suppressed")}
-    assert ("s07", "pop_soft") in sup and ("s08", "pop_soft") in sup       # keycards no longer double-pop
+    assert ("s08", "pop_soft") in sup                                      # key card no longer double-pops
+    explicit = [e for e in ev if e["origin"] == "explicit"]
+    for e in ev:                                                          # every auto cue near a hand-placed one is muted
+        if e["origin"] == "auto" and any(abs(e["t"] - x["t"]) <= 0.08 for x in explicit):
+            assert e.get("suppressed"), e
     assert double_sfx(ev) == []
     assert double_sfx([dict(cue="pop_soft", t=1.0), dict(cue="pop_soft", t=1.05)])     # detector itself works
 

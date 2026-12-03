@@ -9,7 +9,7 @@
  },
  {
   "cue": "slip_whoosh",
-  "t": 3.6510000000000002,
+  "t": 3.6610000000000005,
   "gain_db": 0.0,
   "pan": -0.15791369604234018,
   "origin": "explicit",
@@ -33,7 +33,7 @@
  },
  {
   "cue": "stamp_thump",
-  "t": 9.389667,
+  "t": 7.489667,
   "gain_db": -3,
   "pan": 0.2,
   "origin": "auto",
@@ -42,7 +42,7 @@
  },
  {
   "cue": "press_thump",
-  "t": 10.233667,
+  "t": 8.333667,
   "gain_db": 0.0,
   "pan": -0.24352281465576048,
   "origin": "explicit",
@@ -50,17 +50,16 @@
  },
  {
   "cue": "tick",
-  "t": 16.483999666666666,
+  "t": 12.099999666666665,
   "gain_db": -3,
   "pan": 0.2,
   "origin": "auto",
   "shot": "s04",
-  "src": "readout",
-  "suppressed": "hand-placed sfx within 0.08s"
+  "src": "readout"
  },
  {
   "cue": "tick",
-  "t": 16.483999666666666,
+  "t": 14.583999666666667,
   "gain_db": 0.0,
   "pan": -0.04012383585811574,
   "origin": "explicit",
@@ -68,7 +67,7 @@
  },
  {
   "cue": "tick",
-  "t": 22.433333,
+  "t": 18.066667000000002,
   "gain_db": -3,
   "pan": 0.2,
   "origin": "auto",
@@ -77,7 +76,7 @@
  },
  {
   "cue": "slide_hiss",
-  "t": 22.653333,
+  "t": 18.586667000000002,
   "gain_db": 0.0,
   "pan": -0.012569221115499574,
   "origin": "explicit",
@@ -85,7 +84,7 @@
  },
  {
   "cue": "thud_small",
-  "t": 23.831333,
+  "t": 19.764667000000003,
   "gain_db": 0.0,
   "pan": -0.20415665121775284,
   "origin": "explicit",
@@ -93,7 +92,7 @@
  },
  {
   "cue": "pop_soft",
-  "t": 25.533333,
+  "t": 21.166667,
   "gain_db": -3,
   "pan": 0.2,
   "origin": "auto",
@@ -102,7 +101,7 @@
  },
  {
   "cue": "pop_soft",
-  "t": 27.433332999999998,
+  "t": 23.066667,
   "gain_db": -3,
   "pan": 0.2,
   "origin": "auto",
@@ -111,7 +110,7 @@
  },
  {
   "cue": "ice_clink",
-  "t": 29.398332999999997,
+  "t": 25.031667,
   "gain_db": 0.0,
   "pan": 0.1407462908455287,
   "origin": "explicit",
@@ -119,25 +118,15 @@
  },
  {
   "cue": "shimmer",
-  "t": 29.981333,
+  "t": 25.614667,
   "gain_db": 0.0,
   "pan": -0.23179678804715795,
   "origin": "explicit",
   "shot": "s06"
  },
  {
-  "cue": "pop_soft",
-  "t": 35.566667,
-  "gain_db": -3,
-  "pan": 0.2,
-  "origin": "auto",
-  "shot": "s07",
-  "src": "keycard",
-  "suppressed": "hand-placed sfx within 0.08s"
- },
- {
   "cue": "paper_slide",
-  "t": 35.466667,
+  "t": 31.1,
   "gain_db": 0.0,
   "pan": -0.06526308570260278,
   "origin": "explicit",
@@ -145,7 +134,7 @@
  },
  {
   "cue": "pop_soft",
-  "t": 35.566667,
+  "t": 31.2,
   "gain_db": 0.0,
   "pan": 0.010044109572818205,
   "origin": "explicit",
@@ -153,7 +142,7 @@
  },
  {
   "cue": "pop_soft",
-  "t": 42.432667,
+  "t": 33.666000000000004,
   "gain_db": -3,
   "pan": 0.2,
   "origin": "auto",
@@ -162,7 +151,7 @@
  },
  {
   "cue": "pop_soft",
-  "t": 45.166667,
+  "t": 36.4,
   "gain_db": -3,
   "pan": 0.2,
   "origin": "auto",
@@ -171,7 +160,7 @@
  },
  {
   "cue": "pop_soft",
-  "t": 48.678667,
+  "t": 39.6,
   "gain_db": -3,
   "pan": 0.2,
   "origin": "auto",
@@ -181,7 +170,7 @@
  },
  {
   "cue": "shimmer",
-  "t": 45.502667,
+  "t": 36.736000000000004,
   "gain_db": 0.0,
   "pan": -0.04162318775149332,
   "origin": "explicit",
@@ -189,7 +178,7 @@
  },
  {
   "cue": "pop_soft",
-  "t": 48.678667,
+  "t": 39.6,
   "gain_db": 0.0,
   "pan": 0.05207914286288445,
   "origin": "explicit",
@@ -197,7 +186,7 @@
  },
  {
   "cue": "footstep_ice",
-  "t": 54.916667,
+  "t": 44.35,
   "gain_db": 0.0,
   "pan": 0.1427026723752961,
   "origin": "explicit",
@@ -205,7 +194,7 @@
  },
  {
   "cue": "shimmer",
-  "t": 58.084666999999996,
+  "t": 47.518,
   "gain_db": 0.0,
   "pan": 0.27376035290165907,
   "origin": "explicit",
@@ -213,7 +202,7 @@
  },
  {
   "cue": "end_chime",
-  "t": 59.933333,
+  "t": 49.366667,
   "gain_db": 0.0,
   "pan": -0.1294793017507251,
   "origin": "explicit",

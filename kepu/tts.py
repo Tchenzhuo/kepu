@@ -101,13 +101,16 @@ def _write_wav(path: Path, x: np.ndarray):
 
 def synth_lines(lines: list[Line], voice: Voice, out_dir: Path, ledger: Ledger,
                 overrides: dict[str, dict] | None = None) -> dict[str, dict]:
-    """overrides: {line_id: {voice field: value}} (e.g. a nudged rate after a failed ASR listen-back)."""
+    """overrides: {line_id: {voice field: value}} (e.g. a nudged rate after a failed ASR listen-back).
+    Line.rate / Line.pitch (per-line delivery) apply first; overrides win over them. Line.say is what is read."""
     out_dir.mkdir(parents=True, exist_ok=True)
     ver = code_version("tts.py")
     res = {}
     for ln in lines:
-        v = voice.model_copy(update=(overrides or {}).get(ln.id, {}))
-        spoken = (getattr(ln, "say", None) or ln.text).replace("「", "").replace("」", "").replace("“", "").replace("”", "")
+        upd = {k: getattr(ln, k) for k in ("rate", "pitch") if getattr(ln, k)}
+        upd.update((overrides or {}).get(ln.id, {}))
+        v = voice.model_copy(update=upd)
+        spoken = ln.spoken().replace("「", "").replace("」", "").replace("“", "").replace("”", "")
         key = h(spoken, v, ver)
         wav, meta = out_dir / f"{ln.id}_{key}.wav", out_dir / f"{ln.id}_{key}.json"
         if wav.exists() and meta.exists():

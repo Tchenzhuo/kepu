@@ -3,161 +3,266 @@
   {
    "stage": "tts",
    "item": "l01",
-   "key": "a294d1729c2fd8c9",
+   "key": "17b5fa26f2e9d901",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l02",
-   "key": "fddea08de43bb501",
+   "key": "dc15a35b7bcfb1bb",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l03",
-   "key": "2db894623b17b61b",
+   "key": "7bfb37e24064abb6",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l04",
-   "key": "f438c2b3e78d7352",
+   "key": "039c909704cf987f",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l05",
-   "key": "d5bc0b3ef0f960ee",
+   "key": "29ac87f949b4142c",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l06",
-   "key": "89a2c73ca7add934",
+   "key": "8dd3b233ce4e7d5a",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l07",
-   "key": "2e7fde03f475d009",
+   "key": "2ec96ed62f22f796",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l08",
-   "key": "c556312f1d1b5c7d",
+   "key": "fb9f041e804d0b5d",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l09",
-   "key": "94054f88a8408777",
+   "key": "090922debad8077c",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l10",
-   "key": "820dc383c762c6e8",
+   "key": "1d5f00d1d4a58ef9",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l11",
-   "key": "551be1af187e26d8",
+   "key": "72dbaa303b1941ab",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l12",
-   "key": "23c0b899988889df",
+   "key": "7f134d74b2c3152e",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l13",
-   "key": "3a8054fe78b44b1f",
+   "key": "a8d5ba7ff92ffc09",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l14",
-   "key": "cdea23beec7c40b3",
+   "key": "edd9cc6025b73156",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l15",
-   "key": "ecac0885c5ed8f3f",
+   "key": "c0803e80a49691f8",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l16",
-   "key": "e2124e28723fa963",
+   "key": "4f19ea0367f52861",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l17",
-   "key": "3d8c5bb3e55db78c",
+   "key": "7b2822e1a96e7ca4",
    "hit": true,
    "secs": 0.0
   },
   {
    "stage": "tts",
    "item": "l18",
-   "key": "4780c07175c0b9dc",
+   "key": "87d2d120b8813ade",
    "hit": true,
    "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l01",
+   "key": "4637e54950f8115f",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l02",
+   "key": "d6ea0c5cf1ece356",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l03",
+   "key": "dbb700942a11b172",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l04",
+   "key": "e40924cf58ec78ca",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l05",
+   "key": "7c8adc79fe701944",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l06",
+   "key": "454245383cebc062",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l07",
+   "key": "36475de89ec3023c",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l08",
+   "key": "8be5c4487feff82d",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l09",
+   "key": "3fb917b034d987d2",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l10",
+   "key": "b1f181a0ebaadc96",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l11",
+   "key": "0f0ef20432157b10",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l12",
+   "key": "e2a5de78b4c5650f",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l13",
+   "key": "53cafe71a00821d0",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l14",
+   "key": "fdac1eb1b43c2562",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l15",
+   "key": "e472b003f7a76c88",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l16",
+   "key": "01e3b69b94414c10",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l17",
+   "key": "b35ef7e986313ab5",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "asr",
+   "item": "l18",
+   "key": "d5377a32452e0049",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "overlay",
+   "item": "keycard",
+   "key": "788bccb2551a4374",
+   "hit": false,
+   "secs": 0.23
   },
   {
    "stage": "probe",
    "item": "s01",
    "key": "a6398267511273c6",
-   "hit": true,
-   "secs": 0.0
-  },
-  {
-   "stage": "probe",
-   "item": "s02",
-   "key": "3a06ef975c217b3b",
-   "hit": true,
-   "secs": 0.0
-  },
-  {
-   "stage": "probe",
-   "item": "s03",
-   "key": "5d1b6cc58168620b",
-   "hit": true,
-   "secs": 0.0
-  },
-  {
-   "stage": "probe",
-   "item": "s04",
-   "key": "3142729b742897bf",
-   "hit": true,
-   "secs": 0.0
-  },
-  {
-   "stage": "probe",
-   "item": "s05",
-   "key": "24c3d946c0f63252",
    "hit": true,
    "secs": 0.0
   },
@@ -170,20 +275,6 @@
   },
   {
    "stage": "probe",
-   "item": "s07",
-   "key": "db9587a1f7089018",
-   "hit": true,
-   "secs": 0.0
-  },
-  {
-   "stage": "probe",
-   "item": "s08",
-   "key": "620c500d5602fc2c",
-   "hit": true,
-   "secs": 0.0
-  },
-  {
-   "stage": "probe",
    "item": "s09",
    "key": "65c62fe6499ddabc",
    "hit": true,
@@ -191,10 +282,52 @@
   },
   {
    "stage": "probe",
+   "item": "s02",
+   "key": "1bcdd8ced21ff379",
+   "hit": false,
+   "secs": 1.76
+  },
+  {
+   "stage": "probe",
+   "item": "s03",
+   "key": "3e9d2544b9e15270",
+   "hit": false,
+   "secs": 2.86
+  },
+  {
+   "stage": "probe",
+   "item": "s04",
+   "key": "7b9abea144245e88",
+   "hit": false,
+   "secs": 3.07
+  },
+  {
+   "stage": "probe",
+   "item": "s05",
+   "key": "407c2aeb6806f67c",
+   "hit": false,
+   "secs": 2.8
+  },
+  {
+   "stage": "probe",
+   "item": "s07",
+   "key": "2ee55e55607b4b1e",
+   "hit": false,
+   "secs": 1.44
+  },
+  {
+   "stage": "probe",
+   "item": "s08",
+   "key": "be1843d42206bfe2",
+   "hit": false,
+   "secs": 16.11
+  },
+  {
+   "stage": "probe",
    "item": "s10",
-   "key": "6cae33c104075f03",
-   "hit": true,
-   "secs": 0.0
+   "key": "ee22e9ffedaefdf7",
+   "hit": false,
+   "secs": 1.06
   },
   {
    "stage": "render.final",
@@ -206,30 +339,30 @@
   {
    "stage": "render.final",
    "item": "s02",
-   "key": "9bf244b3dcfc545d",
-   "hit": true,
-   "secs": 0.0
+   "key": "c329bd2fdf39782d",
+   "hit": false,
+   "secs": 82.01
   },
   {
    "stage": "render.final",
    "item": "s03",
-   "key": "3426e6e0a39e7dde",
-   "hit": true,
-   "secs": 0.0
+   "key": "87cd7c5ff070ad93",
+   "hit": false,
+   "secs": 192.85
   },
   {
    "stage": "render.final",
    "item": "s04",
-   "key": "5f29416574f559e3",
-   "hit": true,
-   "secs": 0.0
+   "key": "b62e613e98e7cde3",
+   "hit": false,
+   "secs": 234.93
   },
   {
    "stage": "render.final",
    "item": "s05",
-   "key": "3d7f4fd8d6fefeb6",
-   "hit": true,
-   "secs": 0.0
+   "key": "3b4f2008fddb2e68",
+   "hit": false,
+   "secs": 187.79
   },
   {
    "stage": "render.final",
@@ -241,16 +374,16 @@
   {
    "stage": "render.final",
    "item": "s07",
-   "key": "5eda7bd1c766c7d5",
-   "hit": true,
-   "secs": 0.0
+   "key": "b82a61f88b765197",
+   "hit": false,
+   "secs": 62.72
   },
   {
    "stage": "render.final",
    "item": "s08",
-   "key": "d5f4e0a8292c59ed",
-   "hit": true,
-   "secs": 0.0
+   "key": "4bd2693cc57b68e6",
+   "hit": false,
+   "secs": 419.06
   },
   {
    "stage": "render.final",
@@ -262,100 +395,100 @@
   {
    "stage": "render.final",
    "item": "s10",
-   "key": "4a77ee5d7ee507ca",
-   "hit": true,
-   "secs": 0.0
+   "key": "d643161f2abc5610",
+   "hit": false,
+   "secs": 157.19
   },
   {
    "stage": "compose.segment.final",
    "item": "s01",
-   "key": "46166442e020d2d9",
-   "hit": true,
-   "secs": 0.0
+   "key": "780f40b88a9b5688",
+   "hit": false,
+   "secs": 34.95
   },
   {
    "stage": "compose.segment.final",
    "item": "s02",
-   "key": "3731c8b36f6ad5b0",
-   "hit": true,
-   "secs": 0.0
+   "key": "e1bd6dc462ef049c",
+   "hit": false,
+   "secs": 14.31
   },
   {
    "stage": "compose.segment.final",
    "item": "s03",
-   "key": "47b3622f74b84fff",
-   "hit": true,
-   "secs": 0.0
+   "key": "da86c59fe28ab3db",
+   "hit": false,
+   "secs": 27.27
   },
   {
    "stage": "compose.segment.final",
    "item": "s04",
-   "key": "d130a6fcabe66b69",
-   "hit": true,
-   "secs": 0.0
+   "key": "5f011190d4a1f85d",
+   "hit": false,
+   "secs": 33.29
   },
   {
    "stage": "compose.segment.final",
    "item": "s05",
-   "key": "0a1f87830335ee3b",
-   "hit": true,
-   "secs": 0.0
+   "key": "f93cadbff7a213e5",
+   "hit": false,
+   "secs": 25.08
   },
   {
    "stage": "compose.segment.final",
    "item": "s06",
-   "key": "e90829b5f69ad721",
-   "hit": true,
-   "secs": 0.0
+   "key": "8842bbd114f5031d",
+   "hit": false,
+   "secs": 45.36
   },
   {
    "stage": "compose.segment.final",
    "item": "s07",
-   "key": "ea406beb37f79dd6",
-   "hit": true,
-   "secs": 0.0
+   "key": "73ed72a31bf88b4a",
+   "hit": false,
+   "secs": 15.36
   },
   {
    "stage": "compose.segment.final",
    "item": "s08",
-   "key": "6b6185743dcd1624",
-   "hit": true,
-   "secs": 0.0
+   "key": "11de3a8d5682f0d6",
+   "hit": false,
+   "secs": 50.32
   },
   {
    "stage": "compose.segment.final",
    "item": "s09",
-   "key": "df868072e889aa31",
-   "hit": true,
-   "secs": 0.0
+   "key": "abb9d62bf7e4d4ab",
+   "hit": false,
+   "secs": 31.52
   },
   {
    "stage": "compose.segment.final",
    "item": "s10",
-   "key": "b3b01d449a3d9cfb",
-   "hit": true,
-   "secs": 0.0
+   "key": "d63d7579e991fb92",
+   "hit": false,
+   "secs": 24.47
   },
   {
    "stage": "compose.video",
-   "item": "0/10 segments rendered + concat",
+   "item": "10/10 segments rendered + concat",
    "key": "final",
    "hit": false,
-   "secs": 0.14
+   "secs": 51.15
   },
   {
    "stage": "compose.audio",
    "item": "voice+music+sfx premaster",
    "key": "final",
    "hit": false,
-   "secs": 5.87
+   "secs": 4.07
   },
   {
    "stage": "compose.master",
    "item": "1 pass(es), TP -1.6 dBTP",
    "key": "final",
    "hit": false,
-   "secs": 4.8
+   "secs": 4.03
   }
  ],
  "summary": {
@@ -364,26 +497,65 @@
    "miss": 0,
    "rebuilt": []
   },
-  "probe": {
-   "hit": 10,
+  "asr": {
+   "hit": 18,
    "miss": 0,
    "rebuilt": []
+  },
+  "overlay": {
+   "hit": 0,
+   "miss": 1,
+   "rebuilt": [
+    "keycard"
+   ]
+  },
+  "probe": {
+   "hit": 3,
+   "miss": 7,
+   "rebuilt": [
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s07",
+    "s08",
+    "s10"
+   ]
   },
   "render.final": {
-   "hit": 10,
-   "miss": 0,
-   "rebuilt": []
+   "hit": 3,
+   "miss": 7,
+   "rebuilt": [
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s07",
+    "s08",
+    "s10"
+   ]
   },
   "compose.segment.final": {
-   "hit": 10,
-   "miss": 0,
-   "rebuilt": []
+   "hit": 0,
+   "miss": 10,
+   "rebuilt": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10"
+   ]
   },
   "compose.video": {
    "hit": 0,
    "miss": 1,
    "rebuilt": [
-    "0/10 segments rendered + concat"
+    "10/10 segments rendered + concat"
    ]
   },
   "compose.audio": {

@@ -6,8 +6,10 @@ from pathlib import Path
 
 import yaml
 
-from .schemas import ESTIMATE_MARKERS, Brief, Facts, Script, Storyboard, count_chars
+from .schemas import COPY_FIELDS, ESTIMATE_MARKERS, Brief, Facts, OnscreenCopy, Script, Storyboard, count_chars
 from .timeexpr import TimeExprError, parse, spoken
+
+ONSCREEN_FILE = "02b_onscreen.yaml"
 
 
 class Episode:
@@ -17,10 +19,40 @@ class Episode:
         self.brief = Brief(**y("00_brief.yaml"))
         self.facts = Facts(**y("01_facts.yaml"))
         self.script = Script(**y("02_script.yaml"))
+        osp = self.root / ONSCREEN_FILE
+        self.onscreen = OnscreenCopy(**(y(ONSCREEN_FILE) or {})) if osp.exists() else OnscreenCopy()
         sb = self.root / "05_storyboard.yaml"
         self.storyboard = Storyboard(**y("05_storyboard.yaml")) if sb.exists() else None
+        self.copy_errors: list[str] = []
+        if self.storyboard:
+            self._merge_copy()
         ap = self.root / "00_approvals.yaml"
         self.approvals = y("00_approvals.yaml") if ap.exists() else {}
+
+    def _merge_copy(self):
+        """Overlay text lives in 02b_onscreen.yaml (writer-owned); the storyboard references it with `copy:`.
+        Merged into OverlayCue.data here, so every consumer (readcheck, overlays, lint) sees the full data."""
+        self.dropped_overlays: list[str] = []
+        for sh in self.storyboard.shots:
+            keep = []
+            for i, oc in enumerate(sh.overlays):
+                if not oc.copy_:
+                    keep.append(oc)
+                    continue
+                item = self.onscreen.items.get(oc.copy_)
+                if item is None:
+                    self.copy_errors.append(f"{sh.id}.overlays[{i}]: copy key '{oc.copy_}' not in {ONSCREEN_FILE}")
+                    keep.append(oc)
+                    continue
+                if not item:                 # the writer emptied the item: the overlay is dropped
+                    self.dropped_overlays.append(oc.copy_)
+                    continue
+                clash = [f for f in item if f in oc.data]
+                if clash:
+                    self.copy_errors.append(f"{sh.id}.overlays[{i}]: {clash} set both in the storyboard and in {ONSCREEN_FILE}")
+                oc.data = {**item, **{k: v for k, v in oc.data.items() if k not in item}}
+                keep.append(oc)
+            sh.overlays = keep
 
     def path(self, *p) -> Path:
         q = self.root.joinpath(*p)
@@ -100,7 +132,7 @@ def lint_script(ep: Episode) -> list[dict]:
                 if lid not in lines:
                     issues.append(dict(level="error", line=sh.id, msg=f"{where}: {e!r} names unknown line {lid}"))
                     continue
-                if kind == "word" and spoken(sub) not in spoken(getattr(lines[lid], "say", None) or lines[lid].text):
+                if kind == "word" and spoken(sub) not in spoken(lines[lid].spoken()):
                     issues.append(dict(level="error", line=sh.id,
                                        msg=f"{where}: word anchor '{sub}' is not in {lid} ({lines[lid].text})"))
                 if lid not in sh.lines:
@@ -112,6 +144,20 @@ def lint_script(ep: Episode) -> list[dict]:
                 if soft and not any(m in shown for m in ESTIMATE_MARKERS):
                     issues.append(dict(level="error", line=lid,
                                        msg=f"rests on {facts[soft[0]].kind} {soft[0]} but shot {sh.id} shows none of {ESTIMATE_MARKERS}"))
+        # on-screen copy lives in 02b_onscreen.yaml (writer-owned); the storyboard only references it
+        for msg in ep.copy_errors:
+            issues.append(dict(level="error", line="copy", msg=msg))
+        referenced = {o.copy_ for s in ep.storyboard.shots for o in s.overlays if o.copy_} | set(ep.dropped_overlays)
+        for k in ep.dropped_overlays:
+            issues.append(dict(level="info", line="copy", msg=f"overlay '{k}' dropped: the writer emptied its on-screen copy"))
+        for sh in ep.storyboard.shots:
+            for i, o in enumerate(sh.overlays):
+                if not o.copy_ and any(f in o.data for f in COPY_FIELDS):
+                    issues.append(dict(level="warn", line=sh.id,
+                                       msg=f"overlays[{i}] ({o.tpl}) has on-screen text inside the storyboard; "
+                                           f"move it to {ONSCREEN_FILE} (writer-owned) and reference it with copy:"))
+        for k in sorted(set(ep.onscreen.items) - referenced):
+            issues.append(dict(level="warn", line="copy", msg=f"{ONSCREEN_FILE}: item '{k}' is not used by any overlay"))
         types = {s.type for s in ep.storyboard.shots}
         issues.append(dict(level="info", line="-", msg=f"{len(ep.storyboard.shots)} shots, {len(types)} types: {sorted(types)}"))
     return issues

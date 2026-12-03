@@ -1,0 +1,16 @@
+
+===== 2026-12-03T21:25:30 =====
+cmd: ["C:\\Users\\Lenovo\\AppData\\Local\\agy\\bin\\agy.EXE", "-p", "请严格以 UTF-8 读取并执行 E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\agy_script_task.md 中的全部联网核查与写作任务，完成后直接写入指定目标文件，不要输出多余寒暄。", "--model", "gemini-4-carbon-high", "--effort", "high", "--mode", "accept-edits", "--add-dir", "E:\\claude code\\video\\kepu\\episodes\\ice-slippery", "--dangerously-skip-permissions", "--print-timeout", "15m", "--sandbox"]
+cwd: E:\claude code\video\kepu\episodes\ice-slippery
+seconds: 539.5
+exit: 0
+--- stdout ---
+### 变更摘要（[02b_onscreen.yaml](file:///E:/claude%20code/video/kepu/episodes/ice-slippery/02b_onscreen.yaml)）
+
+- **`s07.keycard`**：可见时长 `1.57 s` 不足最低阅读预算 `1.80 s`，已按规则设为 `{}` 移除该叠层；同镜头的 3D 论文版面与 `s07.credit` 已承载出处信息，核心要点收拢至 `s08.keycard` 与 `l16` 口播。
+- **`s08.keycard`**：按 `4.17 s` 可见预算精简并重构为与口播互补的科学卡片（`kicker: "表面预融"` 需 `2.39 s`、`text: "准液态层 · 厚度纳米级"` 需 `3.57 s`、`src: "据 Slater & Michaelides 2019"` 需 `3.19 s`，均 ≤ `4.17 s`；`hl: ["准液态层"]` 保持为 `text` 子串）。
+- **其余条目与键结构**：保留全部 14 个既有 key，其余已通过阅读预算的条目未作改动；严格以无 BOM UTF-8 写入。
+- **事实与引文核验**：屏显术语、量级及文献信息已与 `01_facts.yaml` 及一手文献交叉核实无误——[Rosenberg 2005, *Physics Today* 58(12):50](https://physicstoday.aip.org/features/why-is-ice-slippery)（含 Faraday 1850 复冰演讲与 `Proc. R. Soc. Lond. 10, 440, 1860`）、[Slater & Michaelides 2019, *Nat. Rev. Chem.* 3:172–188](https://discovery.ucl.ac.uk/id/eprint/10074321/)、[Weber et al. 2018, *J. Phys. Chem. Lett.* 9(11):2838–2842](https://ir.arcnl.nl/pub/50)。
+
+--- stderr ---
+

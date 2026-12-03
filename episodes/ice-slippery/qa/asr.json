@@ -1,3 +1,237 @@
 {
- "unavailable": "Whisper model 'small' is not available locally (IncompleteSnapshotError: The cached snapshot for 'Systran/faster-whisper-small' (revision 'main', commit 536b0662742c02347bc0e980a01041f333bce120) is incomplete: 1 file(s) are missing (model.bin). Outgoing traffic is disabled ('local_files_only=True'). Re-run the download with network access to complete the snapshot.)"
+ "results": [
+  {
+   "id": "l01",
+   "ok": true,
+   "similarity": 0.9,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "你一脚踩上结冰的路面",
+   "heard": "你一脚踩上结冰的露面。",
+   "method": "forced_choice",
+   "forced_delta": 0.13,
+   "note": "transcript differs, but the audio fits the script (delta 0.13 <= 9.0): similarity 0.900 < 0.92"
+  },
+  {
+   "id": "l02",
+   "ok": true,
+   "similarity": 1.0,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "还没站稳 脚下就溜了出去",
+   "heard": "还没站稳,脚下就溜了出去。",
+   "method": "text"
+  },
+  {
+   "id": "l03",
+   "ok": true,
+   "similarity": 1.0,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "冰 为什么这么滑？",
+   "heard": "冰﹑为什么这么滑﹑",
+   "method": "text"
+  },
+  {
+   "id": "l04",
+   "ok": true,
+   "similarity": 0.966,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "流传最广的说法是 压力把冰压化了",
+   "heard": "流传最广的说法是 压力把冰压化。",
+   "method": "text"
+  },
+  {
+   "id": "l05",
+   "ok": true,
+   "similarity": 1.0,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "可是算一算",
+   "heard": "可是算一算。",
+   "method": "text"
+  },
+  {
+   "id": "l06",
+   "ok": true,
+   "similarity": 1.0,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "一个人单脚站在冰上",
+   "heard": "一个人单脚站在冰上。",
+   "method": "text"
+  },
+  {
+   "id": "l07",
+   "ok": true,
+   "similarity": 0.889,
+   "numbers_expected": [
+    "0.003"
+   ],
+   "numbers_heard": [
+    "0.003"
+   ],
+   "reasons": [],
+   "expected": "熔点只会降低大约千分之三度",
+   "heard": "溶点只会降低大约千分之三度。",
+   "method": "forced_choice",
+   "forced_delta": 2.32,
+   "note": "transcript differs, but the audio fits the script (delta 2.32 <= 9.0): similarity 0.889 < 0.92"
+  },
+  {
+   "id": "l08",
+   "ok": true,
+   "similarity": 0.769,
+   "numbers_expected": [
+    "('~', -10.0, '几')"
+   ],
+   "numbers_heard": [
+    "('~', 10.0, '几')"
+   ],
+   "reasons": [],
+   "expected": "可零下十几度的冰面 照样能让人摔跤",
+   "heard": "可淋下十几度的冰面照样能让人衰焦。",
+   "method": "forced_choice",
+   "forced_delta": 3.09,
+   "note": "transcript differs, but the audio fits the script (delta 3.09 <= 9.0): similarity 0.769 < 0.92; numbers differ: expected [('~', -10.0, '几')], heard [('~', 10.0, '几')]"
+  },
+  {
+   "id": "l09",
+   "ok": true,
+   "similarity": 1.0,
+   "numbers_expected": [
+    "1850.0"
+   ],
+   "numbers_heard": [
+    "1850.0"
+   ],
+   "reasons": [],
+   "expected": "1850年 伦敦",
+   "heard": "1850年 伦敦",
+   "method": "text"
+  },
+  {
+   "id": "l10",
+   "ok": true,
+   "similarity": 0.9,
+   "numbers_expected": [
+    "2.0"
+   ],
+   "numbers_heard": [
+    "2.0"
+   ],
+   "reasons": [],
+   "expected": "法拉第把两块冰贴在一起",
+   "heard": "法拉蒂把两块冰贴在一起。",
+   "method": "forced_choice",
+   "forced_delta": 4.03,
+   "note": "transcript differs, but the audio fits the script (delta 4.03 <= 9.0): similarity 0.900 < 0.92"
+  },
+  {
+   "id": "l11",
+   "ok": true,
+   "similarity": 0.778,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "它们竟然冻成了一块",
+   "heard": "他们竟然动成了一块。",
+   "method": "forced_choice",
+   "forced_delta": 7.08,
+   "note": "transcript differs, but the audio fits the script (delta 7.08 <= 9.0): similarity 0.778 < 0.92"
+  },
+  {
+   "id": "l12",
+   "ok": true,
+   "similarity": 0.882,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "他猜冰的表面 本来就裹着一层像水的膜",
+   "heard": "他猜兵的表面本来就裹着一层象水的膜。",
+   "method": "forced_choice",
+   "forced_delta": 1.46,
+   "note": "transcript differs, but the audio fits the script (delta 1.46 <= 9.0): similarity 0.882 < 0.92"
+  },
+  {
+   "id": "l13",
+   "ok": true,
+   "similarity": 0.909,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "今天的研究大体支持了他",
+   "heard": "今天的研究大体支持了它。",
+   "method": "forced_choice",
+   "forced_delta": -0.44,
+   "note": "transcript differs, but the audio fits the script (delta -0.44 <= 9.0): similarity 0.909 < 0.92"
+  },
+  {
+   "id": "l14",
+   "ok": true,
+   "similarity": 0.903,
+   "numbers_expected": [],
+   "numbers_heard": [
+    "1000.0"
+   ],
+   "reasons": [],
+   "expected": "冰面最外层的水分子 少了邻居的牵绊",
+   "heard": "冰面最外层的水分子 少了邻居的千半。",
+   "method": "forced_choice",
+   "forced_delta": 1.22,
+   "note": "transcript differs, but the audio fits the script (delta 1.22 <= 9.0): similarity 0.903 < 0.92; numbers differ: expected [], heard [1000.0]"
+  },
+  {
+   "id": "l15",
+   "ok": true,
+   "similarity": 1.0,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "一直在晃动 像一层极薄的液体",
+   "heard": "一直在晃动像一层极薄的液体。",
+   "method": "text"
+  },
+  {
+   "id": "l16",
+   "ok": true,
+   "similarity": 1.0,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "这层「准液态层」 是冰这么滑的关键之一",
+   "heard": "这层准液态层是冰这么滑的关键之一。",
+   "method": "text"
+  },
+  {
+   "id": "l17",
+   "ok": true,
+   "similarity": 1.0,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "下次脚下一滑",
+   "heard": "下次脚下一滑。",
+   "method": "text"
+  },
+  {
+   "id": "l18",
+   "ok": true,
+   "similarity": 1.0,
+   "numbers_expected": [],
+   "numbers_heard": [],
+   "reasons": [],
+   "expected": "你踩到的 其实是一层看不见的“水”",
+   "heard": "你踩到的其实是一层看不见的水。",
+   "method": "text"
+  }
+ ],
+ "resynthesised": {}
 }

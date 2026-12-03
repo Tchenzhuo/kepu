@@ -1,0 +1,21 @@
+{
+ "files": {
+  "01_facts.yaml": {
+   "status": "unsigned"
+  },
+  "02_script.yaml": {
+   "status": "unsigned"
+  },
+  "02b_onscreen.yaml": {
+   "status": "signed",
+   "writer": "agy",
+   "model": "gemini-4-carbon-high",
+   "time": "2026-12-03T21:25:31"
+  }
+ },
+ "problems": [
+  "01_facts.yaml: unsigned",
+  "02_script.yaml: unsigned"
+ ],
+ "acknowledged": false
+}

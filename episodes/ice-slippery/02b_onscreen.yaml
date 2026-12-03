@@ -1,0 +1,49 @@
+# On-screen copy (overlay text). Writer-owned (WRITER_POLICY.md): written and revised by the agy writer only.
+# Keys are referenced from 05_storyboard.yaml with `copy: <key>`; layout (x, y, w, size) stays in the storyboard.
+items:
+  s02.title:
+    text: 冰 为什么这么滑？
+    hl:
+    - 滑
+    kicker: 生活里的物理 · 第 1 期
+  s03.stamp:
+    text: 流传说法
+  s04.readout:
+    label: 熔点变化
+    value: −0.003 ℃
+    note: 估算：70 kg · 单脚 · 鞋底约 150 cm²
+  s04.credit:
+    text: 按克劳修斯-克拉珀龙关系估算（约 −0.0074 ℃/atm）
+  s05.readout:
+    label: 冰面温度
+    value: −15 ℃
+  s06.plate:
+    title: 1850 · 伦敦
+    sub: 复冰实验（示意重建）
+  s06.person_label:
+    name: 迈克尔·法拉第
+    role: 英国科学家 · 1791–1867
+  s06.credit:
+    text: 示意重建画面 · 非史料影像
+  s07.keycard: {}
+  s07.credit:
+    text: 论文版面为示意重排 · Rosenberg R., Physics Today 58(12), 2005
+  s08.person_label:
+    name: 表层水分子
+    role: 氢键邻居少 · 可动性高
+  s08.person_label#2:
+    name: 冰晶格
+    role: 排列整齐 · 基本不动
+  s08.keycard:
+    kicker: 表面预融
+    text: 准液态层 · 厚度纳米级
+    hl:
+    - 准液态层
+    src: 据 Slater & Michaelides 2019
+  s10.endcard:
+    brand: 小知识工坊
+    title: 冰 为什么这么滑？
+    refs:
+    - 参考：Rosenberg R., Physics Today 58(12):50, 2005 · Slater B. & Michaelides A., Nat. Rev. Chem. 3:172, 2019
+    - Weber B. et al., J. Phys. Chem. Lett. 9:2838, 2018 · Faraday M., Proc. R. Soc. Lond. 10, 1860
+    credits: 旁白：Edge-TTS 合成语音 · 音乐与音效：程序生成 · 示意画面均为 3D 重建

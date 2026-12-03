@@ -12,7 +12,8 @@ POLICY (see WRITER_POLICY.md) — hard-coded here, not configurable:
 
 Usage
   python tools/agy_scriptwriter.py episodes/<slug> [--targets facts,treatment,script]
-         [--feedback "..." | --feedback-file notes.md] [--dry-run] [--sandbox] [--workspace DIR]
+         [--feedback "..." | --feedback-file notes.md] [--dry-run] [--no-sandbox] [--workspace DIR]
+         targets: facts, treatment, script, onscreen (02b_onscreen.yaml: overlay text, with reading budgets)
   python tools/agy_scriptwriter.py episodes/<slug> --lint-only
   python tools/agy_scriptwriter.py episodes/<slug> --writer claude      # explicit user opt-in only
 
@@ -44,7 +45,14 @@ if str(ROOT) not in sys.path:
 import yaml  # noqa: E402
 
 # ----------------------------------------------------------------------------- policy (hard-coded)
-AGY_EXE = Path(r"C:\Users\Lenovo\AppData\Local\agy\bin\agy.exe")
+def find_agy() -> Path:
+    """KEPU_AGY env var > kepu.local.yaml `agy` > `agy` on PATH > the usual install locations (kepu/paths.py).
+    Returns a path even if missing (the caller reports it; there is never a fallback to Claude writing)."""
+    from kepu.paths import agy
+    return agy()
+
+
+AGY_EXE = find_agy()
 MODEL = "gemini-4-carbon-high"          # Gemini 4 Carbon (High): the highest Carbon tier
 EFFORT = "high"
 MODE = "accept-edits"
@@ -53,8 +61,9 @@ MAX_FIX_ROUNDS = 2
 CALL_TIMEOUT_S = 16 * 60
 EXIT = dict(ok=0, lint=2, agy=3, policy=4, nothing=5)
 
-TARGET_FILES = {"facts": "01_facts.yaml", "treatment": "01.5_treatment.md", "script": "02_script.yaml"}
-CONTEXT_FILES = ["00_brief.yaml", "01_facts.yaml", "01.5_treatment.md", "02_script.yaml"]
+TARGET_FILES = {"facts": "01_facts.yaml", "treatment": "01.5_treatment.md", "script": "02_script.yaml",
+                "onscreen": "02b_onscreen.yaml"}
+CONTEXT_FILES = ["00_brief.yaml", "01_facts.yaml", "01.5_treatment.md", "02_script.yaml", "02b_onscreen.yaml"]
 BANNED_PUNCT = "，。；：！"
 COVERAGE_MIN = 0.85
 TREATMENT_REQUIRED = {   # heading keyword -> what it is (the four the writer must always deliver)
@@ -108,6 +117,45 @@ def storyboard_notes(ep_dir: Path) -> str:
     out.append("分镜卡点用词（改写时请尽量保留这些词；必须改动时在变更摘要里列出）：")
     out += [f"- {lid}: {'、'.join(sorted(v))}" for lid, v in sorted(anchors.items())] or ["- 无"]
     return "\n".join(out)
+
+
+def onscreen_budgets(ep_dir: Path) -> dict[str, dict]:
+    """{copy key: {tpl, visible_s, status}} from the last readcheck (qa/readcheck.json): how long each on-screen
+    item is fully visible with the current timing. The writer must fit the text into that time."""
+    p = ep_dir / "qa" / "readcheck.json"
+    if not p.exists():
+        return {}
+    try:
+        rows = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    out = {}
+    for r in rows:
+        if r.get("copy") and r.get("tpl") not in ("credit", "logo"):
+            out[r["copy"]] = dict(tpl=r["tpl"], visible_s=float(r["visible_s"]), status=r["status"])
+    return out
+
+
+def onscreen_section(ep_dir: Path) -> str:
+    from kepu.readcheck import CJK_CPS, MIN_S, PAD
+    b = onscreen_budgets(ep_dir)
+    rows = []
+    for k, v in sorted(b.items()):
+        vis = v["visible_s"]
+        cap = int((vis - PAD) * CJK_CPS) if vis >= MIN_S else 0
+        hint = (f"每块最多约 {cap} 个汉字（其他字符按 1/3 个汉字计）" if cap > 0
+                else "可见时长不足 1.8 秒，任何文字都读不完：请设为 {}（删除该叠层），要点可并入其他条目")
+        rows.append(f"| {k} | {v['tpl']} | {vis:.2f} | {'通过' if v['status'] in ('ok', 'pass') else '读不完'} | {hint} |")
+    table = "\n".join(["| key | 模板 | 可见秒数 | 当前 | 预算 |", "|---|---|---|---|---|"] + rows) if rows else "（暂无预算数据）"
+    return f"""## 屏显文字（02b_onscreen.yaml）规则
+1. 只改文字字段（{", ".join(("text", "kicker", "src", "label", "value", "note", "name", "role", "title", "sub", "brand", "refs", "credits", "hl"))}）；**保留全部 key，不得新增 key**（分镜按 key 引用这些条目，版式坐标在分镜里，不在本文件）。
+2. 阅读时长：同一条目里每个字段各算一块，所需秒数 = 汉字数/{CJK_CPS:g} + 其他非空白字符数/15 + {PAD:g}（至少 {MIN_S:g} 秒），必须 ≤ 下表的可见秒数。读不完时**优先精简文字**；确实放不下时把该条设为 `{{}}`（该叠层随之删除），并在变更摘要里说明。credit（角标出处）与 logo 不计阅读时长，但仍需简短。
+3. 数字、单位与出处必须与 01_facts.yaml 一致；依赖估算的读数必须保留“估算”或“≈”。`hl`（高亮词）必须是同条 `text` 的子串。
+4. 屏显文字与口播互补，不要整句复述口播（标题卡除外）。
+
+### 阅读预算（由主控按当前时间轴计算）
+{table}
+"""
 
 
 def build_task(ep_dir: Path, targets: list[str], feedback: str | None) -> str:
@@ -172,6 +220,7 @@ chapters:
       - {{id: l01, text: 屏显字幕, say: 朗读读法（可选）, pause_after: line, fact_refs: [f001]}}
 ```
 
+{onscreen_section(ep_dir) if "onscreen" in targets else ""}
 ## 分镜信息（由主控提供，仅供参考，不要修改分镜文件）
 {storyboard_notes(ep_dir)}
 
@@ -372,6 +421,8 @@ def writer_lint(ep_dir: Path, targets: list[str], before: dict[str, str | None] 
             if not f.get("source") or not str(f.get("source")).strip():
                 issues.append(dict(level="error", file=TARGET_FILES["facts"], line=_line_no(raw["facts"], f"id: {fid}"),
                                    msg=f"{fid} 缺少出处 source"))
+    if "onscreen" in targets and raw["onscreen"] is not None:
+        issues += onscreen_lint(ep_dir, raw["onscreen"], (before or {}).get("onscreen"), script)
     if "treatment" in targets and raw["treatment"] is not None:
         heads = "\n".join(l for l in raw["treatment"].splitlines() if l.lstrip().startswith("#"))
         for kw, what in TREATMENT_REQUIRED.items():
@@ -383,6 +434,54 @@ def writer_lint(ep_dir: Path, targets: list[str], before: dict[str, str | None] 
             if kw not in heads:
                 issues.append(dict(level="warn", file=TARGET_FILES["treatment"], line=None, msg=f"建议补充章节：{what}"))
     return issues, info
+
+
+def onscreen_lint(ep_dir: Path, txt: str, before_txt: str | None, script=None) -> list[dict]:
+    """On-screen copy rules: schema, stable keys, reading-time budgets, hl inside text, estimate markers kept."""
+    from kepu.readcheck import narration_synced, required_seconds, text_blocks
+    from kepu.schemas import ESTIMATE_MARKERS, OnscreenCopy
+    name = TARGET_FILES["onscreen"]
+    out = []
+    try:
+        items = OnscreenCopy(**(yaml.safe_load(txt) or {})).items
+    except Exception as e:
+        return [dict(level="error", file=name, line=None, msg=f"屏显文字结构不符：{e}")]
+    old = {}
+    if before_txt:
+        try:
+            old = (yaml.safe_load(before_txt) or {}).get("items", {}) or {}
+        except Exception:
+            old = {}
+    if old:
+        for k in sorted(set(old) - set(items)):
+            out.append(dict(level="error", file=name, line=_line_no(txt, k), msg=f"删除了 key {k}（不得删除；要去掉叠层请设为 {{}}）"))
+        for k in sorted(set(items) - set(old)):
+            out.append(dict(level="error", file=name, line=_line_no(txt, k), msg=f"新增了 key {k}（分镜没有引用它；不得新增）"))
+    narration = [(0.0, 1e9, l.text) for l in script.all_lines()] if script is not None else []
+    budgets = onscreen_budgets(ep_dir)
+    for k, item in items.items():
+        if not item:
+            continue
+        ln = _line_no(txt, k)
+        hl = item.get("hl") or []
+        for w in hl:
+            if str(w) not in str(item.get("text", "")):
+                out.append(dict(level="error", file=name, line=ln, msg=f"{k} 高亮词 {w} 不在 text 里"))
+        was = " ".join(str(v) for v in (old.get(k) or {}).values())
+        now = " ".join(str(v) for v in item.values())
+        if any(m in was for m in ESTIMATE_MARKERS) and not any(m in now for m in ESTIMATE_MARKERS):
+            out.append(dict(level="error", file=name, line=ln, msg=f"{k} 原有“估算/≈”标记被删掉了（依赖估算的读数必须保留）"))
+        b = budgets.get(k)
+        if not b:
+            continue
+        for blk in text_blocks(b["tpl"], item, skip_chrome=True):
+            if narration_synced(blk, 0.0, 1e9, narration):
+                continue
+            need = required_seconds(blk)
+            if need > b["visible_s"] + 0.01:
+                out.append(dict(level="error", file=name, line=ln,
+                                msg=f"{k} 的「{blk}」需 {need:.2f} 秒读完，可见只有 {b['visible_s']:.2f} 秒：请精简，放不下就把该条设为 {{}}"))
+    return out
 
 
 def storyboard_sync(ep_dir: Path) -> list[str]:
@@ -430,15 +529,17 @@ def change_summary(ep_dir: Path, before: dict[str, str | None]) -> tuple[str, se
         parts.append(f"### {name}\n```diff\n" + "\n".join(diff) + "\n```")
     head = [f"# 文案变更摘要（agy · {MODEL}）", f"时间：{_dt.datetime.now().isoformat(timespec='seconds')}",
             f"改动的文件：{', '.join(TARGET_FILES[t] for t in sorted(changed)) or '无'}", ""]
-    for t in ("script", "facts"):
+    for t in ("script", "facts", "onscreen"):
         if t not in changed:
             continue
         try:
-            key = "chapters" if t == "script" else "facts"
+            key = {"script": "chapters", "facts": "facts", "onscreen": "items"}[t]
             def items(txt):
                 d = yaml.safe_load(txt or "") or {}
                 if t == "script":
                     return {l["id"]: l.get("text", "") for ch in d.get(key, []) for l in ch.get("lines", [])}
+                if t == "onscreen":
+                    return {k: (" / ".join(str(x) for x in v.values()) if v else "（删除）") for k, v in (d.get(key) or {}).items()}
                 return {f["id"]: f.get("claim", "") for f in d.get(key, [])}
             a, b = items(before[t]), items(_read(ep_dir / TARGET_FILES[t]))
             add = [k for k in b if k not in a]
@@ -458,8 +559,8 @@ def reset_gates(ep_dir: Path, changed: set[str]) -> list[str]:
     if not p.exists():
         return []
     txt, reset = p.read_text(encoding="utf-8"), []
-    for g, t in (("G1", "facts"), ("G2", "script")):
-        if t in changed:
+    for g, ts in (("G1", ("facts",)), ("G2", ("script", "onscreen"))):
+        if set(ts) & changed:
             txt = re.sub(rf"^({g}:\s*\{{\s*status:\s*)\w+", r"\1pending", txt, count=1, flags=re.M)
             reset.append(g)
     p.write_text(txt, encoding="utf-8")
@@ -472,7 +573,9 @@ def write_provenance(ep_dir: Path, changed: set[str], task_md: Path):
     for t in changed:
         f = ep_dir / TARGET_FILES[t]
         if f.exists():
-            prov[TARGET_FILES[t]] = dict(sha256=hashlib.sha256(f.read_bytes()).hexdigest(), writer="agy", model=MODEL,
+            from kepu.provenance import fingerprint
+            prov[TARGET_FILES[t]] = dict(sha256=hashlib.sha256(f.read_bytes()).hexdigest(),
+                                         copy_fingerprint=fingerprint(f), writer="agy", model=MODEL,
                                          effort=EFFORT, time=_dt.datetime.now().isoformat(timespec="seconds"),
                                          task=str(task_md))
     p.write_text(json.dumps(prov, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -480,15 +583,8 @@ def write_provenance(ep_dir: Path, changed: set[str], task_md: Path):
 
 def provenance_drift(ep_dir: Path) -> list[str]:
     """Copy files whose content differs from what agy last wrote (edited by someone else since)."""
-    p = ep_dir / ".cache" / "writer_provenance.json"
-    if not p.exists():
-        return []
-    prov, out = json.loads(p.read_text(encoding="utf-8")), []
-    for name, rec in prov.items():
-        f = ep_dir / name
-        if f.exists() and hashlib.sha256(f.read_bytes()).hexdigest() != rec.get("sha256"):
-            out.append(name)
-    return out
+    from kepu.provenance import check
+    return [name for name, r in check(ep_dir).items() if r["status"] == "drift"]
 
 
 # ----------------------------------------------------------------------------- main
@@ -509,7 +605,9 @@ def main(argv=None, agy_cmd=None) -> int:
     ap.add_argument("--writer", choices=["agy", "claude"], default="agy",
                     help="claude = explicit user opt-in to let the Claude controller write; never automatic")
     ap.add_argument("--workspace", default=None, help="directory agy may edit (default: the episode directory)")
-    ap.add_argument("--sandbox", action="store_true", help="also pass agy --sandbox (terminal restrictions)")
+    ap.add_argument("--sandbox", dest="sandbox", action="store_true", default=True,
+                    help="pass agy --sandbox (terminal restrictions); on by default")
+    ap.add_argument("--no-sandbox", dest="sandbox", action="store_false", help="run agy without its sandbox")
     ap.add_argument("--dry-run", action="store_true", help="write the task file and print the command only")
     ap.add_argument("--lint-only", action="store_true", help="only run the copy lint on the current files")
     a = ap.parse_args(argv)

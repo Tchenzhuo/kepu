@@ -96,13 +96,14 @@ def overlay_specs(ep, tl: dict, ov) -> dict:
     png_hash: dict[str, str] = {}
 
     # every time is (frame, offset-seconds): relative times come from integer frame differences
-    def spec(meta, s0, s1, fin=FADE_IN, fout=FADE_OUT, anchor=None, shot=None, tpl="", data=None, pass_=False, allow_over=()):
+    def spec(meta, s0, s1, fin=FADE_IN, fout=FADE_OUT, anchor=None, shot=None, tpl="", data=None, pass_=False, allow_over=(),
+             copy=None):
         if meta["png"] not in png_hash:
             png_hash[meta["png"]] = file_hash(Path(meta["png"]))
         specs.append(dict(png=meta["png"], png_hash=png_hash[meta["png"]], x=meta["x"], y=meta["y"],
                           box=[meta["x"], meta["y"], meta["w"], meta["h"]], s0=s0, s1=s1,
                           t0=s0[0] / fps + s0[1], t1=s1[0] / fps + s1[1], fin=fin, fout=fout, anchor=anchor, shot=shot,
-                          tpl=tpl, data=data or {}, pass_=pass_, allow_over=list(allow_over)))
+                          tpl=tpl, data=data or {}, pass_=pass_, allow_over=list(allow_over), copy=copy))
 
     end_f0 = next((sp["f0"] for sh, sp in zip(shots, spans) if sh.type == "END_CARD"), spans[-1]["f1"])
     spec(ov.screen("logo", dict(name=ep.brief.brand.name)), (0, 0.5), (end_f0, 0.0), fin=0.5, fout=0.4, tpl="logo",
@@ -117,7 +118,8 @@ def overlay_specs(ep, tl: dict, ov) -> dict:
             a = resolve(oc.at, sp, tl)
             b = resolve(oc.until, sp, tl, start=a)
             spec(ov.screen(oc.tpl, oc.data), (sp["f0"], a), (sp["f0"], b), fin=0.6 if oc.tpl == "endcard" else FADE_IN,
-                 anchor=oc.anchor, shot=sh.id, tpl=oc.tpl, data=oc.data, pass_=oc.pass_, allow_over=oc.allow_over)
+                 anchor=oc.anchor, shot=sh.id, tpl=oc.tpl, data=oc.data, pass_=oc.pass_, allow_over=oc.allow_over,
+                 copy=oc.copy_)
             snd = AUTO_SFX.get(oc.tpl) if oc.sfx == "auto" else oc.sfx
             if snd:
                 sfx_events.append(dict(cue=snd, t=sp["t0"] + a, gain_db=-3, pan=0.2, origin="auto", shot=sh.id, src=oc.tpl))

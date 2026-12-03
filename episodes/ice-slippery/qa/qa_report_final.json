@@ -1,13 +1,13 @@
 {
  "summary": {
   "video": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\final.mp4",
-  "duration": 68.43,
+  "duration": 53.27,
   "size": "1920x1080",
   "fps": "30/1",
   "audio": "48000Hz/2ch",
   "loudness": {
    "I_LUFS": -14.0,
-   "LRA_LU": 2.5,
+   "LRA_LU": 2.2,
    "true_peak_dBFS": -1.6
   },
   "n_shots": 10,
@@ -21,25 +21,40 @@
    "PROP_METAPHOR",
    "TITLE_CARD"
   ],
-  "mean_shot_s": 6.84,
+  "mean_shot_s": 5.33,
   "speech_cps": 5.12,
-  "line_gap_median": 0.47,
-  "subtitle_coverage": 0.562,
+  "line_gap_median": 0.13,
+  "subtitle_coverage": 0.915,
+  "subtitle_coverage_detail": {
+   "measured": 0.915,
+   "plan": 0.981,
+   "span": [
+    0.33,
+    49.07
+   ],
+   "excluded_s": 5.2
+  },
+  "subtitle_coverage_film": 0.72,
+  "target_duration": {
+   "min": 39.8,
+   "max": 66.3,
+   "source": "script estimate 53.0 s +-25%"
+  },
   "subtitle_onset_err_max": 0.1,
-  "subtitle_onset_err_mean": 0.059,
+  "subtitle_onset_err_mean": 0.061,
   "silences": [],
   "image": {
-   "luma_mean": 30.9,
-   "contrast_std": 22.4,
-   "lab_b_mean": 4.9,
-   "frac_px_L_lt15": 0.453,
-   "frac_px_L_gt95": 0.0043
+   "luma_mean": 31.5,
+   "contrast_std": 23.1,
+   "lab_b_mean": 4.8,
+   "frac_px_L_lt15": 0.438,
+   "frac_px_L_gt95": 0.0045
   },
-  "beats_per_min": 10.59,
+  "beats_per_min": 13.33,
   "checks": {
    "spec_1080p30": true,
-   "duration_30_75s": true,
-   "shots_6_10": true,
+   "duration_in_target": true,
+   "subtitle_coverage_ge_85pct": true,
    "shot_types_ge5": true,
    "loudness_-14±0.4": true,
    "true_peak_le_-1.5": true,
@@ -72,84 +87,84 @@
   },
   "s02": {
    "type": "TITLE_CARD",
-   "dur": 4.0,
-   "luma_mean": 14.0,
-   "contrast_std": 18.0,
-   "lab_b_mean": -5.9,
-   "frac_px_L_lt15": 0.705,
-   "frac_px_L_gt95": 0.0059
+   "dur": 2.1,
+   "luma_mean": 12.0,
+   "contrast_std": 16.2,
+   "lab_b_mean": -5.0,
+   "frac_px_L_lt15": 0.747,
+   "frac_px_L_gt95": 0.0052
   },
   "s03": {
    "type": "PROP_METAPHOR",
    "dur": 4.47,
-   "luma_mean": 42.9,
-   "contrast_std": 18.5,
-   "lab_b_mean": 19.3,
-   "frac_px_L_lt15": 0.136,
-   "frac_px_L_gt95": 0.001
+   "luma_mean": 43.1,
+   "contrast_std": 18.7,
+   "lab_b_mean": 19.4,
+   "frac_px_L_lt15": 0.132,
+   "frac_px_L_gt95": 0.0009
   },
   "s04": {
    "type": "DATA_PROP",
-   "dur": 8.1,
-   "luma_mean": 46.5,
-   "contrast_std": 30.8,
-   "lab_b_mean": 13.1,
-   "frac_px_L_lt15": 0.266,
-   "frac_px_L_gt95": 0.0006
+   "dur": 5.93,
+   "luma_mean": 46.8,
+   "contrast_std": 30.4,
+   "lab_b_mean": 13.4,
+   "frac_px_L_lt15": 0.256,
+   "frac_px_L_gt95": 0.0007
   },
   "s05": {
    "type": "CHAR_STAGE",
-   "dur": 4.4,
-   "luma_mean": 48.1,
+   "dur": 4.1,
+   "luma_mean": 48.7,
    "contrast_std": 33.3,
-   "lab_b_mean": 5.2,
-   "frac_px_L_lt15": 0.265,
-   "frac_px_L_gt95": 0.0171
+   "lab_b_mean": 4.8,
+   "frac_px_L_lt15": 0.26,
+   "frac_px_L_gt95": 0.0177
   },
   "s06": {
    "type": "CHAR_STAGE",
    "dur": 10.13,
-   "luma_mean": 31.3,
-   "contrast_std": 23.1,
-   "lab_b_mean": 10.0,
-   "frac_px_L_lt15": 0.445,
-   "frac_px_L_gt95": 0.0099
+   "luma_mean": 33.3,
+   "contrast_std": 23.7,
+   "lab_b_mean": 9.9,
+   "frac_px_L_lt15": 0.412,
+   "frac_px_L_gt95": 0.011
   },
   "s07": {
    "type": "DOC_ON_DESK",
-   "dur": 6.5,
-   "luma_mean": 52.5,
-   "contrast_std": 21.2,
-   "lab_b_mean": 18.8,
-   "frac_px_L_lt15": 0.03,
-   "frac_px_L_gt95": 0.0044
+   "dur": 2.1,
+   "luma_mean": 52.6,
+   "contrast_std": 20.0,
+   "lab_b_mean": 20.4,
+   "frac_px_L_lt15": 0.0,
+   "frac_px_L_gt95": 0.0004
   },
   "s08": {
    "type": "MICRO_VIEW",
-   "dur": 12.8,
-   "luma_mean": 33.1,
+   "dur": 11.0,
+   "luma_mean": 32.9,
    "contrast_std": 33.1,
-   "lab_b_mean": -5.0,
-   "frac_px_L_lt15": 0.48,
-   "frac_px_L_gt95": 0.0021
+   "lab_b_mean": -5.4,
+   "frac_px_L_lt15": 0.482,
+   "frac_px_L_gt95": 0.002
   },
   "s09": {
    "type": "POV_CLOSE",
    "dur": 4.97,
-   "luma_mean": 14.7,
-   "contrast_std": 11.3,
+   "luma_mean": 14.8,
+   "contrast_std": 11.4,
    "lab_b_mean": 0.7,
-   "frac_px_L_lt15": 0.562,
+   "frac_px_L_lt15": 0.57,
    "frac_px_L_gt95": 0.0005
   },
   "s10": {
    "type": "END_CARD",
-   "dur": 8.8,
-   "luma_mean": 5.1,
-   "contrast_std": 8.4,
-   "lab_b_mean": -2.4,
-   "frac_px_L_lt15": 0.93,
-   "frac_px_L_gt95": 0.0025
+   "dur": 4.2,
+   "luma_mean": 5.3,
+   "contrast_std": 8.6,
+   "lab_b_mean": -2.6,
+   "frac_px_L_lt15": 0.922,
+   "frac_px_L_gt95": 0.0021
   }
  },
  "overlay_collisions": [],
@@ -158,22 +173,25 @@
  "subtitle_onsets": [
   0.4,
   2.3,
-  8.5,
-  13.0,
-  14.1,
-  15.9,
+  6.6,
+  11.1,
+  12.2,
+  14.0,
+  17.0,
   21.1,
-  25.5,
-  27.5,
-  29.6,
-  31.4,
-  35.6,
-  42.1,
-  45.2,
-  47.9,
-  48.4,
-  54.9,
-  56.4
+  23.1,
+  25.2,
+  27.0,
+  30.2,
+  31.2,
+  31.3,
+  33.4,
+  36.5,
+  39.6,
+  39.7,
+  43.1,
+  44.4,
+  45.9
  ],
  "contact_sheet": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\contact_sheet_final.jpg",
  "black": {
@@ -205,78 +223,83 @@
   {
    "shot": "s03",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s03_1.jpg",
-   "t0": 10.03,
-   "t1": 11.23,
+   "t0": 8.13,
+   "t1": 9.33,
    "frames": 6,
    "why": "shoe.location"
   },
   {
    "shot": "s03",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s03_2.jpg",
-   "t0": 11.33,
-   "t1": 12.73,
+   "t0": 9.43,
+   "t1": 10.83,
    "frames": 7,
    "why": "camera move"
   },
   {
    "shot": "s05",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s05_1.jpg",
-   "t0": 20.83,
-   "t1": 23.83,
-   "frames": 15,
-   "why": "camera move+skater.location+skater.rotation"
+   "t0": 16.77,
+   "t1": 18.27,
+   "frames": 8,
+   "why": "camera move"
   },
   {
    "shot": "s05",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s05_2.jpg",
-   "t0": 23.83,
-   "t1": 24.28,
-   "frames": 2,
-   "why": "camera move+skater.location+skater.rotation"
+   "t0": 18.39,
+   "t1": 20.21,
+   "frames": 9,
+   "why": "skater.location+skater.rotation"
   },
   {
    "shot": "s06",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_1.jpg",
-   "t0": 27.23,
-   "t1": 28.43,
+   "t0": 22.87,
+   "t1": 24.07,
    "frames": 6,
    "why": "faraday.armL.rotation+faraday.armR.rotation"
   },
   {
    "shot": "s06",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_2.jpg",
-   "t0": 28.45,
-   "t1": 29.85,
+   "t0": 24.08,
+   "t1": 25.48,
    "frames": 7,
    "why": "iceA.location+iceB.location"
   },
   {
    "shot": "s06",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_3.jpg",
-   "t0": 31.13,
-   "t1": 33.93,
+   "t0": 26.77,
+   "t1": 29.57,
    "frames": 14,
    "why": "camera move"
   },
   {
    "shot": "s09",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s09_1.jpg",
-   "t0": 56.17,
-   "t1": 59.17,
+   "t0": 45.6,
+   "t1": 48.6,
    "frames": 15,
    "why": "camera move"
   },
   {
    "shot": "s09",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s09_2.jpg",
-   "t0": 59.17,
-   "t1": 59.57,
+   "t0": 48.6,
+   "t1": 49.0,
    "frames": 2,
    "why": "camera move"
   }
  ],
  "pre_render_gates": {
   "lint": [
+   {
+    "level": "info",
+    "line": "copy",
+    "msg": "overlay 's07.keycard' dropped: the writer emptied its on-screen copy"
+   },
    {
     "level": "info",
     "line": "-",
@@ -288,196 +311,197 @@
     "id": "film:logo#0",
     "tpl": "logo",
     "shot": null,
+    "copy": null,
     "status": "ok",
-    "visible_s": 58.33,
-    "required_s": 2.611,
+    "visible_s": 47.77,
+    "required_s": 0.0,
     "short_by": 0.0,
     "binding_text": "小知识工坊",
     "cropped": false,
     "t0": 0.5,
-    "t1": 59.63
+    "t1": 49.07
    },
    {
     "id": "s02:title#18",
     "tpl": "title",
     "shot": "s02",
+    "copy": "s02.title",
     "status": "ok",
-    "visible_s": 3.5,
-    "required_s": 3.411,
+    "visible_s": 1.6,
+    "required_s": 0.0,
     "short_by": 0.0,
     "binding_text": "生活里的物理 · 第 1 期",
     "cropped": false,
     "t0": 4.42,
-    "t1": 8.27
+    "t1": 6.37
    },
    {
     "id": "s03:stamp#19",
     "tpl": "stamp",
     "shot": "s03",
+    "copy": "s03.stamp",
     "status": "ok",
     "visible_s": 2.43,
     "required_s": 2.389,
     "short_by": 0.0,
     "binding_text": "流传说法",
     "cropped": false,
-    "t0": 9.39,
-    "t1": 12.19
+    "t0": 7.49,
+    "t1": 10.29
    },
    {
     "id": "s04:readout#20",
     "tpl": "readout",
     "shot": "s04",
+    "copy": "s04.readout",
     "status": "ok",
-    "visible_s": 4.0,
+    "visible_s": 4.33,
     "required_s": 3.922,
     "short_by": 0.0,
     "binding_text": "估算：70 kg · 单脚 · 鞋底约 150 cm²",
     "cropped": false,
-    "t0": 16.48,
-    "t1": 20.83
+    "t0": 12.1,
+    "t1": 16.77
    },
    {
     "id": "s04:credit#21",
     "tpl": "credit",
     "shot": "s04",
+    "copy": "s04.credit",
     "status": "ok",
-    "visible_s": 5.63,
-    "required_s": 5.611,
+    "visible_s": 1.83,
+    "required_s": 0.0,
     "short_by": 0.0,
     "binding_text": "按克劳修斯-克拉珀龙关系估算（约 −0.0074 ℃/atm）",
     "cropped": false,
-    "t0": 16.48,
-    "t1": 22.48
+    "t0": 14.58,
+    "t1": 16.77
    },
    {
     "id": "s05:readout#22",
     "tpl": "readout",
     "shot": "s05",
+    "copy": "s05.readout",
     "status": "ok",
     "visible_s": 2.47,
     "required_s": 2.389,
     "short_by": 0.0,
     "binding_text": "冰面温度",
     "cropped": false,
-    "t0": 22.43,
-    "t1": 25.23
+    "t0": 18.07,
+    "t1": 20.87
    },
    {
     "id": "s06:plate#23",
     "tpl": "plate",
     "shot": "s06",
+    "copy": "s06.plate",
     "status": "ok",
     "visible_s": 3.53,
     "required_s": 3.411,
     "short_by": 0.0,
     "binding_text": "复冰实验（示意重建）",
     "cropped": false,
-    "t0": 25.53,
-    "t1": 29.4
+    "t0": 21.17,
+    "t1": 25.03
    },
    {
     "id": "s06:person_label#24",
     "tpl": "person_label",
     "shot": "s06",
+    "copy": "s06.person_label",
     "status": "ok",
     "visible_s": 3.37,
     "required_s": 3.278,
     "short_by": 0.0,
     "binding_text": "英国科学家 · 1791–1867",
     "cropped": false,
-    "t0": 27.43,
-    "t1": 31.13
+    "t0": 23.07,
+    "t1": 26.77
    },
    {
     "id": "s06:credit#25",
     "tpl": "credit",
     "shot": "s06",
+    "copy": "s06.credit",
     "status": "ok",
     "visible_s": 5.0,
-    "required_s": 4.011,
+    "required_s": 0.0,
     "short_by": 0.0,
     "binding_text": "示意重建画面 · 非史料影像",
     "cropped": false,
-    "t0": 25.53,
-    "t1": 30.87
+    "t0": 21.17,
+    "t1": 26.5
    },
    {
-    "id": "s07:keycard#26",
-    "tpl": "keycard",
-    "shot": "s07",
-    "status": "ok",
-    "visible_s": 5.97,
-    "required_s": 5.633,
-    "short_by": 0.0,
-    "binding_text": "冰表面有一层\"准液态层\" 是冰滑的重要原因",
-    "cropped": false,
-    "t0": 35.57,
-    "t1": 41.87
-   },
-   {
-    "id": "s07:credit#27",
+    "id": "s07:credit#26",
     "tpl": "credit",
     "shot": "s07",
+    "copy": "s07.credit",
     "status": "ok",
-    "visible_s": 5.97,
-    "required_s": 5.9,
+    "visible_s": 1.57,
+    "required_s": 0.0,
     "short_by": 0.0,
     "binding_text": "论文版面为示意重排 · Rosenberg R., Physics Today 58(12), 2005",
     "cropped": false,
-    "t0": 35.57,
-    "t1": 41.87
+    "t0": 31.2,
+    "t1": 33.1
+   },
+   {
+    "id": "s08:person_label#27",
+    "tpl": "person_label",
+    "shot": "s08",
+    "copy": "s08.person_label",
+    "status": "ok",
+    "visible_s": 10.1,
+    "required_s": 3.567,
+    "short_by": 0.0,
+    "binding_text": "氢键邻居少 · 可动性高",
+    "cropped": false,
+    "t0": 33.67,
+    "t1": 44.1
    },
    {
     "id": "s08:person_label#28",
     "tpl": "person_label",
     "shot": "s08",
+    "copy": "s08.person_label#2",
     "status": "ok",
-    "visible_s": 11.9,
-    "required_s": 3.567,
-    "short_by": 0.0,
-    "binding_text": "氢键邻居少 · 可动性高",
-    "cropped": false,
-    "t0": 42.43,
-    "t1": 54.67
-   },
-   {
-    "id": "s08:person_label#29",
-    "tpl": "person_label",
-    "shot": "s08",
-    "status": "ok",
-    "visible_s": 9.17,
+    "visible_s": 7.37,
     "required_s": 3.344,
     "short_by": 0.0,
     "binding_text": "排列整齐 · 基本不动",
     "cropped": false,
-    "t0": 45.17,
-    "t1": 54.67
+    "t0": 36.4,
+    "t1": 44.1
    },
    {
-    "id": "s08:keycard#30",
+    "id": "s08:keycard#29",
     "tpl": "keycard",
     "shot": "s08",
+    "copy": "s08.keycard",
     "status": "ok",
-    "visible_s": 5.63,
-    "required_s": 5.478,
+    "visible_s": 4.17,
+    "required_s": 3.567,
     "short_by": 0.0,
-    "binding_text": "厚度以纳米计 随温度变化 · Slater & Michaelides 2019",
+    "binding_text": "准液态层 · 厚度纳米级",
     "cropped": false,
-    "t0": 48.68,
-    "t1": 54.67
+    "t0": 39.6,
+    "t1": 44.1
    },
    {
-    "id": "s10:endcard#31",
+    "id": "s10:endcard#30",
     "tpl": "endcard",
     "shot": "s10",
+    "copy": "s10.endcard",
     "status": "ok",
-    "visible_s": 7.8,
-    "required_s": 7.678,
+    "visible_s": 3.2,
+    "required_s": 3.122,
     "short_by": 0.0,
-    "binding_text": "参考：Rosenberg R., Physics Today 58(12):50, 2005 · Slater B. & Michaelides A., Nat. Rev. Chem. 3:172, 2019",
+    "binding_text": "冰 为什么这么滑？",
     "cropped": false,
-    "t0": 59.93,
-    "t1": 68.43
+    "t0": 49.37,
+    "t1": 53.27
    }
   ],
   "keepout": {
@@ -544,7 +568,262 @@
    "hits": []
   },
   "asr": {
-   "unavailable": "Whisper model 'small' is not available locally (IncompleteSnapshotError: The cached snapshot for 'Systran/faster-whisper-small' (revision 'main', commit 536b0662742c02347bc0e980a01041f333bce120) is incomplete: 1 file(s) are missing (model.bin). Outgoing traffic is disabled ('local_files_only=True'). Re-run the download with network access to complete the snapshot.)"
+   "results": [
+    {
+     "id": "l01",
+     "ok": true,
+     "similarity": 0.9,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "你一脚踩上结冰的路面",
+     "heard": "你一脚踩上结冰的露面。",
+     "method": "forced_choice",
+     "forced_delta": 0.13,
+     "note": "transcript differs, but the audio fits the script (delta 0.13 <= 9.0): similarity 0.900 < 0.92"
+    },
+    {
+     "id": "l02",
+     "ok": true,
+     "similarity": 1.0,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "还没站稳 脚下就溜了出去",
+     "heard": "还没站稳,脚下就溜了出去。",
+     "method": "text"
+    },
+    {
+     "id": "l03",
+     "ok": true,
+     "similarity": 1.0,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "冰 为什么这么滑？",
+     "heard": "冰﹑为什么这么滑﹑",
+     "method": "text"
+    },
+    {
+     "id": "l04",
+     "ok": true,
+     "similarity": 0.966,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "流传最广的说法是 压力把冰压化了",
+     "heard": "流传最广的说法是 压力把冰压化。",
+     "method": "text"
+    },
+    {
+     "id": "l05",
+     "ok": true,
+     "similarity": 1.0,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "可是算一算",
+     "heard": "可是算一算。",
+     "method": "text"
+    },
+    {
+     "id": "l06",
+     "ok": true,
+     "similarity": 1.0,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "一个人单脚站在冰上",
+     "heard": "一个人单脚站在冰上。",
+     "method": "text"
+    },
+    {
+     "id": "l07",
+     "ok": true,
+     "similarity": 0.889,
+     "numbers_expected": [
+      "0.003"
+     ],
+     "numbers_heard": [
+      "0.003"
+     ],
+     "reasons": [],
+     "expected": "熔点只会降低大约千分之三度",
+     "heard": "溶点只会降低大约千分之三度。",
+     "method": "forced_choice",
+     "forced_delta": 2.32,
+     "note": "transcript differs, but the audio fits the script (delta 2.32 <= 9.0): similarity 0.889 < 0.92"
+    },
+    {
+     "id": "l08",
+     "ok": true,
+     "similarity": 0.769,
+     "numbers_expected": [
+      "('~', -10.0, '几')"
+     ],
+     "numbers_heard": [
+      "('~', 10.0, '几')"
+     ],
+     "reasons": [],
+     "expected": "可零下十几度的冰面 照样能让人摔跤",
+     "heard": "可淋下十几度的冰面照样能让人衰焦。",
+     "method": "forced_choice",
+     "forced_delta": 3.09,
+     "note": "transcript differs, but the audio fits the script (delta 3.09 <= 9.0): similarity 0.769 < 0.92; numbers differ: expected [('~', -10.0, '几')], heard [('~', 10.0, '几')]"
+    },
+    {
+     "id": "l09",
+     "ok": true,
+     "similarity": 1.0,
+     "numbers_expected": [
+      "1850.0"
+     ],
+     "numbers_heard": [
+      "1850.0"
+     ],
+     "reasons": [],
+     "expected": "1850年 伦敦",
+     "heard": "1850年 伦敦",
+     "method": "text"
+    },
+    {
+     "id": "l10",
+     "ok": true,
+     "similarity": 0.9,
+     "numbers_expected": [
+      "2.0"
+     ],
+     "numbers_heard": [
+      "2.0"
+     ],
+     "reasons": [],
+     "expected": "法拉第把两块冰贴在一起",
+     "heard": "法拉蒂把两块冰贴在一起。",
+     "method": "forced_choice",
+     "forced_delta": 4.03,
+     "note": "transcript differs, but the audio fits the script (delta 4.03 <= 9.0): similarity 0.900 < 0.92"
+    },
+    {
+     "id": "l11",
+     "ok": true,
+     "similarity": 0.778,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "它们竟然冻成了一块",
+     "heard": "他们竟然动成了一块。",
+     "method": "forced_choice",
+     "forced_delta": 7.08,
+     "note": "transcript differs, but the audio fits the script (delta 7.08 <= 9.0): similarity 0.778 < 0.92"
+    },
+    {
+     "id": "l12",
+     "ok": true,
+     "similarity": 0.882,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "他猜冰的表面 本来就裹着一层像水的膜",
+     "heard": "他猜兵的表面本来就裹着一层象水的膜。",
+     "method": "forced_choice",
+     "forced_delta": 1.46,
+     "note": "transcript differs, but the audio fits the script (delta 1.46 <= 9.0): similarity 0.882 < 0.92"
+    },
+    {
+     "id": "l13",
+     "ok": true,
+     "similarity": 0.909,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "今天的研究大体支持了他",
+     "heard": "今天的研究大体支持了它。",
+     "method": "forced_choice",
+     "forced_delta": -0.44,
+     "note": "transcript differs, but the audio fits the script (delta -0.44 <= 9.0): similarity 0.909 < 0.92"
+    },
+    {
+     "id": "l14",
+     "ok": true,
+     "similarity": 0.903,
+     "numbers_expected": [],
+     "numbers_heard": [
+      "1000.0"
+     ],
+     "reasons": [],
+     "expected": "冰面最外层的水分子 少了邻居的牵绊",
+     "heard": "冰面最外层的水分子 少了邻居的千半。",
+     "method": "forced_choice",
+     "forced_delta": 1.22,
+     "note": "transcript differs, but the audio fits the script (delta 1.22 <= 9.0): similarity 0.903 < 0.92; numbers differ: expected [], heard [1000.0]"
+    },
+    {
+     "id": "l15",
+     "ok": true,
+     "similarity": 1.0,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "一直在晃动 像一层极薄的液体",
+     "heard": "一直在晃动像一层极薄的液体。",
+     "method": "text"
+    },
+    {
+     "id": "l16",
+     "ok": true,
+     "similarity": 1.0,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "这层「准液态层」 是冰这么滑的关键之一",
+     "heard": "这层准液态层是冰这么滑的关键之一。",
+     "method": "text"
+    },
+    {
+     "id": "l17",
+     "ok": true,
+     "similarity": 1.0,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "下次脚下一滑",
+     "heard": "下次脚下一滑。",
+     "method": "text"
+    },
+    {
+     "id": "l18",
+     "ok": true,
+     "similarity": 1.0,
+     "numbers_expected": [],
+     "numbers_heard": [],
+     "reasons": [],
+     "expected": "你踩到的 其实是一层看不见的“水”",
+     "heard": "你踩到的其实是一层看不见的水。",
+     "method": "text"
+    }
+   ],
+   "resynthesised": {}
+  },
+  "provenance": {
+   "files": {
+    "01_facts.yaml": {
+     "status": "unsigned"
+    },
+    "02_script.yaml": {
+     "status": "unsigned"
+    },
+    "02b_onscreen.yaml": {
+     "status": "signed",
+     "writer": "agy",
+     "model": "gemini-4-carbon-high",
+     "time": "2026-12-03T21:25:31"
+    }
+   },
+   "problems": [
+    "01_facts.yaml: unsigned",
+    "02_script.yaml: unsigned"
+   ],
+   "acknowledged": false
   }
  },
  "build": {
@@ -554,26 +833,65 @@
     "miss": 0,
     "rebuilt": []
    },
-   "probe": {
-    "hit": 10,
+   "asr": {
+    "hit": 18,
     "miss": 0,
     "rebuilt": []
+   },
+   "overlay": {
+    "hit": 0,
+    "miss": 1,
+    "rebuilt": [
+     "keycard"
+    ]
+   },
+   "probe": {
+    "hit": 3,
+    "miss": 7,
+    "rebuilt": [
+     "s02",
+     "s03",
+     "s04",
+     "s05",
+     "s07",
+     "s08",
+     "s10"
+    ]
    },
    "render.final": {
-    "hit": 10,
-    "miss": 0,
-    "rebuilt": []
+    "hit": 3,
+    "miss": 7,
+    "rebuilt": [
+     "s02",
+     "s03",
+     "s04",
+     "s05",
+     "s07",
+     "s08",
+     "s10"
+    ]
    },
    "compose.segment.final": {
-    "hit": 10,
-    "miss": 0,
-    "rebuilt": []
+    "hit": 0,
+    "miss": 10,
+    "rebuilt": [
+     "s01",
+     "s02",
+     "s03",
+     "s04",
+     "s05",
+     "s06",
+     "s07",
+     "s08",
+     "s09",
+     "s10"
+    ]
    },
    "compose.video": {
     "hit": 0,
     "miss": 1,
     "rebuilt": [
-     "0/10 segments rendered + concat"
+     "10/10 segments rendered + concat"
     ]
    },
    "compose.audio": {
@@ -591,7 +909,7 @@
     ]
    }
   },
-  "wall_s": 30.1,
+  "wall_s": 1434.1,
   "draft_gates": [
    "G1",
    "G2",
@@ -603,9 +921,9 @@
     "ok": true,
     "msg": "0 lint error(s)"
    },
-   "nocheck": {
-    "ok": false,
-    "msg": "ASR listen-back could not run: Whisper model 'small' is not available locally (IncompleteSnapshotError: The cached snapshot for 'Systran/faster-whisper-small' (revision 'main', commit 536b0662742c02347bc0e980a01041f333bce120) is incomplete: 1 file(s) are missing (model.bin). Outgoing traffic is disabled ('local_files_only=True'). Re-run the download with network access to complete the snapshot.)"
+   "asr": {
+    "ok": true,
+    "msg": "0 line(s) do not sound like the script: []"
    },
    "readcheck": {
     "ok": true,

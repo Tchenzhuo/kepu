@@ -65,7 +65,6 @@ shots:
     type: TITLE_CARD
     set: stage
     lines: [l03]
-    min_dur: 4.0
     set_params: {spot_x: 0.32}
     camera:
       start: {pos: [-0.25, -2.8, 0.95], look_at: [-0.25, 0.4, 0.40], lens: 50}
@@ -75,7 +74,7 @@ shots:
     props:
       - {kind: mascot_icecube, name: mascot, at: [0.32, 0.4, 0.0], params: {size: 0.46, blinks: [1.1]}}
     overlays:
-      - {tpl: title, at: 0.15, data: {text: "冰 为什么这么滑？", hl: [滑], kicker: 生活里的物理 · 第 1 期, x: 150, y: 330}}
+      - {tpl: title, copy: s02.title, at: 0.15, data: {x: 150, y: 330}}
     sfx:
       - {cue: title_sting, at: 0.1}
 
@@ -95,7 +94,7 @@ shots:
     actions:
       - {obj: shoe, prop: location, to: [0.0, 0.09, 0.103], t0: "word:l04:压力", t1: "+0.6", ease: out}
     overlays:
-      - {tpl: stamp, at: "word:l04:说法", until: "+2.8", data: {text: 流传说法, x: 1240, y: 220}}
+      - {tpl: stamp, copy: s03.stamp, at: 'word:l04:说法', until: '+2.8', data: {x: 1240, y: 220}}
     sfx:
       - {cue: press_thump, at: "word:l04:压力", gain_db: 0}
 
@@ -104,7 +103,6 @@ shots:
     set: dark_desk
     set_params: *desk_params
     lines: [l05, l06, l07]
-    min_dur: 8.1
     transition_in: continuous
     camera:
       end: {pos: [0.66, -0.80, 0.24], look_at: [0.60, 0.14, 0.13], lens: 50}
@@ -116,8 +114,8 @@ shots:
       - {obj: gauge, prop: value, frm: 0.0, to: 0.012, t0: "word:l07:降低", t1: "+0.25", ease: out}
       - {obj: gauge, prop: value, frm: 0.012, to: 0.003, t0: "word:l07:大约", t1: "+0.5", ease: smooth}
     overlays:
-      - {tpl: readout, at: "word:l07:降低", data: {label: 熔点变化, value: "−0.003 ℃", note: 估算：70 kg · 单脚 · 鞋底约 150 cm², x: 130, y: 110}}
-      - {tpl: credit, at: "word:l07:降低", until: "+6.0", data: {text: "按克劳修斯-克拉珀龙关系估算（约 −0.0074 ℃/atm）"}}
+      - {tpl: readout, copy: s04.readout, at: 'line:l06', data: {x: 130, y: 110}}   # V2: with l06 (the estimate's inputs), so it can be read without a silent hold
+      - {tpl: credit, copy: s04.credit, at: 'word:l07:降低'}   # V2: credit is crop-only chrome; ends with s04 instead of running into s05/s06
     sfx:
       - {cue: tick, at: "word:l07:降低"}
 
@@ -126,12 +124,11 @@ shots:
     set: dark_desk
     set_params: *desk_params
     lines: [l08]
-    min_dur: 4.4
     transition_in: continuous
     tail: 0.0
     camera:
       end: {pos: [1.60, -0.55, 0.24], look_at: [1.58, 0.20, 0.09], lens: 48}
-      move: [0.0, 1.6]
+      move: [0.0, 1.3]
       fstop: 2.4
       focus: skater
     props: *desk_props
@@ -141,7 +138,7 @@ shots:
       - {obj: skater, prop: location, to: [1.62, 0.16, 0.02], t0: "word:l08:照样", t1: "+0.9", ease: in}
       - {obj: skater, prop: rotation, to: [0, 82, 20], t0: "word:l08:摔跤", t1: "+0.35", ease: in}
     overlays:
-      - {tpl: readout, at: 1.6, data: {label: 冰面温度, value: "−15 ℃", size: 96, x: 130, y: 110}}   # after the 1.6 s pan: keeps clear of gauge/thermometer
+      - {tpl: readout, copy: s05.readout, at: 1.3, data: {size: 96, x: 130, y: 110}}   # after the 1.3 s pan: keeps clear of gauge/thermometer
     sfx:
       - {cue: slide_hiss, at: "word:l08:照样"}
       - {cue: thud_small, at: "word:l08:摔跤", t_offset: 0.3}
@@ -175,9 +172,9 @@ shots:
       - {obj: iceA.film, prop: value, frm: 0.0, to: 2.5, t0: "word:l12:膜", t1: "+0.8"}
       - {obj: iceB.film, prop: value, frm: 0.0, to: 2.5, t0: "word:l12:膜", t1: "+0.8"}
     overlays:
-      - {tpl: plate, at: 0.3, until: "line_end:l10", data: {title: 1850 · 伦敦, sub: 复冰实验（示意重建）}}
-      - {tpl: person_label, at: "line:l10", until: "+3.7", anchor: faraday.head, data: {name: 迈克尔·法拉第, role: 英国科学家 · 1791–1867, x: 1310, y: 300}}
-      - {tpl: credit, at: 0.3, until: "line_end:l11", data: {text: "示意重建画面 · 非史料影像"}}
+      - {tpl: plate, copy: s06.plate, at: 0.3, until: 'line_end:l10'}
+      - {tpl: person_label, copy: s06.person_label, at: 'line:l10', until: '+3.7', anchor: faraday.head, data: {x: 1310, y: 300}}
+      - {tpl: credit, copy: s06.credit, at: 0.3, until: 'line_end:l11'}
     sfx:
       - {cue: ice_clink, at: "word:l10:贴", t_offset: 0.75}
       - {cue: shimmer, at: "word:l11:冻"}
@@ -187,7 +184,6 @@ shots:
     type: DOC_ON_DESK
     set: dark_desk
     lines: [l13]
-    min_dur: 6.5
     set_params: {pool_energy: 120, key_energy: 45, rim_energy: 35, dust: true, pool_at: [0.0, 0.05]}
     camera:
       start: {pos: [0.10, -0.30, 0.62], look_at: [0.10, 0.06, 0.0], lens: 50}
@@ -204,8 +200,8 @@ shots:
           bend: 0.004
           image: {tex: doc_page, w: 1240, h: 1754, data: {title: "Why Is Ice Slippery?", author: Robert Rosenberg, journal: PHYSICS TODAY · DECEMBER 2005, hl_lines: [5, 6]}}
     overlays:
-      - {tpl: keycard, at: "line:l13", data: {kicker: 要点（概述，非原文）, text: 冰表面有一层"准液态层" 是冰滑的重要原因, hl: [准液态层], src: 据 Rosenberg 2005 · Physics Today 综述, x: 1140, y: 160, w: 640}}
-      - {tpl: credit, at: 0.2, data: {text: "论文版面为示意重排 · Rosenberg R., Physics Today 58(12), 2005"}}
+      - {tpl: keycard, copy: s07.keycard, at: 'line:l13', data: {x: 1140, y: 160, w: 640}}
+      - {tpl: credit, copy: s07.credit, at: 0.2}
     sfx:
       - {cue: paper_slide, at: 0.1}
       - {cue: pop_soft, at: "line:l13"}
@@ -214,7 +210,6 @@ shots:
     type: MICRO_VIEW
     set: void_micro
     lines: [l14, l15, l16]
-    min_dur: 12.8
     transition_in: dissolve
     camera:
       start: {pos: [0.35, -4.6, 1.15], look_at: [0.0, 0.0, 0.62], lens: 42}
@@ -228,12 +223,12 @@ shots:
     actions:
       - {obj: lattice, prop: value, frm: 0.05, to: 1.0, t0: "word:l14:少了", t1: "+1.4"}
     overlays:
-      - {tpl: person_label, at: "word:l14:最外层", until: shot_end, anchor: toplayer, allow_over: [lattice], data: {name: 表层水分子, role: 氢键邻居少 · 可动性高, x: 1380, y: 200}}
-      - {tpl: person_label, at: "line:l15", until: shot_end, anchor: bottomlayer, allow_over: [lattice], data: {name: 冰晶格, role: 排列整齐 · 基本不动, x: 150, y: 640}}
-      - {tpl: keycard, at: "word:l16:准液态层", allow_over: [lattice], data: {kicker: 名词, text: 准液态层 quasi-liquid layer, hl: [准液态层], src: 厚度以纳米计 随温度变化 · Slater & Michaelides 2019, x: 1150, y: 520, w: 620}}
+      - {tpl: person_label, copy: s08.person_label, at: 'word:l14:最外层', until: shot_end, anchor: toplayer, allow_over: [lattice], data: {x: 1380, y: 200}}
+      - {tpl: person_label, copy: s08.person_label#2, at: 'line:l15', until: shot_end, anchor: bottomlayer, allow_over: [lattice], data: {x: 150, y: 640}}
+      - {tpl: keycard, copy: s08.keycard, at: 'line:l16', allow_over: [lattice], data: {x: 1150, y: 520, w: 620}}
     sfx:
       - {cue: shimmer, at: "word:l15:晃动"}
-      - {cue: pop_soft, at: "word:l16:准液态层"}
+      - {cue: pop_soft, at: "line:l16"}   # with the key card (V2: card now enters with l16)
 
   # ------------------------------------------------------------------ c04 ending bookend
   - id: s09
@@ -263,7 +258,7 @@ shots:
     type: END_CARD
     set: stage
     lines: []
-    min_dur: 8.8
+    min_dur: 4.2
     transition_in: fade_black
     set_params: {spot_energy: 2000}
     camera:
@@ -274,14 +269,6 @@ shots:
     props:
       - {kind: mascot_icecube, name: mascot, at: [0.0, 0.4, 0.0], params: {size: 0.46, blinks: [1.5]}}
     overlays:
-      - tpl: endcard
-        at: 0.3
-        data:
-          brand: 小知识工坊
-          title: 冰 为什么这么滑？
-          refs:
-            - 参考：Rosenberg R., Physics Today 58(12):50, 2005 · Slater B. & Michaelides A., Nat. Rev. Chem. 3:172, 2019
-            - Weber B. et al., J. Phys. Chem. Lett. 9:2838, 2018 · Faraday M., Proc. R. Soc. Lond. 10, 1860
-          credits: 旁白：Edge-TTS 合成语音 · 音乐与音效：程序生成 · 示意画面均为 3D 重建
+      - {tpl: endcard, copy: s10.endcard, at: 0.3}
     sfx:
       - {cue: end_chime, at: 0.3}

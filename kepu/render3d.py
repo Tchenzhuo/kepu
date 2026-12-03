@@ -13,7 +13,7 @@ from .overlays import OverlayRenderer
 from .schemas import Shot
 from .timeexpr import resolve_actions, resolve_camera
 
-BLENDER = r"D:\blender.exe"
+from .paths import blender as _blender      # KEPU_BLENDER > kepu.local.yaml > PATH > install dirs (V2 1.3)
 KIT = Path(__file__).resolve().parent / "blender" / "kit.py"
 LIB = Path(__file__).resolve().parents[1] / "library"
 QUALITY = {
@@ -154,7 +154,7 @@ def _run_blender(job: dict, out: Path, sid: str, what: str):
     jp = out / "job.json"
     jp.write_text(json.dumps(job, ensure_ascii=False, indent=1), encoding="utf-8")
     with Timer() as t, open(out / "blender.log", "w", encoding="utf-8", errors="replace") as log:
-        r = subprocess.run([BLENDER, "-b", "--factory-startup", "-P", str(KIT), "--", str(jp)],
+        r = subprocess.run([_blender(), "-b", "--factory-startup", "-P", str(KIT), "--", str(jp)],
                            stdout=log, stderr=subprocess.STDOUT)
     if r.returncode != 0 or not (out / "DONE").exists():
         tail = (out / "blender.log").read_text(encoding="utf-8", errors="replace")[-3000:]

@@ -15,6 +15,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
+from .paths import pil_font
 from PIL import Image, ImageDraw, ImageFont
 
 from .timeexpr import resolve
@@ -75,7 +76,7 @@ def make_strips(video: str, ep, tl: dict, out_dir: Path, height: int = 216) -> l
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("*.jpg"):
         old.unlink()
-    font = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 16)
+    font = pil_font(16)
     spans = {s["id"]: s for s in tl["shots"]}
     index = []
     for sh in ep.storyboard.shots:

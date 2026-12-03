@@ -1,8 +1,12 @@
 """kepu CLI.
 
   python -m kepu build episodes/<slug> [--until lint|tts|timeline|style|render|compose|qa] [--quality preview|final]
-                                       [--allow-draft] [--only s03,s04]
+                                       [--allow-draft] [--only s03,s04] [--soft-gates] [--allow-manual-copy]
+  python -m kepu draft  episodes/<slug> [--targets facts,treatment,script] [--feedback ...] [--no-sandbox] [--dry-run]
+  python -m kepu polish episodes/<slug> --feedback "<the user's words>" [--targets script,onscreen] [--no-sandbox]
 Stages are cached by content hash; re-running after an edit only redoes what changed.
+draft / polish hand ALL copy work to the agy writer (tools/agy_scriptwriter.py, WRITER_POLICY.md); agy runs in
+its --sandbox unless --no-sandbox is given.
 """
 from __future__ import annotations
 
@@ -12,6 +16,7 @@ import sys
 import time
 from pathlib import Path
 
+from .paths import pil_font
 from PIL import Image, ImageDraw, ImageFont
 
 from .cache import Ledger
@@ -95,7 +100,7 @@ def style_sheet(paths: list[tuple[str, str, Path]], out: Path):
     rows = (len(ims) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * w, rows * hgt), (20, 20, 20))
     d = ImageDraw.Draw(sheet)
-    f = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 18)
+    f = pil_font(18)
     for k, (sid, typ, im) in enumerate(ims):
         x, y = (k % cols) * w, (k // cols) * hgt
         sheet.paste(im, (x, y))
@@ -104,8 +109,25 @@ def style_sheet(paths: list[tuple[str, str, Path]], out: Path):
     sheet.save(out, quality=90)
 
 
+def provenance_report(ep: Episode, allow_manual: bool) -> dict:
+    """Is the copy on disk what the agy writer wrote? Warnings only (recorded in qa/provenance.json and the QA
+    report); --allow-manual-copy acknowledges drift/unsigned files."""
+    from .provenance import check, problems
+    rep = check(ep.root)
+    bad = problems(rep)
+    out = dict(files=rep, problems=bad, acknowledged=bool(allow_manual and bad))
+    ep.path("qa", "provenance.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("== writer provenance")
+    for name, r in rep.items():
+        print(f"  {r['status']:8s} {name}")
+    if bad and not allow_manual:
+        print("  !! WARNING copy not signed by the agy writer: " + "; ".join(bad) +
+              " -> revise through `python -m kepu polish`, or pass --allow-manual-copy to acknowledge")
+    return out
+
+
 def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[str] | None, style_at=(0.62,),
-          soft_gates: bool = False):
+          soft_gates: bool = False, allow_manual_copy: bool = False):
     t_start = time.time()
     ep = Episode(ep_dir)
     L = Ledger()
@@ -117,6 +139,7 @@ def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[
     errs = [i for i in issues if i["level"] == "error"]
     ep.path("qa", "lint.json").write_text(json.dumps(issues, ensure_ascii=False, indent=1), encoding="utf-8")
     gate("lint", not errs, f"{len(errs)} lint error(s)", False, gates)      # lint is never soft
+    provenance_report(ep, allow_manual_copy)
     if until == "lint":
         return
     draft = check_gates(ep, quality, allow_draft)
@@ -144,7 +167,8 @@ def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[
         from .compose import overlay_specs
         from . import readcheck
         plan_o = overlay_specs(ep, tl, ov)
-        rows = readcheck.check(plan_o["specs"], tl["fps"], sum(s["frames"] for s in tl["shots"]))
+        narr = [(l["t0"], l["t1"], l["text"]) for l in tl["lines"]]
+        rows = readcheck.check(plan_o["specs"], tl["fps"], sum(s["frames"] for s in tl["shots"]), narr)
         ep.path("qa", "readcheck.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
         for r in rows:
             print(f"  {r['status'].upper():4s} {r['id']:26s} visible {r['visible_s']:5.2f}s / needs {r['required_s']:5.2f}s  {r['binding_text'][:36]}")
@@ -211,6 +235,23 @@ def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[
         ep.path("qa", "last_build_ledger.json").write_text(json.dumps(dict(events=L.events, summary=L.summary()), ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def run_writer(a) -> int:
+    """`kepu draft` / `kepu polish` -> tools/agy_scriptwriter.py (the only path by which copy is written)."""
+    import importlib.util
+    tool = Path(__file__).resolve().parents[1] / "tools" / "agy_scriptwriter.py"
+    spec = importlib.util.spec_from_file_location("agy_scriptwriter", tool)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    argv = [a.episode, "--targets", a.targets]
+    for flag, val in (("--feedback", a.feedback), ("--feedback-file", a.feedback_file), ("--workspace", a.workspace)):
+        if val:
+            argv += [flag, val]
+    argv += ["--no-sandbox"] if a.no_sandbox else ["--sandbox"]
+    if a.dry_run:
+        argv.append("--dry-run")
+    return mod.main(argv)
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):      # logs are UTF-8 even when redirected on a GBK console (e.g. "cm²")
         try:
@@ -227,11 +268,27 @@ def main(argv=None):
     b.add_argument("--only", default="")
     b.add_argument("--soft-gates", action="store_true", help="record gate failures instead of stopping (development only)")
     b.add_argument("--style-at", default="0.62", help="G3 style frames: comma list of positions within each shot (0..1)")
+    b.add_argument("--allow-manual-copy", action="store_true",
+                   help="acknowledge copy files that were not written by the agy writer (recorded in the QA report)")
+    for name, targets, help_ in (("draft", "facts,treatment,script", "first draft of facts, treatment and narration by agy"),
+                                 ("polish", "script,onscreen", "revise copy by agy from the user's feedback")):
+        w = sub.add_parser(name, help=help_)
+        w.add_argument("episode")
+        w.add_argument("--targets", default=targets)
+        w.add_argument("--feedback", default=None)
+        w.add_argument("--feedback-file", default=None)
+        w.add_argument("--no-sandbox", action="store_true", help="run agy without its --sandbox (not recommended)")
+        w.add_argument("--dry-run", action="store_true")
+        w.add_argument("--workspace", default=None)
     a = ap.parse_args(argv)
+    if a.cmd in ("draft", "polish"):
+        if a.cmd == "polish" and not (a.feedback or a.feedback_file):
+            ap.error("polish needs the user's feedback: --feedback or --feedback-file")
+        sys.exit(run_writer(a))
     if a.cmd == "build":
         try:
             build(Path(a.episode), a.until, a.quality, a.allow_draft, [s for s in a.only.split(",") if s] or None,
-                  tuple(float(x) for x in a.style_at.split(",")), a.soft_gates)
+                  tuple(float(x) for x in a.style_at.split(",")), a.soft_gates, a.allow_manual_copy)
         except GateFailure as e:
             print("BUILD BLOCKED " + str(e), file=sys.stderr)
             sys.exit(e.code)

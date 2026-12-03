@@ -18,72 +18,72 @@
  {
   "shot": "s03",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s03_1.jpg",
-  "t0": 10.03,
-  "t1": 11.23,
+  "t0": 8.13,
+  "t1": 9.33,
   "frames": 6,
   "why": "shoe.location"
  },
  {
   "shot": "s03",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s03_2.jpg",
-  "t0": 11.33,
-  "t1": 12.73,
+  "t0": 9.43,
+  "t1": 10.83,
   "frames": 7,
   "why": "camera move"
  },
  {
   "shot": "s05",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s05_1.jpg",
-  "t0": 20.83,
-  "t1": 23.83,
-  "frames": 15,
-  "why": "camera move+skater.location+skater.rotation"
+  "t0": 16.77,
+  "t1": 18.27,
+  "frames": 8,
+  "why": "camera move"
  },
  {
   "shot": "s05",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s05_2.jpg",
-  "t0": 23.83,
-  "t1": 24.28,
-  "frames": 2,
-  "why": "camera move+skater.location+skater.rotation"
+  "t0": 18.39,
+  "t1": 20.21,
+  "frames": 9,
+  "why": "skater.location+skater.rotation"
  },
  {
   "shot": "s06",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_1.jpg",
-  "t0": 27.23,
-  "t1": 28.43,
+  "t0": 22.87,
+  "t1": 24.07,
   "frames": 6,
   "why": "faraday.armL.rotation+faraday.armR.rotation"
  },
  {
   "shot": "s06",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_2.jpg",
-  "t0": 28.45,
-  "t1": 29.85,
+  "t0": 24.08,
+  "t1": 25.48,
   "frames": 7,
   "why": "iceA.location+iceB.location"
  },
  {
   "shot": "s06",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_3.jpg",
-  "t0": 31.13,
-  "t1": 33.93,
+  "t0": 26.77,
+  "t1": 29.57,
   "frames": 14,
   "why": "camera move"
  },
  {
   "shot": "s09",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s09_1.jpg",
-  "t0": 56.17,
-  "t1": 59.17,
+  "t0": 45.6,
+  "t1": 48.6,
   "frames": 15,
   "why": "camera move"
  },
  {
   "shot": "s09",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s09_2.jpg",
-  "t0": 59.17,
-  "t1": 59.57,
+  "t0": 48.6,
+  "t1": 49.0,
   "frames": 2,
   "why": "camera move"
  }

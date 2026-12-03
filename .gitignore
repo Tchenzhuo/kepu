@@ -27,3 +27,6 @@ episodes/*/qa/phase3/
 .venv/
 venv/
 .claude/settings.local.json
+
+# Machine-specific tool paths (kepu/paths.py)
+kepu.local.yaml

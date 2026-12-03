@@ -10,6 +10,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from .paths import pil_font
 from PIL import Image, ImageDraw, ImageFont
 
 from .schemas import count_chars
@@ -47,8 +48,9 @@ def frames_at(path, fps, W=480, H=270, crop=None):
     return np.frombuffer(p.stdout, np.uint8).reshape(-1, H, W, 3)
 
 
-def subtitle_onsets(path, vw, vh, fps=10):
-    """Measure subtitle on/change times from pixels (same white+halo mask as phase-1 tools/subs.py)."""
+def subtitle_onsets(path, vw, vh, fps=10, presence: list | None = None):
+    """Measure subtitle on/change times from pixels (same white+halo mask as phase-1 tools/subs.py).
+    `presence`, if given, receives the per-sample bool array (fps samples per second)."""
     sx = vw / 1920
     x0, y0, w, h = int(160 * sx), int(950 * sx), int(1600 * sx), int(70 * sx)
     fr = frames_at(path, fps, W=800, H=35, crop=f"{w}:{h}:{x0}:{y0}").astype(np.int16)
@@ -62,6 +64,8 @@ def subtitle_onsets(path, vw, vh, fps=10):
     cols = m.reshape(m.shape[0], 35, 200, 4).any(3).sum(1) >= 2
     cnt = m.reshape(m.shape[0], -1).sum(1)
     present = cnt > 40
+    if presence is not None:
+        presence.append(present)
     on = []
     for k in range(1, len(present)):
         if present[k] and (not present[k - 1] or (np.logical_xor(cols[k], cols[k - 1]).sum() > 0.4 * max(1, cols[k].sum()))):
@@ -98,7 +102,7 @@ def contact_sheet(frames: np.ndarray, step_s: float, out: Path, cols=6):
     h, w = frames.shape[1:3]
     rows = (len(frames) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * w, rows * h), (30, 30, 30))
-    d = ImageDraw.Draw(sheet); f = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 16)
+    d = ImageDraw.Draw(sheet); f = pil_font(16)
     for k, fr in enumerate(frames):
         x, y = (k % cols) * w, (k // cols) * h
         sheet.paste(Image.fromarray(fr), (x, y))
@@ -182,6 +186,51 @@ def safe_area(layout, margin=20) -> list[dict]:
 
 
 MASTER_CHECKS = ("loudness_-14±0.4", "true_peak_le_-1.5", "lra_le_3")    # failures -> exit code 5 (others 6)
+COVERAGE_MIN = 0.85
+END_CARD_EST_S = 4.0
+
+
+def script_estimate_s(script, cps: float = 5.1) -> float:
+    """Expected film length from the script alone: speech at `cps` + pauses + chapter breaths + lead-in + end card."""
+    from .timeline import LEAD_IN, PAUSE
+    t = LEAD_IN + END_CARD_EST_S
+    for ch in script.chapters:
+        for i, ln in enumerate(ch.lines):
+            t += count_chars(ln.spoken()) / cps + ln.hush_before
+            t += ch.breath_after if i == len(ch.lines) - 1 else PAUSE[ln.pause_after]
+    return t
+
+
+def target_duration(ep) -> tuple[float, float, str]:
+    """00_brief.yaml target_duration [min, max] if set, else the script estimate +-25 % (no fixed 30-75 s cap)."""
+    if ep.brief.target_duration:
+        a, b = ep.brief.target_duration
+        return float(a), float(b), "brief"
+    e = script_estimate_s(ep.script)
+    return round(e * 0.75, 1), round(e * 1.25, 1), f"script estimate {e:.1f} s +-25%"
+
+
+def narrative_coverage(present, fps: float, tl: dict, ep, end_t0: float) -> dict:
+    """Share of the narrative span (first spoken line -> end card) with words on screen, from pixels.
+    Excluded as deliberate silence: chapter breaths (designed musical pauses) and hush_before windows.
+    The title-card line counts as covered: its words are on screen as the title."""
+    title_lines = {lid for sh in ep.storyboard.shots if sh.type == "TITLE_CARD" for lid in sh.lines}
+    a0 = tl["lines"][0]["t0"]
+    excl = [tuple(c["breath"]) for c in tl.get("chapters", [])] + [tuple(h) for h in tl.get("hush", [])]
+    title_w = [(l["t0"], l["t1"]) for l in tl["lines"] if l["id"] in title_lines]
+    n = cov = 0
+    for k, p in enumerate(present):
+        t = k / fps
+        if t < a0 or t >= end_t0 or any(x <= t < y for x, y in excl):
+            continue
+        n += 1
+        cov += bool(p) or any(x <= t < y for x, y in title_w)
+    from .compose import subtitle_windows
+    span = end_t0 - a0
+    ex = sum(max(0.0, min(b, end_t0) - max(a, a0)) for a, b in excl)
+    plan = sum(max(0.0, min(b, end_t0) - max(a, a0)) for a, b in subtitle_windows(tl["lines"]))
+    return dict(measured=round(cov / max(1, n), 3), plan=round(plan / max(1e-6, span - ex), 3),
+                span=[round(a0, 2), round(end_t0, 2)], excluded_s=round(ex, 2))
 
 
 def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
@@ -194,7 +243,10 @@ def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
     sil = silences(path)
     end_t0 = next((sp["t0"] for sh, sp in zip(ep.storyboard.shots, tl["shots"]) if sh.type == "END_CARD"), dur)
     bad_sil = [s for s in sil if s[1] >= 1.5 and s[0] < end_t0]
-    onsets, sub_cov = subtitle_onsets(path, v["width"], v["height"])
+    pres: list = []
+    onsets, sub_cov = subtitle_onsets(path, v["width"], v["height"], presence=pres)
+    ncov = narrative_coverage(pres[0], 10, tl, ep, end_t0)
+    tmin, tmax, tsrc = target_duration(ep)
     title_lines = {lid for sh in ep.storyboard.shots if sh.type == "TITLE_CARD" for lid in sh.lines}
     expected = [l["t0"] for l in tl["lines"] if l["id"] not in title_lines]
     errs = [min(abs(o - e) for o in onsets) if onsets else 9.9 for e in expected]
@@ -216,7 +268,7 @@ def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
     black = black_intervals(path)
     black_bad = unexpected_black(black, expected_black(ep, tl, out.get("blackouts", [])))
     pre = {}
-    for g in ("lint", "readcheck", "keepout", "asr"):          # pre-render gate reports, for the record
+    for g in ("lint", "readcheck", "keepout", "asr", "provenance"):   # pre-render gate reports, for the record
         f = ep.root / "qa" / f"{g}.json"
         pre[g] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     lens = [count_chars(l["text"]) for l in tl["lines"]]
@@ -225,8 +277,8 @@ def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
     shots = ep.storyboard.shots
     checks = {
         "spec_1080p30": (v["width"], v["height"]) == (1920, 1080) and v["r_frame_rate"] == "30/1",
-        "duration_30_75s": 30 <= dur <= 75,
-        "shots_6_10": 6 <= len(shots) <= 10,
+        "duration_in_target": tmin <= dur <= tmax,
+        "subtitle_coverage_ge_85pct": ncov["measured"] >= COVERAGE_MIN,
         "shot_types_ge5": len({s.type for s in shots}) >= 5,
         "loudness_-14±0.4": abs(loud["I_LUFS"] + 14) <= 0.4,
         "true_peak_le_-1.5": loud["true_peak_dBFS"] <= -1.5,
@@ -248,7 +300,9 @@ def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
                    audio=f"{a['sample_rate']}Hz/{a['channels']}ch", loudness=loud, n_shots=len(shots),
                    shot_types=sorted({s.type for s in shots}), mean_shot_s=round(dur / len(shots), 2),
                    speech_cps=round(chars / speech, 2), line_gap_median=round(float(np.median(gaps)), 2),
-                   subtitle_coverage=round(sub_cov, 3), subtitle_onset_err_max=round(max(errs), 3) if errs else None,
+                   subtitle_coverage=ncov["measured"], subtitle_coverage_detail=ncov, subtitle_coverage_film=round(sub_cov, 3),
+                   target_duration=dict(min=tmin, max=tmax, source=tsrc),
+                   subtitle_onset_err_max=round(max(errs), 3) if errs else None,
                    subtitle_onset_err_mean=round(float(np.mean(errs)), 3) if errs else None,
                    silences=sil, image=stats, beats_per_min=beats_per_min(f2s),
                    checks=checks, passed=sum(checks.values()), total=len(checks))

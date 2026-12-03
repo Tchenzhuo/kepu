@@ -14,24 +14,39 @@ python -m kepu build episodes/ice-slippery --until style --allow-draft --only s0
 每步按内容哈希缓存；改了什么只重算什么，构建记录在 `qa/last_build_ledger.json`（每个产物 HIT/MISS）。
 
 **文案规则：** 中文口播、事实表、导演阐述和屏显文案只由本机 agy 子代理撰写，见 [WRITER_POLICY.md](WRITER_POLICY.md)。
+```powershell
+python -m kepu draft  episodes/<slug>                              # agy 初稿：事实表 + 导演阐述 + 口播
+python -m kepu polish episodes/<slug> --feedback "用户意见原文"     # agy 改稿：口播 + 屏显文字（默认 --sandbox）
+```
+构建开始时检查文案出处签名（`qa/provenance.json`）：不是 agy 写的或被改过字的文案文件会告警并记入 QA 报告，`--allow-manual-copy` 表示知情确认。
+
+**V2 升级：** 方案原文 [UPGRADE_V2_SPEC.md](UPGRADE_V2_SPEC.md)，逐阶段实施状态 [UPGRADE_V2_STATUS.md](UPGRADE_V2_STATUS.md)。
+
+**本机路径（V2）：** 代码里不写本机绝对路径。Blender 与 agy 按「环境变量 `KEPU_BLENDER` / `KEPU_AGY` > 仓库根目录的 `kepu.local.yaml`（不进 git）> PATH > 常见安装目录」查找，例如：
+```yaml
+# kepu.local.yaml
+blender: 'D:lender.exe'
+```
+叠层与 QA 图片用随仓字体 `library/fonts/`（Noto Sans SC / Noto Serif SC 的 OFL 子集，`tools/build_fonts.py` 生成），缺失时回退系统字体。
 
 **门禁与退出码（Phase 1）：** 任一门禁失败即中止构建。`--soft-gates` 只用于开发：失败仅记录、不中止。
 | 退出码 | 门禁 | 时机 |
 |---|---|---|
 | 2 | lint：词锚子串必须在所指台词里（不再静默回退到行首）；含数字的行必须有 `fact_refs`；估算/推断类事实，同镜头画面必须出现 ≈ 或“估算” | 渲染前 |
-| 3 | asr：faster-whisper 回听每句配音，字符相似度 ≥ 0.92，数字按数值比对；失败的句子自动放慢 4% 重配一次 | 渲染前 |
-| 4 | readcheck：设计叠层的文字必须完整在屏 ≥ 中文字数/4.5 + 其他字符数/15 + 1.5 s（且 ≥ 1.8 s）；字幕豁免，标了 `pass: true` 的也豁免 | 渲染前 |
+| 3 | asr：faster-whisper 回听每句配音，字符相似度 ≥ 0.92，数字按数值比对；文字不一致时做**强制比对**（同一段音频下“听到的”比“原稿”的对数概率高出不超过 9 即判为同音字差异，通过）；失败的句子自动放慢 4% 重配一次 | 渲染前 |
+| 4 | readcheck：设计叠层的文字必须完整在屏 ≥ 中文字数/4.5 + 其他字符数/15 + 1.5 s（且 ≥ 1.8 s）；字幕、与正在念的台词同句的文字、`pass: true` 豁免；角标 credit、台标 logo、标题卡系列名只查不出界；片尾卡只查主标题。读不完时精简屏显文字（交 agy），不加无声停留 | 渲染前 |
 | 5 | master：I = −14 ± 0.4 LUFS、TP ≤ −1.5 dBTP、LRA ≤ 3 LU（在 AAC 封装后的成片上测） | 合成后 |
-| 6 | keepout（渲染前）+ 其余 QA：意外黑帧、同一音效 0.08 s 内重复、动作条、外挂字幕命名等 | 渲染前 / 合成后 |
+| 6 | keepout（渲染前）+ 其余 QA：**字幕覆盖率 ≥ 85%**（首句口播到片尾卡，扣除章节呼吸与刻意静音，像素实测）、片长在目标区间（`00_brief.yaml` 的 `target_duration`，缺省为脚本估算 ±25%）、意外黑帧、同一音效 0.08 s 内重复、动作条、外挂字幕命名等 | 渲染前 / 合成后 |
 | 7 | 无法检查（例如本机没有 Whisper 模型）——**不算通过** | — |
 
-## 做一期新题目 = 写 4 个文件
+## 做一期新题目 = 写 5 个文件
 | 文件 | 内容 | 门禁 |
 |---|---|---|
 | `00_brief.yaml` | 标题、配音（Edge-TTS 声音/语速）、风格预设、品牌 | — |
 | `01_facts.yaml` | 每条论断 + 来源 + 类型（文献/计算/史实） | **G1** |
 | `02_script.yaml` | 章节 → 行；一行 = 一条字幕 = 一段 TTS；空格代替逗号句号，`fact_refs` 绑定事实 | **G2** |
-| `05_storyboard.yaml` | 镜头：类型、场景、道具、运镜、动作、叠层、音效；**时间全部锚定到台词**（`line:l07`、`word:l07:千分之三`） | **G3/G4** |
+| `02b_onscreen.yaml` | 屏显文字（读数、要点卡、标签、印章、片尾卡），按 `<镜头>.<模板>` 编 key；agy 撰写，分镜用 `copy:` 引用；某条设为 `{}` 即删除该叠层 | **G2** |
+| `05_storyboard.yaml` | 镜头：类型、场景、道具、运镜、动作、叠层（版式坐标 + `copy:` 引用）、音效；**时间全部锚定到台词**（`line:l07`、`word:l07:千分之三`） | **G3/G4** |
 
 `00_approvals.yaml` 记录门禁状态；`--quality final` 在 G1–G4 未批准时拒绝运行（除非 `--allow-draft`）。
 

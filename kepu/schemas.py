@@ -48,6 +48,7 @@ class Brief(BaseModel):
     height: int = 1080
     fps: int = 30
     credits: str = "旁白：Edge-TTS 合成语音 · 音乐与音效：程序生成"
+    target_duration: Optional[list[float]] = None   # [min_s, max_s]; None = script estimate +-25 % (qa.target_duration)
 
 
 FACT_BASIS = ("literature", "calculation", "history", "common_knowledge")
@@ -86,13 +87,24 @@ BANNED_PUNCT = "，。；：！"  # converted to spaces for on-screen subtitles
 
 
 class Line(BaseModel):
+    """Unknown keys are an error (extra="forbid"): a field the schema does not declare used to vanish silently
+    (that is how every `say` reading was lost before V2)."""
+    model_config = dict(extra="forbid")
+
     id: str
-    text: str                       # spoken + subtitle text; spaces = short pause, no ，。
+    text: str                       # subtitle text; spaces = short pause, no ，。
+    say: Optional[str] = None       # what TTS reads when it differs from the subtitle (numbers, symbols, English)
     pause_after: PAUSE_KIND = "line"
     fact_refs: list[str] = Field(default_factory=list)
     emphasis: list[str] = Field(default_factory=list)
     claim: Optional[bool] = None    # None: lines with numbers count as claims; True/False overrides
     asr: Optional[str] = None       # expected ASR transcript when it legitimately differs from the text (homophones)
+    rate: Optional[str] = None      # per-line TTS rate override, e.g. "-12%" (delivery, not copy)
+    pitch: Optional[str] = None     # per-line TTS pitch override, e.g. "-2Hz"
+    hush_before: float = Field(0.0, ge=0.0, le=3.0)   # dramatic silence before the line: BGM dips to -36 dB (s)
+
+    def spoken(self) -> str:
+        return self.say or self.text
 
     @field_validator("text")
     @classmethod
@@ -172,8 +184,30 @@ class Prop(BaseModel):
     params: dict[str, Any] = Field(default_factory=dict)
 
 
+# Overlay data fields that are on-screen COPY (writer-owned, live in 02b_onscreen.yaml); everything else in
+# `data` (x, y, w, size, ...) is layout and stays in the storyboard.
+COPY_FIELDS = ("text", "kicker", "hl", "src", "label", "value", "note", "name", "role", "title", "sub", "brand",
+               "refs", "credits")
+
+
+class OnscreenCopy(BaseModel):
+    """02b_onscreen.yaml: on-screen copy items, keyed `<shot>.<tpl>[#n]`, referenced by OverlayCue.copy.
+    Written by the agy writer (WRITER_POLICY.md: overlay text is copy); the storyboard only places it."""
+    items: dict[str, dict[str, Any]] = Field(default_factory=dict)
+
+    @field_validator("items")
+    @classmethod
+    def _copy_only(cls, v):
+        for k, d in v.items():
+            extra = [f for f in d if f not in COPY_FIELDS]
+            if extra:
+                raise ValueError(f"on-screen item {k}: {extra} are not copy fields (layout belongs in the storyboard)")
+        return v
+
+
 class OverlayCue(BaseModel):
     tpl: str                                  # template name in overlays/templates
+    copy_: Optional[str] = Field(None, alias="copy")   # key into 02b_onscreen.yaml (merged into data on load)
     data: dict[str, Any] = Field(default_factory=dict)
     at: float | str = "shot_start"            # shot_start | line:<id> | word:<line_id>:<word> | sec
     until: float | str = "shot_end"                 # shot_end | line_end:<id> | +<sec duration>

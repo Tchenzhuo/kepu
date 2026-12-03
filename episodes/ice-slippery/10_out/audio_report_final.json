@@ -1,11 +1,11 @@
 {
  "raw": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\mix_raw.wav",
  "music": {
-  "events": 192,
+  "events": 153,
   "skipped": [],
   "low_vs_midhigh_db": {
-   "before": -10.42,
-   "after": -10.42
+   "before": -10.23,
+   "after": -10.23
   },
   "low_shelf_db": 0.0,
   "instruments": [
@@ -59,34 +59,34 @@
   ],
   "engine": "sampled"
  },
- "music_gain_db": 7.92,
+ "music_gain_db": 7.93,
  "duck_depths_db": [
-  -10.32,
-  -10.48,
-  -10.38,
-  -10.48,
-  -10.57,
+  -10.25,
+  -10.4,
+  -10.36,
+  -11.0,
+  -10.6,
   -10.0,
   -10.0,
-  -10.1,
-  -10.22,
-  -11.52,
-  -10.73,
-  -11.29,
-  -10.91,
-  -10.52,
-  -11.32,
-  -11.99,
-  -11.81,
+  -10.24,
+  -10.25,
+  -11.79,
+  -11.09,
+  -11.16,
+  -10.27,
+  -10.69,
+  -11.38,
+  -11.69,
+  -11.87,
   -10.0
  ],
- "speech_over_music_db": 10.07,
+ "speech_over_music_db": 10.08,
  "gap_rider": {
-  "target_lufs_k": -20.61,
-  "max_cut_db": -0.91
+  "target_lufs_k": -20.75,
+  "max_cut_db": 0.0
  },
- "sfx_played": 23,
- "sfx_suppressed": 3,
+ "sfx_played": 24,
+ "sfx_suppressed": 1,
  "master": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\mix_master.wav",
  "master_report": {
   "master": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\mix_master.wav",
@@ -94,19 +94,19 @@
    {
     "ceil_db": -1.6,
     "I": -14.0,
-    "LRA": 2.5,
+    "LRA": 2.2,
     "TP": -1.6
    }
   ],
-  "input_i": -20.76,
-  "input_tp": -8.35,
-  "input_lra": 2.6,
+  "input_i": -20.96,
+  "input_tp": -8.54,
+  "input_lra": 2.7,
   "prelimited": 1,
   "ceil_db": -1.6,
   "normalization": "linear",
   "output_i": -14.0,
   "output_tp": -1.6,
-  "output_lra": 2.5,
+  "output_lra": 2.2,
   "gates": {
    "I": true,
    "TP": true,
@@ -115,5 +115,5 @@
  },
  "output_i": -14.0,
  "output_tp": -1.6,
- "output_lra": 2.5
+ "output_lra": 2.2
 }

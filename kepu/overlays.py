@@ -16,14 +16,26 @@ from PIL import Image
 
 from .cache import Ledger, Timer, code_version, h
 
-FONT_DIR = "file:///C:/Windows/Fonts/"
+from . import paths
+
+FONT_ORIGIN = "https://kepu.fonts/"     # virtual origin: requests are answered from library/fonts (see _ensure)
+
+
+def _family(role: str) -> str:
+    _, fam, w = paths.BUNDLED[role]
+    return f"'{fam}',{paths.CSS_FALLBACK[role]};font-weight:{w}"
+
+
 TOK = dict(
-    serif_heavy="Source Han Serif SC;font-weight:900", serif="Noto Serif SC", sans_bold="Noto Sans SC;font-weight:700",
-    sans="Noto Sans SC;font-weight:400",
+    serif_heavy=_family("serif_heavy"), serif="'Noto Serif SC','Songti SC','Kepu Serif SC',serif",   # small dial units (regular serif when installed)
+    sans_bold=_family("sans_bold"),
+    sans=_family("sans"),
     gold="#d7a44a", amber="#f2b33d", white="#f4f1ea", grey="#b9b6ae",
     sub_px=44, sub_center_y=983, plate_x=96, credit_right=26, credit_y=1040,
 )
-FONTS_CSS = """
+FONT_FACES = "".join(f"@font-face {{ font-family:'{fam}'; src:url('{FONT_ORIGIN}{role}'); font-weight:{w}; }} "
+                     for role, (_, fam, w) in paths.BUNDLED.items())
+FONTS_CSS = FONT_FACES + """
 html,body { margin:0; padding:0; background: transparent; }
 * { box-sizing: border-box; }
 """
@@ -213,6 +225,12 @@ class OverlayRenderer:
             self._pw = sync_playwright().start()
             self._browser = self._pw.chromium.launch()
             self._page = self._browser.new_page(viewport=dict(width=1920, height=1080))
+
+            def _font(route):          # bundled fonts on a virtual origin: works from set_content pages, any OS
+                role = route.request.url[len(FONT_ORIGIN):]
+                route.fulfill(status=200, body=paths.font_file(role).read_bytes(), content_type="font/otf",
+                              headers={"Access-Control-Allow-Origin": "*"})
+            self._page.route(FONT_ORIGIN + "**", _font)
 
     def close(self):
         if self._browser:

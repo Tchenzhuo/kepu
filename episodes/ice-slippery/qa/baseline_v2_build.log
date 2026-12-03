@@ -1,0 +1,88 @@
+== lint
+  info  -: 10 shots, 8 types: ['CHAR_STAGE', 'DATA_PROP', 'DOC_ON_DESK', 'END_CARD', 'MICRO_VIEW', 'POV_CLOSE', 'PROP_METAPHOR', 'TITLE_CARD']
+  !! rendering with UNAPPROVED gates ['G1', 'G2', 'G3', 'G4'] (--allow-draft)
+== tts
+  [tts] HIT  l01 (a294d1729c2fd8c9)
+  [tts] HIT  l02 (fddea08de43bb501)
+  [tts] HIT  l03 (2db894623b17b61b)
+  [tts] HIT  l04 (f438c2b3e78d7352)
+  [tts] HIT  l05 (d5bc0b3ef0f960ee)
+  [tts] HIT  l06 (89a2c73ca7add934)
+  [tts] HIT  l07 (2e7fde03f475d009)
+  [tts] HIT  l08 (c556312f1d1b5c7d)
+  [tts] HIT  l09 (94054f88a8408777)
+  [tts] HIT  l10 (820dc383c762c6e8)
+  [tts] HIT  l11 (551be1af187e26d8)
+  [tts] HIT  l12 (23c0b899988889df)
+  [tts] HIT  l13 (3a8054fe78b44b1f)
+  [tts] HIT  l14 (cdea23beec7c40b3)
+  [tts] HIT  l15 (ecac0885c5ed8f3f)
+  [tts] HIT  l16 (e2124e28723fa963)
+  [tts] HIT  l17 (3d8c5bb3e55db78c)
+  [tts] HIT  l18 (4780c07175c0b9dc)
+== asr
+  [asr] MISS l01 (d3d8f255caafba0f) 2.3s
+  [asr] MISS l02 (0cdc65fd59234551) 3.2s
+  [asr] MISS l03 (ac1d27fa8a4fe4f4) 3.2s
+  [asr] MISS l04 (0c5e91ee3b009b04) 3.3s
+  [asr] MISS l05 (4ba75094ab781383) 3.0s
+  [asr] MISS l06 (43db66104ad71f67) 3.1s
+  [asr] MISS l07 (b3a6f93ae5973195) 3.1s
+  [asr] MISS l08 (5f118d9d299fe6c3) 3.4s
+  [asr] MISS l09 (8fde1c4b9383f90a) 3.1s
+  [asr] MISS l10 (d2af7c58f9ce054c) 3.3s
+  [asr] MISS l11 (dd9fbf82088a502f) 3.2s
+  [asr] MISS l12 (cd33cddd08a9919e) 3.5s
+  [asr] MISS l13 (16771b6e468b9f43) 3.2s
+  [asr] MISS l14 (3c77f17085ef1fe6) 3.5s
+  [asr] MISS l15 (e726a78c4f8aca6d) 3.5s
+  [asr] MISS l16 (80fe22a85c203c93) 3.8s
+  [asr] MISS l17 (39a74fc552f8d161) 3.1s
+  [asr] MISS l18 (531c3bc25a42b001) 3.3s
+  re-synthesising ['l01', 'l07', 'l08', 'l10', 'l11', 'l12', 'l13', 'l14'] at -12%
+  [tts] MISS l01 (075509a13117ccb7) 4.6s
+  [tts] HIT  l02 (fddea08de43bb501)
+  [tts] HIT  l03 (2db894623b17b61b)
+  [tts] HIT  l04 (f438c2b3e78d7352)
+  [tts] HIT  l05 (d5bc0b3ef0f960ee)
+  [tts] HIT  l06 (89a2c73ca7add934)
+  [tts] MISS l07 (27fbc38e19f78179) 3.8s
+  [tts] MISS l08 (f6de5421b31db8f7) 2.5s
+  [tts] HIT  l09 (94054f88a8408777)
+  [tts] MISS l10 (6a0f045f2713f49f) 2.6s
+  [tts] MISS l11 (c91020107571f9c6) 2.4s
+  [tts] MISS l12 (25426312cf71ef42) 2.8s
+  [tts] MISS l13 (9aaf00e77c938cca) 2.9s
+  [tts] MISS l14 (3a92001b1d542bb3) 2.7s
+  [tts] HIT  l15 (ecac0885c5ed8f3f)
+  [tts] HIT  l16 (e2124e28723fa963)
+  [tts] HIT  l17 (3d8c5bb3e55db78c)
+  [tts] HIT  l18 (4780c07175c0b9dc)
+  [asr] MISS l01 (cd7860a397ce185a) 3.4s
+  [asr] MISS l07 (c1229ce7ef16ee87) 3.3s
+  [asr] MISS l08 (e3206994571928bc) 3.4s
+  [asr] MISS l10 (5b1635aaf8fa55de) 1.7s
+  [asr] MISS l11 (83cf795dac1a520c) 1.5s
+  [asr] MISS l12 (0e61ce0b80558782) 1.6s
+  [asr] MISS l13 (5b08e18492a5f5e4) 1.7s
+  [asr] MISS l14 (b894f9d621624867) 3.3s
+BUILD BLOCKED [asr] 7 line(s) do not sound like the script: ['l01', 'l07', 'l08', 'l10', 'l11', 'l13', 'l14']
+  BAD l01 sim 0.900 similarity 0.900 < 0.92
+  OK  l02 sim 1.000 
+  OK  l03 sim 1.000 
+  OK  l04 sim 0.966 
+  OK  l05 sim 1.000 
+  OK  l06 sim 1.000 
+  BAD l07 sim 0.800 similarity 0.800 < 0.92; numbers differ: expected [0.003], heard [3.0, 3.0]
+  BAD l08 sim 0.769 similarity 0.769 < 0.92; numbers differ: expected [('~', -10.0, '几')], heard [('~', 10.0, '几')]
+  OK  l09 sim 1.000 
+  BAD l10 sim 0.900 similarity 0.900 < 0.92
+  BAD l11 sim 0.778 similarity 0.778 < 0.92
+  OK  l12 sim 0.941 
+  BAD l13 sim 0.909 similarity 0.909 < 0.92
+  BAD l14 sim 0.903 similarity 0.903 < 0.92; numbers differ: expected [], heard [1000.0]
+  OK  l15 sim 1.000 
+  OK  l16 sim 1.000 
+  OK  l17 sim 1.000 
+  OK  l18 sim 1.000 
+exit=3
