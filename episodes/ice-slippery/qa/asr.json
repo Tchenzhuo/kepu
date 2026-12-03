@@ -1,0 +1,3 @@
+{
+ "unavailable": "Whisper model 'small' is not available locally (IncompleteSnapshotError: The cached snapshot for 'Systran/faster-whisper-small' (revision 'main', commit 536b0662742c02347bc0e980a01041f333bce120) is incomplete: 1 file(s) are missing (model.bin). Outgoing traffic is disabled ('local_files_only=True'). Re-run the download with network access to complete the snapshot.)"
+}

@@ -1,0 +1,119 @@
+{
+ "raw": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\mix_raw.wav",
+ "music": {
+  "events": 192,
+  "skipped": [],
+  "low_vs_midhigh_db": {
+   "before": -10.42,
+   "after": -10.42
+  },
+  "low_shelf_db": 0.0,
+  "instruments": [
+   {
+    "instrument": "bass_pizz",
+    "source": "VSCO 2 Community Edition (Versilian Studios)",
+    "license": "CC0-1.0",
+    "url": "https://github.com/sgossner/VSCO-2-CE"
+   },
+   {
+    "instrument": "cello_sus",
+    "source": "VSCO 2 Community Edition (Versilian Studios)",
+    "license": "CC0-1.0",
+    "url": "https://github.com/sgossner/VSCO-2-CE"
+   },
+   {
+    "instrument": "glock",
+    "source": "VSCO 2 Community Edition (Versilian Studios)",
+    "license": "CC0-1.0",
+    "url": "https://github.com/sgossner/VSCO-2-CE"
+   },
+   {
+    "instrument": "harp",
+    "source": "VSCO 2 Community Edition (Versilian Studios)",
+    "license": "CC0-1.0",
+    "url": "https://github.com/sgossner/VSCO-2-CE"
+   },
+   {
+    "instrument": "piano",
+    "source": "VSCO 2 Community Edition (Versilian Studios)",
+    "license": "CC0-1.0",
+    "url": "https://github.com/sgossner/VSCO-2-CE"
+   },
+   {
+    "instrument": "viola_sus",
+    "source": "VSCO 2 Community Edition (Versilian Studios)",
+    "license": "CC0-1.0",
+    "url": "https://github.com/sgossner/VSCO-2-CE"
+   },
+   {
+    "instrument": "violin_sus",
+    "source": "VSCO 2 Community Edition (Versilian Studios)",
+    "license": "CC0-1.0",
+    "url": "https://github.com/sgossner/VSCO-2-CE"
+   },
+   {
+    "instrument": "pluck",
+    "source": "Karplus-Strong (kepu)",
+    "license": "n/a"
+   }
+  ],
+  "engine": "sampled"
+ },
+ "music_gain_db": 7.92,
+ "duck_depths_db": [
+  -10.32,
+  -10.48,
+  -10.38,
+  -10.48,
+  -10.57,
+  -10.0,
+  -10.0,
+  -10.1,
+  -10.22,
+  -11.52,
+  -10.73,
+  -11.29,
+  -10.91,
+  -10.52,
+  -11.32,
+  -11.99,
+  -11.81,
+  -10.0
+ ],
+ "speech_over_music_db": 10.07,
+ "gap_rider": {
+  "target_lufs_k": -20.61,
+  "max_cut_db": -0.91
+ },
+ "sfx_played": 23,
+ "sfx_suppressed": 3,
+ "master": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\mix_master.wav",
+ "master_report": {
+  "master": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\mix_master.wav",
+  "attempts": [
+   {
+    "ceil_db": -1.6,
+    "I": -14.0,
+    "LRA": 2.5,
+    "TP": -1.6
+   }
+  ],
+  "input_i": -20.76,
+  "input_tp": -8.35,
+  "input_lra": 2.6,
+  "prelimited": 1,
+  "ceil_db": -1.6,
+  "normalization": "linear",
+  "output_i": -14.0,
+  "output_tp": -1.6,
+  "output_lra": 2.5,
+  "gates": {
+   "I": true,
+   "TP": true,
+   "LRA": true
+  }
+ },
+ "output_i": -14.0,
+ "output_tp": -1.6,
+ "output_lra": 2.5
+}

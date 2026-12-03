@@ -1,0 +1,404 @@
+{
+ "events": [
+  {
+   "stage": "tts",
+   "item": "l01",
+   "key": "a294d1729c2fd8c9",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l02",
+   "key": "fddea08de43bb501",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l03",
+   "key": "2db894623b17b61b",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l04",
+   "key": "f438c2b3e78d7352",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l05",
+   "key": "d5bc0b3ef0f960ee",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l06",
+   "key": "89a2c73ca7add934",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l07",
+   "key": "2e7fde03f475d009",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l08",
+   "key": "c556312f1d1b5c7d",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l09",
+   "key": "94054f88a8408777",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l10",
+   "key": "820dc383c762c6e8",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l11",
+   "key": "551be1af187e26d8",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l12",
+   "key": "23c0b899988889df",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l13",
+   "key": "3a8054fe78b44b1f",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l14",
+   "key": "cdea23beec7c40b3",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l15",
+   "key": "ecac0885c5ed8f3f",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l16",
+   "key": "e2124e28723fa963",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l17",
+   "key": "3d8c5bb3e55db78c",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "tts",
+   "item": "l18",
+   "key": "4780c07175c0b9dc",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s01",
+   "key": "a6398267511273c6",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s02",
+   "key": "3a06ef975c217b3b",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s03",
+   "key": "5d1b6cc58168620b",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s04",
+   "key": "3142729b742897bf",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s05",
+   "key": "24c3d946c0f63252",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s06",
+   "key": "b741a87d4bb02151",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s07",
+   "key": "db9587a1f7089018",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s08",
+   "key": "620c500d5602fc2c",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s09",
+   "key": "65c62fe6499ddabc",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "probe",
+   "item": "s10",
+   "key": "6cae33c104075f03",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s01",
+   "key": "9c60b091a4c21a0c",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s02",
+   "key": "9bf244b3dcfc545d",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s03",
+   "key": "3426e6e0a39e7dde",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s04",
+   "key": "5f29416574f559e3",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s05",
+   "key": "3d7f4fd8d6fefeb6",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s06",
+   "key": "4ea2871ddeab8247",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s07",
+   "key": "5eda7bd1c766c7d5",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s08",
+   "key": "d5f4e0a8292c59ed",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s09",
+   "key": "7b63b2153d2acd0a",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "render.final",
+   "item": "s10",
+   "key": "4a77ee5d7ee507ca",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s01",
+   "key": "46166442e020d2d9",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s02",
+   "key": "3731c8b36f6ad5b0",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s03",
+   "key": "47b3622f74b84fff",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s04",
+   "key": "d130a6fcabe66b69",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s05",
+   "key": "0a1f87830335ee3b",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s06",
+   "key": "e90829b5f69ad721",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s07",
+   "key": "ea406beb37f79dd6",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s08",
+   "key": "6b6185743dcd1624",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s09",
+   "key": "df868072e889aa31",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.segment.final",
+   "item": "s10",
+   "key": "b3b01d449a3d9cfb",
+   "hit": true,
+   "secs": 0.0
+  },
+  {
+   "stage": "compose.video",
+   "item": "0/10 segments rendered + concat",
+   "key": "final",
+   "hit": false,
+   "secs": 0.14
+  },
+  {
+   "stage": "compose.audio",
+   "item": "voice+music+sfx premaster",
+   "key": "final",
+   "hit": false,
+   "secs": 5.87
+  },
+  {
+   "stage": "compose.master",
+   "item": "1 pass(es), TP -1.6 dBTP",
+   "key": "final",
+   "hit": false,
+   "secs": 4.8
+  }
+ ],
+ "summary": {
+  "tts": {
+   "hit": 18,
+   "miss": 0,
+   "rebuilt": []
+  },
+  "probe": {
+   "hit": 10,
+   "miss": 0,
+   "rebuilt": []
+  },
+  "render.final": {
+   "hit": 10,
+   "miss": 0,
+   "rebuilt": []
+  },
+  "compose.segment.final": {
+   "hit": 10,
+   "miss": 0,
+   "rebuilt": []
+  },
+  "compose.video": {
+   "hit": 0,
+   "miss": 1,
+   "rebuilt": [
+    "0/10 segments rendered + concat"
+   ]
+  },
+  "compose.audio": {
+   "hit": 0,
+   "miss": 1,
+   "rebuilt": [
+    "voice+music+sfx premaster"
+   ]
+  },
+  "compose.master": {
+   "hit": 0,
+   "miss": 1,
+   "rebuilt": [
+    "1 pass(es), TP -1.6 dBTP"
+   ]
+  }
+ }
+}

@@ -1,0 +1,152 @@
+== lint
+  info  -: 10 shots, 8 types: ['CHAR_STAGE', 'DATA_PROP', 'DOC_ON_DESK', 'END_CARD', 'MICRO_VIEW', 'POV_CLOSE', 'PROP_METAPHOR', 'TITLE_CARD']
+  !! rendering with UNAPPROVED gates ['G1', 'G2', 'G3', 'G4'] (--allow-draft)
+== tts
+  [tts] HIT  l01 (a294d1729c2fd8c9)
+  [tts] HIT  l02 (fddea08de43bb501)
+  [tts] HIT  l03 (2db894623b17b61b)
+  [tts] HIT  l04 (f438c2b3e78d7352)
+  [tts] HIT  l05 (d5bc0b3ef0f960ee)
+  [tts] HIT  l06 (89a2c73ca7add934)
+  [tts] HIT  l07 (2e7fde03f475d009)
+  [tts] HIT  l08 (c556312f1d1b5c7d)
+  [tts] HIT  l09 (94054f88a8408777)
+  [tts] HIT  l10 (820dc383c762c6e8)
+  [tts] HIT  l11 (551be1af187e26d8)
+  [tts] HIT  l12 (23c0b899988889df)
+  [tts] HIT  l13 (3a8054fe78b44b1f)
+  [tts] HIT  l14 (cdea23beec7c40b3)
+  [tts] HIT  l15 (ecac0885c5ed8f3f)
+  [tts] HIT  l16 (e2124e28723fa963)
+  [tts] HIT  l17 (3d8c5bb3e55db78c)
+  [tts] HIT  l18 (4780c07175c0b9dc)
+== asr
+  !! GATE nocheck FAILED (soft): ASR listen-back could not run: Whisper model 'small' is not available locally (IncompleteSnapshotError: The cached snapshot for 'Systran/faster-whisper-small' (revision 'main', commit 536b0662742c02347bc0e980a01041f333bce120) is incomplete: 1 file(s) are missing (model.bin). Outgoing traffic is disabled ('local_files_only=True'). Re-run the download with network access to complete the snapshot.)
+== timeline
+  s01:   0.00 ->   4.27  (128 f)  ['l01', 'l02']
+  s02:   4.27 ->   8.27  (120 f)  ['l03']
+  s03:   8.27 ->  12.73  (134 f)  ['l04']
+  s04:  12.73 ->  20.83  (243 f)  ['l05', 'l06', 'l07']
+  s05:  20.83 ->  25.23  (132 f)  ['l08']
+  s06:  25.23 ->  35.37  (304 f)  ['l09', 'l10', 'l11', 'l12']
+  s07:  35.37 ->  41.87  (195 f)  ['l13']
+  s08:  41.87 ->  54.67  (384 f)  ['l14', 'l15', 'l16']
+  s09:  54.67 ->  59.63  (149 f)  ['l17', 'l18']
+  s10:  59.63 ->  68.43  (264 f)  []
+  duration 68.433333 s
+== readcheck
+  OK   film:logo#0                visible 58.33s / needs  2.61s  小知识工坊
+  OK   s02:title#18               visible  3.50s / needs  3.41s  生活里的物理 · 第 1 期
+  OK   s03:stamp#19               visible  2.43s / needs  2.39s  流传说法
+  OK   s04:readout#20             visible  4.00s / needs  3.92s  估算：70 kg · 单脚 · 鞋底约 150 cm²
+  OK   s04:credit#21              visible  5.63s / needs  5.61s  按克劳修斯-克拉珀龙关系估算（约 −0.0074 ℃/atm）
+  OK   s05:readout#22             visible  2.47s / needs  2.39s  冰面温度
+  OK   s06:plate#23               visible  3.53s / needs  3.41s  复冰实验（示意重建）
+  OK   s06:person_label#24        visible  3.37s / needs  3.28s  英国科学家 · 1791–1867
+  OK   s06:credit#25              visible  5.00s / needs  4.01s  示意重建画面 · 非史料影像
+  OK   s07:keycard#26             visible  5.97s / needs  5.63s  冰表面有一层"准液态层" 是冰滑的重要原因
+  OK   s07:credit#27              visible  5.97s / needs  5.90s  论文版面为示意重排 · Rosenberg R., Physics To
+  OK   s08:person_label#28        visible 11.90s / needs  3.57s  氢键邻居少 · 可动性高
+  OK   s08:person_label#29        visible  9.17s / needs  3.34s  排列整齐 · 基本不动
+  OK   s08:keycard#30             visible  5.63s / needs  5.48s  厚度以纳米计 随温度变化 · Slater & Michaelides 
+  OK   s10:endcard#31             visible  7.80s / needs  7.68s  参考：Rosenberg R., Physics Today 58(12
+== probe
+  [probe] HIT  s01 (a6398267511273c6)
+  [probe] HIT  s02 (3a06ef975c217b3b)
+  [probe] HIT  s03 (5d1b6cc58168620b)
+  [probe] HIT  s04 (3142729b742897bf)
+  [probe] HIT  s05 (24c3d946c0f63252)
+  [probe] HIT  s06 (b741a87d4bb02151)
+  [probe] HIT  s07 (db9587a1f7089018)
+  [probe] HIT  s08 (620c500d5602fc2c)
+  [probe] HIT  s09 (65c62fe6499ddabc)
+  [probe] HIT  s10 (6cae33c104075f03)
+  38 protected objects in 10 shots, 0 hit(s)
+== render (final)
+  [render.final] HIT  s01 (9c60b091a4c21a0c)
+  [render.final] HIT  s02 (9bf244b3dcfc545d)
+  [render.final] HIT  s03 (3426e6e0a39e7dde)
+  [render.final] HIT  s04 (5f29416574f559e3)
+  [render.final] HIT  s05 (3d7f4fd8d6fefeb6)
+  [render.final] HIT  s06 (4ea2871ddeab8247)
+  [render.final] HIT  s07 (5eda7bd1c766c7d5)
+  [render.final] HIT  s08 (d5f4e0a8292c59ed)
+  [render.final] HIT  s09 (7b63b2153d2acd0a)
+  [render.final] HIT  s10 (4a77ee5d7ee507ca)
+== compose
+  [compose.segment.final] MISS s01 (46166442e020d2d9) 35.9s
+  [compose.segment.final] MISS s02 (3731c8b36f6ad5b0) 24.3s
+  [compose.segment.final] MISS s03 (47b3622f74b84fff) 27.4s
+  [compose.segment.final] MISS s04 (d130a6fcabe66b69) 41.5s
+  [compose.segment.final] MISS s05 (0a1f87830335ee3b) 26.0s
+  [compose.segment.final] MISS s06 (e90829b5f69ad721) 47.5s
+  [compose.segment.final] MISS s07 (ea406beb37f79dd6) 35.9s
+  [compose.segment.final] MISS s08 (6b6185743dcd1624) 57.7s
+  [compose.segment.final] MISS s09 (df868072e889aa31) 28.4s
+  [compose.segment.final] MISS s10 (b3b01d449a3d9cfb) 34.4s
+  [compose.video] MISS 10/10 segments rendered + concat (final) 61.2s
+  [compose.audio] MISS voice+music+sfx premaster (final) 5.6s
+  [compose.master] MISS 1 pass(es), TP -1.6 dBTP (final) 5.1s
+== qa
+{
+ "video": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\final.mp4",
+ "duration": 68.43,
+ "size": "1920x1080",
+ "fps": "30/1",
+ "audio": "48000Hz/2ch",
+ "loudness": {
+  "I_LUFS": -14.0,
+  "LRA_LU": 2.5,
+  "true_peak_dBFS": -1.6
+ },
+ "n_shots": 10,
+ "shot_types": [
+  "CHAR_STAGE",
+  "DATA_PROP",
+  "DOC_ON_DESK",
+  "END_CARD",
+  "MICRO_VIEW",
+  "POV_CLOSE",
+  "PROP_METAPHOR",
+  "TITLE_CARD"
+ ],
+ "mean_shot_s": 6.84,
+ "speech_cps": 5.12,
+ "line_gap_median": 0.47,
+ "subtitle_coverage": 0.562,
+ "subtitle_onset_err_max": 0.1,
+ "subtitle_onset_err_mean": 0.059,
+ "silences": [],
+ "image": {
+  "luma_mean": 30.9,
+  "contrast_std": 22.4,
+  "lab_b_mean": 4.9,
+  "frac_px_L_lt15": 0.453,
+  "frac_px_L_gt95": 0.0043
+ },
+ "beats_per_min": 10.59,
+ "checks": {
+  "spec_1080p30": true,
+  "duration_30_75s": true,
+  "shots_6_10": true,
+  "shot_types_ge5": true,
+  "loudness_-14±0.4": true,
+  "true_peak_le_-1.5": true,
+  "lra_le_3": true,
+  "no_unplanned_silence_ge1.5s": true,
+  "subtitle_onset_err_le_0.15s": true,
+  "no_overlay_collisions": true,
+  "overlays_in_safe_area": true,
+  "overlays_clear_of_keepout": true,
+  "no_double_sfx": true,
+  "no_unexpected_black": false,
+  "action_strips_generated": true,
+  "external_srt_not_named_like_video": true,
+  "line_len_le_max": true,
+  "luma_mean_in_ref_band_26_42": true,
+  "clip_frac_lt_1pct": true
+ },
+ "passed": 18,
+ "total": 19
+}
+  !! GATE qa FAILED (soft): QA checks failed: ['no_unexpected_black']

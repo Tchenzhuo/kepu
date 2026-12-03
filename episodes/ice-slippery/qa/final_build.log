@@ -1,0 +1,104 @@
+== lint
+  info  -: 10 shots, 8 types: ['CHAR_STAGE', 'DATA_PROP', 'DOC_ON_DESK', 'END_CARD', 'MICRO_VIEW', 'POV_CLOSE', 'PROP_METAPHOR', 'TITLE_CARD']
+  !! rendering with UNAPPROVED gates ['G1', 'G2', 'G3', 'G4'] (--allow-draft)
+== tts
+  [tts] HIT  l01 (6653d73f12689f5c)
+  [tts] HIT  l02 (651e071cbf15c41a)
+  [tts] HIT  l03 (9575c16ca92e845a)
+  [tts] HIT  l04 (974bae1770173470)
+  [tts] HIT  l05 (8fcf14c4b5c1b6da)
+  [tts] HIT  l06 (70d728d694982975)
+  [tts] HIT  l07 (5bcd1aa4da65962a)
+  [tts] HIT  l08 (4e403a19272b9b70)
+  [tts] HIT  l09 (b2a66a03050b61e8)
+  [tts] HIT  l10 (fcb6a6f19a650267)
+  [tts] HIT  l11 (1d08d0b9186be57f)
+  [tts] HIT  l12 (2b8df96ec9591481)
+  [tts] HIT  l13 (0d08e5116d40190b)
+  [tts] HIT  l14 (f4c4e579a9ca09c9)
+  [tts] HIT  l15 (7af85935e1fd9771)
+  [tts] HIT  l16 (b8698fff30a6f8f3)
+  [tts] HIT  l17 (77a7b4890f18f7b4)
+  [tts] HIT  l18 (44c7cf024faaa223)
+== timeline
+  s01:   0.00 ->   4.27  (128 f)  ['l01', 'l02']
+  s02:   4.27 ->   6.87  (78 f)  ['l03']
+  s03:   6.87 ->  11.33  (134 f)  ['l04']
+  s04:  11.33 ->  17.23  (177 f)  ['l05', 'l06', 'l07']
+  s05:  17.23 ->  21.30  (122 f)  ['l08']
+  s06:  21.30 ->  31.33  (301 f)  ['l09', 'l10', 'l11', 'l12']
+  s07:  31.33 ->  34.53  (96 f)  ['l13']
+  s08:  34.53 ->  45.50  (329 f)  ['l14', 'l15', 'l16']
+  s09:  45.50 ->  50.43  (148 f)  ['l17', 'l18']
+  s10:  50.43 ->  54.43  (120 f)  []
+  duration 54.433 s
+== render (final)
+  [render.final] HIT  s01 (9df4edfd064fd061)
+  [render.final] HIT  s02 (1a21def174d3660a)
+  [render.final] HIT  s03 (c49275b3e9a2097d)
+  [render.final] HIT  s04 (ffd34b15f97064d0)
+  [render.final] HIT  s05 (90a48e13629c3565)
+  [render.final] HIT  s06 (b25eeef3b421c9de)
+  [render.final] HIT  s07 (64e268281104d81e)
+  [render.final] HIT  s08 (e03fa0310d831815)
+  [render.final] HIT  s09 (8365bcd6f7a66b79)
+  [render.final] HIT  s10 (21f063a20310bdba)
+== compose
+  [compose.video] MISS 1633 frames (final) 357.9s
+  [compose.audio] MISS mix+master (final) 3.9s
+== qa
+{
+ "video": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\final.mp4",
+ "duration": 54.43,
+ "size": "1920x1080",
+ "fps": "30/1",
+ "audio": "48000Hz/2ch",
+ "loudness": {
+  "I_LUFS": -14.1,
+  "LRA_LU": 4.8,
+  "true_peak_dBFS": -1.2
+ },
+ "n_shots": 10,
+ "shot_types": [
+  "CHAR_STAGE",
+  "DATA_PROP",
+  "DOC_ON_DESK",
+  "END_CARD",
+  "MICRO_VIEW",
+  "POV_CLOSE",
+  "PROP_METAPHOR",
+  "TITLE_CARD"
+ ],
+ "mean_shot_s": 5.44,
+ "speech_cps": 5.15,
+ "line_gap_median": 0.45,
+ "subtitle_coverage": 0.7,
+ "subtitle_onset_err_max": 0.11,
+ "subtitle_onset_err_mean": 0.063,
+ "silences": [],
+ "image": {
+  "luma_mean": 33.7,
+  "contrast_std": 23.7,
+  "lab_b_mean": 5.2,
+  "frac_px_L_lt15": 0.388,
+  "frac_px_L_gt95": 0.0054
+ },
+ "beats_per_min": 14.44,
+ "checks": {
+  "spec_1080p30": true,
+  "duration_30_60s": true,
+  "shots_6_10": true,
+  "shot_types_ge5": true,
+  "loudness_-14±1": true,
+  "true_peak_le_-1": true,
+  "no_unplanned_silence_ge1.5s": true,
+  "subtitle_onset_err_le_0.15s": true,
+  "no_overlay_collisions": true,
+  "overlays_in_safe_area": true,
+  "line_len_le_max": true,
+  "luma_mean_in_ref_band_26_42": true,
+  "clip_frac_lt_1pct": true
+ },
+ "passed": 13,
+ "total": 13
+}

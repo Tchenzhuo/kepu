@@ -1,0 +1,15 @@
+# Look rules distilled from the phase-1 reference analysis (low-key, warm practicals, cool rim).
+# Targets measured on references: mean L* 31-36, >27% pixels L*<15, <0.2% clipped, warm b* ~ +8.
+exposure: 0.6
+world: [0.010, 0.011, 0.014]
+key_color: [1.0, 0.72, 0.42]
+rim_color: [0.45, 0.70, 1.0]
+curtain: [0.025, 0.09, 0.14]
+post:
+  vignette: 0.42      # edge darkening strength
+  bloom: 0.22         # threshold-based glow mix
+  film_grain: 2       # ffmpeg noise strength (luma, temporal) added when each segment is encoded; 0 = none
+  warmth: 0.0         # extra b* shift applied in compose
+targets:
+  luma_mean: [26, 42]
+  clip_frac_max: 0.01

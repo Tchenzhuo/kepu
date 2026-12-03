@@ -1,0 +1,15 @@
+slug: ice-slippery
+title: 冰 为什么这么滑？
+kicker: 生活里的物理 · 第 1 期
+style_preset: dark_tabletop_v1
+voice:
+  provider: edge
+  voice_id: zh-CN-YunxiNeural
+  rate: "-8%"
+  max_internal_pause: 0.28
+brand:
+  name: 小知识工坊
+width: 1920
+height: 1080
+fps: 30
+credits: 旁白：Edge-TTS 合成语音 · 音乐与音效：程序生成 · 示意画面均为 3D 重建

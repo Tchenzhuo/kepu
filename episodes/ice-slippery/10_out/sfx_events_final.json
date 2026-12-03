@@ -1,0 +1,222 @@
+[
+ {
+  "cue": "footstep_ice",
+  "t": 0.95,
+  "gain_db": 0.0,
+  "pan": -0.24861049971382537,
+  "origin": "explicit",
+  "shot": "s01"
+ },
+ {
+  "cue": "slip_whoosh",
+  "t": 3.6510000000000002,
+  "gain_db": 0.0,
+  "pan": -0.15791369604234018,
+  "origin": "explicit",
+  "shot": "s01"
+ },
+ {
+  "cue": "thud",
+  "t": 3.9466666666666668,
+  "gain_db": 0.0,
+  "pan": 0.18076467912383815,
+  "origin": "explicit",
+  "shot": "s01"
+ },
+ {
+  "cue": "title_sting",
+  "t": 4.366667,
+  "gain_db": 0.0,
+  "pan": 0.04929722163862066,
+  "origin": "explicit",
+  "shot": "s02"
+ },
+ {
+  "cue": "stamp_thump",
+  "t": 9.389667,
+  "gain_db": -3,
+  "pan": 0.2,
+  "origin": "auto",
+  "shot": "s03",
+  "src": "stamp"
+ },
+ {
+  "cue": "press_thump",
+  "t": 10.233667,
+  "gain_db": 0.0,
+  "pan": -0.24352281465576048,
+  "origin": "explicit",
+  "shot": "s03"
+ },
+ {
+  "cue": "tick",
+  "t": 16.483999666666666,
+  "gain_db": -3,
+  "pan": 0.2,
+  "origin": "auto",
+  "shot": "s04",
+  "src": "readout",
+  "suppressed": "hand-placed sfx within 0.08s"
+ },
+ {
+  "cue": "tick",
+  "t": 16.483999666666666,
+  "gain_db": 0.0,
+  "pan": -0.04012383585811574,
+  "origin": "explicit",
+  "shot": "s04"
+ },
+ {
+  "cue": "tick",
+  "t": 22.433333,
+  "gain_db": -3,
+  "pan": 0.2,
+  "origin": "auto",
+  "shot": "s05",
+  "src": "readout"
+ },
+ {
+  "cue": "slide_hiss",
+  "t": 22.653333,
+  "gain_db": 0.0,
+  "pan": -0.012569221115499574,
+  "origin": "explicit",
+  "shot": "s05"
+ },
+ {
+  "cue": "thud_small",
+  "t": 23.831333,
+  "gain_db": 0.0,
+  "pan": -0.20415665121775284,
+  "origin": "explicit",
+  "shot": "s05"
+ },
+ {
+  "cue": "pop_soft",
+  "t": 25.533333,
+  "gain_db": -3,
+  "pan": 0.2,
+  "origin": "auto",
+  "shot": "s06",
+  "src": "plate"
+ },
+ {
+  "cue": "pop_soft",
+  "t": 27.433332999999998,
+  "gain_db": -3,
+  "pan": 0.2,
+  "origin": "auto",
+  "shot": "s06",
+  "src": "person_label"
+ },
+ {
+  "cue": "ice_clink",
+  "t": 29.398332999999997,
+  "gain_db": 0.0,
+  "pan": 0.1407462908455287,
+  "origin": "explicit",
+  "shot": "s06"
+ },
+ {
+  "cue": "shimmer",
+  "t": 29.981333,
+  "gain_db": 0.0,
+  "pan": -0.23179678804715795,
+  "origin": "explicit",
+  "shot": "s06"
+ },
+ {
+  "cue": "pop_soft",
+  "t": 35.566667,
+  "gain_db": -3,
+  "pan": 0.2,
+  "origin": "auto",
+  "shot": "s07",
+  "src": "keycard",
+  "suppressed": "hand-placed sfx within 0.08s"
+ },
+ {
+  "cue": "paper_slide",
+  "t": 35.466667,
+  "gain_db": 0.0,
+  "pan": -0.06526308570260278,
+  "origin": "explicit",
+  "shot": "s07"
+ },
+ {
+  "cue": "pop_soft",
+  "t": 35.566667,
+  "gain_db": 0.0,
+  "pan": 0.010044109572818205,
+  "origin": "explicit",
+  "shot": "s07"
+ },
+ {
+  "cue": "pop_soft",
+  "t": 42.432667,
+  "gain_db": -3,
+  "pan": 0.2,
+  "origin": "auto",
+  "shot": "s08",
+  "src": "person_label"
+ },
+ {
+  "cue": "pop_soft",
+  "t": 45.166667,
+  "gain_db": -3,
+  "pan": 0.2,
+  "origin": "auto",
+  "shot": "s08",
+  "src": "person_label"
+ },
+ {
+  "cue": "pop_soft",
+  "t": 48.678667,
+  "gain_db": -3,
+  "pan": 0.2,
+  "origin": "auto",
+  "shot": "s08",
+  "src": "keycard",
+  "suppressed": "hand-placed sfx within 0.08s"
+ },
+ {
+  "cue": "shimmer",
+  "t": 45.502667,
+  "gain_db": 0.0,
+  "pan": -0.04162318775149332,
+  "origin": "explicit",
+  "shot": "s08"
+ },
+ {
+  "cue": "pop_soft",
+  "t": 48.678667,
+  "gain_db": 0.0,
+  "pan": 0.05207914286288445,
+  "origin": "explicit",
+  "shot": "s08"
+ },
+ {
+  "cue": "footstep_ice",
+  "t": 54.916667,
+  "gain_db": 0.0,
+  "pan": 0.1427026723752961,
+  "origin": "explicit",
+  "shot": "s09"
+ },
+ {
+  "cue": "shimmer",
+  "t": 58.084666999999996,
+  "gain_db": 0.0,
+  "pan": 0.27376035290165907,
+  "origin": "explicit",
+  "shot": "s09"
+ },
+ {
+  "cue": "end_chime",
+  "t": 59.933333,
+  "gain_db": 0.0,
+  "pan": -0.1294793017507251,
+  "origin": "explicit",
+  "shot": "s10"
+ }
+]

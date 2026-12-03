@@ -1,0 +1,41 @@
+# G2 script. One line = one subtitle = one TTS clip. Spaces = short pause; no ，。
+max_line_chars: 22
+chapters:
+  - id: c00
+    role: hook
+    breath_after: 1.4
+    lines:
+      - {id: l01, text: 你一脚踩上结冰的路面}
+      - {id: l02, text: 还没站稳 脚下就溜了出去}
+      - {id: l03, text: 冰 为什么这么滑？, pause_after: group}
+      - {id: l04, text: 流传最广的说法是 压力把冰压化了}
+  - id: c01
+    role: body
+    breath_after: 1.0
+    lines:
+      - {id: l05, text: 可是算一算}
+      - {id: l06, text: 一个人单脚站在冰上, fact_refs: [f002]}
+      - {id: l07, text: 熔点只会降低大约千分之三度, fact_refs: [f001, f002], pause_after: group}
+      - {id: l08, text: 可零下十几度的冰面 照样能让人摔跤, fact_refs: [f003]}
+  - id: c02
+    role: body
+    breath_after: 1.0
+    lines:
+      - {id: l09, text: 1850年 伦敦, fact_refs: [f004]}
+      - {id: l10, text: 法拉第把两块冰贴在一起, fact_refs: [f004]}
+      - {id: l11, text: 它们竟然冻成了一块, fact_refs: [f004], pause_after: group}
+      - {id: l12, text: 他猜冰的表面 本来就裹着一层像水的膜, fact_refs: [f004]}
+  - id: c03
+    role: body
+    breath_after: 1.2
+    lines:
+      - {id: l13, text: 今天的研究大体支持了他, fact_refs: [f005]}
+      - {id: l14, text: 冰面最外层的水分子 少了邻居的牵绊, fact_refs: [f005]}
+      - {id: l15, text: 一直在晃动 像一层极薄的液体, fact_refs: [f005], pause_after: group}
+      - {id: l16, text: 这层「准液态层」 是冰这么滑的关键之一, fact_refs: [f006]}
+  - id: c04
+    role: ending
+    breath_after: 0.6
+    lines:
+      - {id: l17, text: 下次脚下一滑}
+      - {id: l18, text: 你踩到的 其实是一层看不见的“水”}

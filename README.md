@@ -1,0 +1,65 @@
+# kepu — 可迁移的 3D 科普短片管线（阶段二 MVP）
+
+设计依据：`../phase1_analysis/PHASE1_REPORT.md`（两部参考片的实测拆解）。
+
+## 一条命令
+```powershell
+cd "E:\claude code\video\kepu"
+python -m kepu build episodes/ice-slippery --quality preview --allow-draft   # 540p 动态分镜 (G4)
+python -m kepu build episodes/ice-slippery --quality final   --allow-draft   # 1080p 成片
+python -m kepu build episodes/ice-slippery --until style     --allow-draft   # 只出每镜头 1 张风格帧 (G3)
+python -m kepu build episodes/ice-slippery --until style --allow-draft --only s01 --style-at 0.3,0.6,0.9   # 指定镜头内多个时刻
+```
+阶段：`lint → tts → asr → timeline → readcheck → style | probe → keepout → render → compose(→master) → qa`，
+每步按内容哈希缓存；改了什么只重算什么，构建记录在 `qa/last_build_ledger.json`（每个产物 HIT/MISS）。
+
+**文案规则：** 中文口播、事实表、导演阐述和屏显文案只由本机 agy 子代理撰写，见 [WRITER_POLICY.md](WRITER_POLICY.md)。
+
+**门禁与退出码（Phase 1）：** 任一门禁失败即中止构建。`--soft-gates` 只用于开发：失败仅记录、不中止。
+| 退出码 | 门禁 | 时机 |
+|---|---|---|
+| 2 | lint：词锚子串必须在所指台词里（不再静默回退到行首）；含数字的行必须有 `fact_refs`；估算/推断类事实，同镜头画面必须出现 ≈ 或“估算” | 渲染前 |
+| 3 | asr：faster-whisper 回听每句配音，字符相似度 ≥ 0.92，数字按数值比对；失败的句子自动放慢 4% 重配一次 | 渲染前 |
+| 4 | readcheck：设计叠层的文字必须完整在屏 ≥ 中文字数/4.5 + 其他字符数/15 + 1.5 s（且 ≥ 1.8 s）；字幕豁免，标了 `pass: true` 的也豁免 | 渲染前 |
+| 5 | master：I = −14 ± 0.4 LUFS、TP ≤ −1.5 dBTP、LRA ≤ 3 LU（在 AAC 封装后的成片上测） | 合成后 |
+| 6 | keepout（渲染前）+ 其余 QA：意外黑帧、同一音效 0.08 s 内重复、动作条、外挂字幕命名等 | 渲染前 / 合成后 |
+| 7 | 无法检查（例如本机没有 Whisper 模型）——**不算通过** | — |
+
+## 做一期新题目 = 写 4 个文件
+| 文件 | 内容 | 门禁 |
+|---|---|---|
+| `00_brief.yaml` | 标题、配音（Edge-TTS 声音/语速）、风格预设、品牌 | — |
+| `01_facts.yaml` | 每条论断 + 来源 + 类型（文献/计算/史实） | **G1** |
+| `02_script.yaml` | 章节 → 行；一行 = 一条字幕 = 一段 TTS；空格代替逗号句号，`fact_refs` 绑定事实 | **G2** |
+| `05_storyboard.yaml` | 镜头：类型、场景、道具、运镜、动作、叠层、音效；**时间全部锚定到台词**（`line:l07`、`word:l07:千分之三`） | **G3/G4** |
+
+`00_approvals.yaml` 记录门禁状态；`--quality final` 在 G1–G4 未批准时拒绝运行（除非 `--allow-draft`）。
+
+## 模块
+| 模块 | 作用 |
+|---|---|
+| `schemas.py` | pydantic 数据契约（Brief/Facts/Script/Storyboard/Shot/Action/OverlayCue…）+ 镜头类型库枚举 |
+| `tts.py` | Edge-TTS 逐行合成；裁掉首尾静音、压缩内部停顿、重映射词级时间戳 |
+| `timeline.py` | 声音驱动排时：行时长 + 停顿规则（行 0.14 s / 意群 0.45 s / 章节呼吸）→ 镜头区间 |
+| `timeexpr.py` | 把 `line:` / `word:` / `+0.6` 等符号时间解析成镜头内秒数 |
+| `render3d.py` + `blender/kit.py` | 镜头 → Blender 5 无头渲染（EEVEE）；场景/道具/角色全部程序化、参数化；逐帧 Python 摆位（无关键帧，可断点续渲）；导出 3D 锚点的屏幕坐标 |
+| `overlays.py` | HTML/CSS 排版模板（字幕、铭牌、人物标签、来源角标、要点卡、读数、标题、印章、片尾卡）+ 道具贴图（论文页、表盘、温度计刻度），Playwright 渲染 |
+| `audio.py` | 人声总线（逐句响度对齐、80 Hz 高通、轻压缩、峰值控制）+ 采样配乐总线 + 自适应闪避（K 加权，深度 −10 ~ −13 dB，人声高于配乐约 10 dB）+ 纯配乐段压低 + 合成音效（短房间混响、4 kHz 以上 −6 dB）+ 整体慢速响度控制 |
+| `music/` | `sampler.py`：CC0 采样播放，soxr 移调 ±4 半音、轮换不连播同一采样、长音颗粒拼接；建索引时用 YIN 实测音高，校正各库不一致的八度命名。`pluck.py`：Karplus-Strong 拨弦。`arrange.py`：按章节织体（suspense/curious/chamber/clear/warm）生成事件表，pad 不低于 MIDI 48，20–120 Hz 至少比中高频低 3 dB。`room.py`：卷积房间混响。乐器表在 `library/instruments.yaml`；采样放在代码目录外（`$KEPU_SAMPLES`，默认 `../kepu_assets/samples`） |
+| `master.py` | 两遍线性 loudnorm（必要时先 4× 过采样预限幅，保证不退回动态模式）→ 192 kHz 限幅 → AAC → 在成片上用 ebur128 复测，TP > −1.5 时只重编音频，最多重试 3 次；先写 `.part.mp4` 再原子替换；拒收截断的 WAV |
+| `readcheck.py` / `asr_check.py` + `cnnum.py` / `strips.py` | 阅读时长门禁 / TTS 回听与中文数字按值比对 / 0.2 s 关键动作条（`qa/strips/`）+ 意外黑帧检测 |
+| `compose.py` | 合成编排：叠层/字幕/黑场全部换算成“整数帧锚点 + 秒偏移”，为每个镜头生成一个只含相对时间的合成任务和缓存 key；只渲染缺失的段（多进程并行），无损拼接，重新混音，输出 SRT |
+| `segment.py` | 单镜头合成段：后期质感（bloom/暗角/POV 边缘虚化）、转场（黑场/叠化）、叠层与追踪引线、H.264 编码（胶片颗粒在编码时用 ffmpeg `noise` 加，种子固定）；缓存在 `episodes/<slug>/.cache/segments/`。外挂字幕命名为 `10_out/subtitles_zh.srt`，不与视频同名 |
+| `qa.py` | 自动验收：规格、响度、静音、**从像素实测**字幕起点 vs 台词时间、叠层碰撞/安全区、亮度统计、视觉节拍、接触表 |
+
+## 场景与道具词汇（`blender/kit.py`，可扩充）
+场景 `dark_desk / night_street / stage / room / void_micro`；
+道具 `peg_doll`（参数化木偶小人，可动手臂/头）`mascot_icecube`（吉祥物，眨眼/呼吸）`ice_block` `shoe` `panel`（任意贴图纸张/卡片）
+`gauge`（表盘，`value` 驱动指针）`thermometer` `rink_disk` `lattice`（分子晶格，表层抖动）`glow_bar`（value≈0 时不渲染）`candle` `box` `empty`
+`limb`（从某个动画物体上的点连到固定点的锥管，每帧跟随：POV 裤腿、伸向道具的手臂）`ice_patch`（带霜边的光滑冰面）。
+
+动画规则：同一物体同一属性有多段动作时，**最晚开始的那段生效**；第一段开始前保持它的起始值（位置、旋转、缩放、数值、可见性一律如此）。
+
+镜头字段 `keepout`：默认 `auto`，即本镜头的全部道具；也可以写 `none` 或物体名列表。渲染前，Blender 探针任务（只摆位、不出图，缓存在 `.cache/probe/`）每帧导出这些物体的屏幕包围框和锚点坐标，keepout 门禁检查读数、要点卡、标签、印章等设计叠层没有压到它们。有意压在物体上的叠层写 `allow_over: [物体名]`。名单不进渲染缓存 key，只改名单不会触发重渲。
+叠层字段 `pass: true`：装饰或一闪而过的文字，不做阅读时长检查。镜头字段 `strips: [{at, dur}]`：额外指定要出动作条的时间窗。`05_storyboard.yaml` 顶层的 `music: {章节: 织体}` 为每章选择配乐织体。
+新题材需要新物件时，在 `PROPS` 里加一个 builder 即可，故事板直接按名字调用。

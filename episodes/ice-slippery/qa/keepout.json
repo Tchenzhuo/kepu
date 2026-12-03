@@ -1,0 +1,63 @@
+{
+ "objects": {
+  "s01": [
+   "ice",
+   "legL",
+   "legR",
+   "shoeL",
+   "shoeR"
+  ],
+  "s02": [
+   "mascot"
+  ],
+  "s03": [
+   "block",
+   "gauge",
+   "gstand",
+   "rink",
+   "shoe",
+   "skater",
+   "thermo"
+  ],
+  "s04": [
+   "block",
+   "gauge",
+   "gstand",
+   "rink",
+   "shoe",
+   "skater",
+   "thermo"
+  ],
+  "s05": [
+   "block",
+   "gauge",
+   "gstand",
+   "rink",
+   "shoe",
+   "skater",
+   "thermo"
+  ],
+  "s06": [
+   "faraday",
+   "iceA",
+   "iceB",
+   "seam"
+  ],
+  "s07": [
+   "paper"
+  ],
+  "s08": [
+   "lattice"
+  ],
+  "s09": [
+   "ice",
+   "legL",
+   "shard",
+   "shoeL"
+  ],
+  "s10": [
+   "mascot"
+  ]
+ },
+ "hits": []
+}

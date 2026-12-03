@@ -1,0 +1,7 @@
+# Human gates. The pipeline refuses `--quality final` unless G1-G4 are "approved" (or --allow-draft is passed).
+# MVP note: nothing below has been reviewed by a human yet; the demo build runs with --allow-draft.
+G1: {status: pending, what: 01_facts.yaml fact table + sources}
+G2: {status: pending, what: 02_script.yaml narration text}
+G3: {status: pending, what: qa/style_frames.jpg (one still per shot) + mascot design}
+G4: {status: pending, what: 540p animatic with real narration (10_out/preview.mp4)}
+G5: {status: pending, what: final film + qa report}

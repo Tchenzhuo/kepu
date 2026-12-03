@@ -1,0 +1,287 @@
+# Storyboard: shots are anchored to script line ids; all times may reference lines/words.
+# Desk shots s03-s05 share one physical set and travel with continuous camera moves (reference rule §2.1).
+x-desk-params: &desk_params
+  pool_energy: 300
+  key_energy: 110
+  rim_energy: 70
+x-desk-props: &desk_props
+  - {kind: ice_block, name: block, at: [0.0, 0.10, 0.0], params: {size: [0.16, 0.16, 0.10], glow: 0.6}}
+  - {kind: shoe, name: shoe, at: [0.0, 0.09, 0.42], scale: 0.62}
+  - {kind: box, name: gstand, at: [0.72, 0.18, 0.0], params: {size: [0.12, 0.06, 0.03], color: [0.05, 0.035, 0.02], rough: 0.4}}
+  - kind: gauge
+    name: gauge
+    at: [0.72, 0.16, 0.135]
+    params:
+      radius: 0.12
+      tilt: [72, 0, 0]
+      value: 0.0
+      face: {tex: dial_face, w: 1024, h: 1024, data: {labels: ["0", "-0.25", "-0.5", "-0.75", "-1"], caption: 熔点变化, unit: ℃}}
+  - {kind: rink_disk, name: rink, at: [1.46, 0.12, 0.0], params: {radius: 0.24}}
+  - {kind: peg_doll, name: skater, at: [1.36, 0.06, 0.02], params: {height: 0.11, body: [0.55, 0.12, 0.1], scarf: [0.9, 0.85, 0.7], hair: cap, hair_color: [0.1, 0.06, 0.03]}}
+  - kind: thermometer
+    name: thermo
+    at: [1.75, 0.38, 0.0]
+    params:
+      length: 0.36
+      value: 0.375
+      scale_image: {tex: thermo_scale, w: 300, h: 1100, data: {lo: -30, hi: 10}}
+
+# BGM texture per chapter (kepu/music/arrange.py)
+music: {c00: suspense, c01: curious, c02: chamber, c03: clear, c04: warm}
+
+shots:
+  # ------------------------------------------------------------------ c00 hook
+  - id: s01
+    type: POV_CLOSE
+    set: night_street
+    lines: [l01, l02]
+    set_params: {spill_energy: 650, lamp_energy: 3800, glint: [0.05, 2.4, 2.3], glint_size: 1.6, glint_energy: 45}
+    camera:
+      start: {pos: [0.0, -0.08, 1.50], look_at: [0.0, 0.78, 0.0], lens: 30}
+      end: {pos: [0.10, -0.18, 1.34], look_at: [0.8, 3.4, 2.8], lens: 24, roll: -24}
+      move: ["word:l02:脚下", "+0.8"]
+      ease: in
+      fstop: 5.6
+      focus: shoeL
+      shake: 0.004
+    props:
+      - {kind: ice_patch, name: ice, at: [0.02, 1.0, 0.0], params: {radius: 0.52, aspect: 1.55, seed: 3}}
+      - {kind: shoe, name: shoeL, at: [-0.12, 0.30, 0.0], rot: [0, 0, 183], params: {color: [0.55, 0.10, 0.07], accent: [0.92, 0.92, 0.9], sole: [0.22, 0.14, 0.08]}}
+      - {kind: shoe, name: shoeR, at: [0.12, 0.04, 0.05], rot: [16, 0, 178], params: {color: [0.55, 0.10, 0.07], accent: [0.92, 0.92, 0.9], sole: [0.22, 0.14, 0.08]}}
+      - {kind: limb, name: legL, params: {from_obj: shoeL, from_off: [0, 0.07, 0.10], to: [-0.10, -0.14, 0.92], radius: [0.052, 0.078], color: [0.11, 0.14, 0.21]}}
+      - {kind: limb, name: legR, params: {from_obj: shoeR, from_off: [0, 0.07, 0.10], to: [0.10, -0.14, 0.92], radius: [0.052, 0.078], color: [0.11, 0.14, 0.21]}}
+    actions:
+      - {obj: shoeR, prop: location, to: [0.12, 0.64, 0.0], t0: 0.35, t1: 1.0, ease: out}
+      - {obj: shoeR, prop: rotation, to: [0, 0, 178], t0: 0.35, t1: 1.0, ease: out}
+      - {obj: shoeR, prop: location, frm: [0.12, 0.64, 0.0], to: [0.30, 1.40, 0.22], t0: "word:l02:脚下", t1: "+0.6", ease: in}
+      - {obj: shoeR, prop: rotation, frm: [0, 0, 178], to: [-40, 8, 160], t0: "word:l02:脚下", t1: "+0.6", ease: in}
+    sfx:
+      - {cue: footstep_ice, at: 0.95}
+      - {cue: slip_whoosh, at: "word:l02:溜"}
+      - {cue: thud, at: -0.32}
+    post: {pov: true, blackout: [-0.32, shot_end]}
+
+  - id: s02
+    type: TITLE_CARD
+    set: stage
+    lines: [l03]
+    min_dur: 4.0
+    set_params: {spot_x: 0.32}
+    camera:
+      start: {pos: [-0.25, -2.8, 0.95], look_at: [-0.25, 0.4, 0.40], lens: 50}
+      end: {pos: [-0.2, -2.45, 0.85], look_at: [-0.2, 0.4, 0.40], lens: 50}
+      fstop: 2.8
+      focus: mascot
+    props:
+      - {kind: mascot_icecube, name: mascot, at: [0.32, 0.4, 0.0], params: {size: 0.46, blinks: [1.1]}}
+    overlays:
+      - {tpl: title, at: 0.15, data: {text: "冰 为什么这么滑？", hl: [滑], kicker: 生活里的物理 · 第 1 期, x: 150, y: 330}}
+    sfx:
+      - {cue: title_sting, at: 0.1}
+
+  # ------------------------------------------------------------------ c00/c01 desk: myth -> numbers -> counter-example
+  - id: s03
+    type: PROP_METAPHOR
+    set: dark_desk
+    set_params: *desk_params
+    lines: [l04]
+    camera:
+      start: {pos: [0.30, -0.62, 0.30], look_at: [0.0, 0.10, 0.07], lens: 50}
+      end: {pos: [0.60, -0.62, 0.26], look_at: [0.62, 0.14, 0.11], lens: 50}
+      move: ["line_end:l04", "+1.4"]
+      fstop: 2.8
+      focus: block
+    props: *desk_props
+    actions:
+      - {obj: shoe, prop: location, to: [0.0, 0.09, 0.103], t0: "word:l04:压力", t1: "+0.6", ease: out}
+    overlays:
+      - {tpl: stamp, at: "word:l04:说法", until: "+2.8", data: {text: 流传说法, x: 1240, y: 220}}
+    sfx:
+      - {cue: press_thump, at: "word:l04:压力", gain_db: 0}
+
+  - id: s04
+    type: DATA_PROP
+    set: dark_desk
+    set_params: *desk_params
+    lines: [l05, l06, l07]
+    min_dur: 8.1
+    transition_in: continuous
+    camera:
+      end: {pos: [0.66, -0.80, 0.24], look_at: [0.60, 0.14, 0.13], lens: 50}
+      fstop: 2.4
+      focus: gauge
+    props: *desk_props
+    actions:
+      - {obj: shoe, prop: location, frm: [0.0, 0.09, 0.103], to: [0.0, 0.09, 0.103], t0: 0, t1: 0.1}
+      - {obj: gauge, prop: value, frm: 0.0, to: 0.012, t0: "word:l07:降低", t1: "+0.25", ease: out}
+      - {obj: gauge, prop: value, frm: 0.012, to: 0.003, t0: "word:l07:大约", t1: "+0.5", ease: smooth}
+    overlays:
+      - {tpl: readout, at: "word:l07:降低", data: {label: 熔点变化, value: "−0.003 ℃", note: 估算：70 kg · 单脚 · 鞋底约 150 cm², x: 130, y: 110}}
+      - {tpl: credit, at: "word:l07:降低", until: "+6.0", data: {text: "按克劳修斯-克拉珀龙关系估算（约 −0.0074 ℃/atm）"}}
+    sfx:
+      - {cue: tick, at: "word:l07:降低"}
+
+  - id: s05
+    type: CHAR_STAGE
+    set: dark_desk
+    set_params: *desk_params
+    lines: [l08]
+    min_dur: 4.4
+    transition_in: continuous
+    tail: 0.0
+    camera:
+      end: {pos: [1.60, -0.55, 0.24], look_at: [1.58, 0.20, 0.09], lens: 48}
+      move: [0.0, 1.6]
+      fstop: 2.4
+      focus: skater
+    props: *desk_props
+    actions:
+      - {obj: shoe, prop: location, frm: [0.0, 0.09, 0.103], to: [0.0, 0.09, 0.103], t0: 0, t1: 0.1}
+      - {obj: gauge, prop: value, frm: 0.003, to: 0.003, t0: 0, t1: 0.1}
+      - {obj: skater, prop: location, to: [1.62, 0.16, 0.02], t0: "word:l08:照样", t1: "+0.9", ease: in}
+      - {obj: skater, prop: rotation, to: [0, 82, 20], t0: "word:l08:摔跤", t1: "+0.35", ease: in}
+    overlays:
+      - {tpl: readout, at: 1.6, data: {label: 冰面温度, value: "−15 ℃", size: 96, x: 130, y: 110}}   # after the 1.6 s pan: keeps clear of gauge/thermometer
+    sfx:
+      - {cue: slide_hiss, at: "word:l08:照样"}
+      - {cue: thud_small, at: "word:l08:摔跤", t_offset: 0.3}
+
+  # ------------------------------------------------------------------ c02 Faraday
+  - id: s06
+    type: CHAR_STAGE
+    set: room
+    lines: [l09, l10, l11, l12]
+    transition_in: fade_black
+    set_params: {candle_x: -0.5}
+    camera:
+      start: {pos: [0.95, -2.3, 1.38], look_at: [0.05, 0.45, 0.98], lens: 42}
+      end: {pos: [0.06, -0.42, 0.93], look_at: [0.0, 0.25, 0.83], lens: 80}
+      move: ["line:l12", "+2.4"]
+      fstop: 2.8
+      focus: iceA
+    anchors: [faraday.head]
+    props:
+      - {kind: peg_doll, name: faraday, at: [0.0, 1.05, 0.0], params: {height: 1.6, body: [0.05, 0.05, 0.06], shirt: [0.85, 0.82, 0.76], hair: sides, hair_color: [0.35, 0.3, 0.27], sideburns: true}}
+      - {kind: ice_block, name: iceA, at: [-0.2, 0.22, 0.765], params: {size: [0.1, 0.1, 0.08], glow: 0.5, film: true}}
+      - {kind: ice_block, name: iceB, at: [0.2, 0.22, 0.765], params: {size: [0.1, 0.1, 0.08], glow: 0.5, film: true}}
+      - {kind: glow_bar, name: seam, at: [0.0, 0.22, 0.765], params: {size: [0.008, 0.104, 0.084], color: [0.55, 0.85, 1.0]}}
+    actions:
+      - {obj: faraday.armR, prop: rotation, to: [-70, 0, 0], t0: "line:l10", t1: "+0.6"}
+      - {obj: faraday.armL, prop: rotation, to: [-70, 0, 0], t0: "line:l10", t1: "+0.6"}
+      - {obj: iceA, prop: location, to: [-0.05, 0.22, 0.805], t0: "word:l10:贴", t1: "+0.8"}
+      - {obj: iceB, prop: location, to: [0.05, 0.22, 0.805], t0: "word:l10:贴", t1: "+0.8"}
+      - {obj: seam, prop: value, frm: 0.0, to: 6.0, t0: "word:l11:冻", t1: "+0.3", ease: out}
+      - {obj: seam, prop: value, frm: 6.0, to: 0.4, t0: "line_end:l11", t1: "+0.8"}
+      - {obj: iceA.film, prop: value, frm: 0.0, to: 2.5, t0: "word:l12:膜", t1: "+0.8"}
+      - {obj: iceB.film, prop: value, frm: 0.0, to: 2.5, t0: "word:l12:膜", t1: "+0.8"}
+    overlays:
+      - {tpl: plate, at: 0.3, until: "line_end:l10", data: {title: 1850 · 伦敦, sub: 复冰实验（示意重建）}}
+      - {tpl: person_label, at: "line:l10", until: "+3.7", anchor: faraday.head, data: {name: 迈克尔·法拉第, role: 英国科学家 · 1791–1867, x: 1310, y: 300}}
+      - {tpl: credit, at: 0.3, until: "line_end:l11", data: {text: "示意重建画面 · 非史料影像"}}
+    sfx:
+      - {cue: ice_clink, at: "word:l10:贴", t_offset: 0.75}
+      - {cue: shimmer, at: "word:l11:冻"}
+
+  # ------------------------------------------------------------------ c03 modern research
+  - id: s07
+    type: DOC_ON_DESK
+    set: dark_desk
+    lines: [l13]
+    min_dur: 6.5
+    set_params: {pool_energy: 120, key_energy: 45, rim_energy: 35, dust: true, pool_at: [0.0, 0.05]}
+    camera:
+      start: {pos: [0.10, -0.30, 0.62], look_at: [0.10, 0.06, 0.0], lens: 50}
+      end: {pos: [0.11, -0.27, 0.56], look_at: [0.11, 0.07, 0.0], lens: 50}
+      fstop: 3.2
+      focus: paper
+    props:
+      - kind: panel
+        name: paper
+        at: [0.0, 0.03, 0.002]
+        rot: [0, 0, 6]
+        params:
+          size: [0.21, 0.297]
+          bend: 0.004
+          image: {tex: doc_page, w: 1240, h: 1754, data: {title: "Why Is Ice Slippery?", author: Robert Rosenberg, journal: PHYSICS TODAY · DECEMBER 2005, hl_lines: [5, 6]}}
+    overlays:
+      - {tpl: keycard, at: "line:l13", data: {kicker: 要点（概述，非原文）, text: 冰表面有一层"准液态层" 是冰滑的重要原因, hl: [准液态层], src: 据 Rosenberg 2005 · Physics Today 综述, x: 1140, y: 160, w: 640}}
+      - {tpl: credit, at: 0.2, data: {text: "论文版面为示意重排 · Rosenberg R., Physics Today 58(12), 2005"}}
+    sfx:
+      - {cue: paper_slide, at: 0.1}
+      - {cue: pop_soft, at: "line:l13"}
+
+  - id: s08
+    type: MICRO_VIEW
+    set: void_micro
+    lines: [l14, l15, l16]
+    min_dur: 12.8
+    transition_in: dissolve
+    camera:
+      start: {pos: [0.35, -4.6, 1.15], look_at: [0.0, 0.0, 0.62], lens: 42}
+      end: {pos: [-0.2, -3.5, 1.0], look_at: [0.0, 0.0, 0.75], lens: 48}
+      fstop: 4.0
+    anchors: [toplayer, bottomlayer]
+    props:
+      - {kind: lattice, name: lattice, at: [0.0, 0.0, 0.0], params: {n: [12, 4, 6], spacing: 0.26, free_layers: 2, value: 0.0}}
+      - {kind: empty, name: toplayer, at: [0.8, -0.45, 1.25]}
+      - {kind: empty, name: bottomlayer, at: [-0.9, -0.45, 0.35]}
+    actions:
+      - {obj: lattice, prop: value, frm: 0.05, to: 1.0, t0: "word:l14:少了", t1: "+1.4"}
+    overlays:
+      - {tpl: person_label, at: "word:l14:最外层", until: shot_end, anchor: toplayer, allow_over: [lattice], data: {name: 表层水分子, role: 氢键邻居少 · 可动性高, x: 1380, y: 200}}
+      - {tpl: person_label, at: "line:l15", until: shot_end, anchor: bottomlayer, allow_over: [lattice], data: {name: 冰晶格, role: 排列整齐 · 基本不动, x: 150, y: 640}}
+      - {tpl: keycard, at: "word:l16:准液态层", allow_over: [lattice], data: {kicker: 名词, text: 准液态层 quasi-liquid layer, hl: [准液态层], src: 厚度以纳米计 随温度变化 · Slater & Michaelides 2019, x: 1150, y: 520, w: 620}}
+    sfx:
+      - {cue: shimmer, at: "word:l15:晃动"}
+      - {cue: pop_soft, at: "word:l16:准液态层"}
+
+  # ------------------------------------------------------------------ c04 ending bookend
+  - id: s09
+    type: POV_CLOSE
+    set: night_street
+    lines: [l17, l18]
+    transition_in: fade_black
+    tail: 0.8
+    set_params: {lamp_energy: 2200}
+    camera:
+      start: {pos: [0.0, -0.6, 1.45], look_at: [0.0, 0.9, 0.0], lens: 28}
+      end: {pos: [0.0, 0.55, 0.06], look_at: [0.0, 2.2, 0.0], lens: 35}
+      move: ["line:l18", "+3.0"]
+      ease: smooth
+      fstop: 2.0
+    props:
+      - {kind: ice_patch, name: ice, at: [0.08, 1.45, 0.0], params: {radius: 0.6, aspect: 1.6, seed: 5}}
+      - {kind: shoe, name: shoeL, at: [-0.14, 0.15, 0.0], rot: [0, 0, 186], params: {color: [0.55, 0.10, 0.07], accent: [0.92, 0.92, 0.9], sole: [0.22, 0.14, 0.08]}}
+      - {kind: limb, name: legL, params: {from_obj: shoeL, from_off: [0, 0.07, 0.10], to: [-0.16, -0.90, 0.92], radius: [0.052, 0.078], color: [0.11, 0.14, 0.21]}}
+      - {kind: ice_block, name: shard, at: [0.25, 1.4, 0.0], params: {size: [0.12, 0.16, 0.025], glow: 1.2}}
+    sfx:
+      - {cue: footstep_ice, at: 0.25}
+      - {cue: shimmer, at: "word:l18:看不见"}
+    post: {pov: true}
+
+  - id: s10
+    type: END_CARD
+    set: stage
+    lines: []
+    min_dur: 8.8
+    transition_in: fade_black
+    set_params: {spot_energy: 2000}
+    camera:
+      start: {pos: [0.0, -2.9, 0.9], look_at: [0.0, 0.4, 0.45], lens: 50}
+      end: {pos: [0.0, -2.7, 0.88], look_at: [0.0, 0.4, 0.45], lens: 50}
+      fstop: 2.8
+      focus: mascot
+    props:
+      - {kind: mascot_icecube, name: mascot, at: [0.0, 0.4, 0.0], params: {size: 0.46, blinks: [1.5]}}
+    overlays:
+      - tpl: endcard
+        at: 0.3
+        data:
+          brand: 小知识工坊
+          title: 冰 为什么这么滑？
+          refs:
+            - 参考：Rosenberg R., Physics Today 58(12):50, 2005 · Slater B. & Michaelides A., Nat. Rev. Chem. 3:172, 2019
+            - Weber B. et al., J. Phys. Chem. Lett. 9:2838, 2018 · Faraday M., Proc. R. Soc. Lond. 10, 1860
+          credits: 旁白：Edge-TTS 合成语音 · 音乐与音效：程序生成 · 示意画面均为 3D 重建
+    sfx:
+      - {cue: end_chime, at: 0.3}

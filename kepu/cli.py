@@ -1,0 +1,241 @@
+"""kepu CLI.
+
+  python -m kepu build episodes/<slug> [--until lint|tts|timeline|style|render|compose|qa] [--quality preview|final]
+                                       [--allow-draft] [--only s03,s04]
+Stages are cached by content hash; re-running after an edit only redoes what changed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from .cache import Ledger
+from .episode import Episode, lint_script
+from .overlays import OverlayRenderer
+from .render3d import load_style, render_shot, resolve_cameras
+from .timeline import build_timeline
+from .tts import synth_lines
+
+STAGES = ["lint", "tts", "timeline", "style", "render", "compose", "qa"]
+# tool contract: exit codes (a gate that could not run is NOT a pass)
+EXIT = dict(ok=0, build=1, lint=2, asr=3, readcheck=4, master=5, qa=6, nocheck=7)
+
+
+class GateFailure(Exception):
+    def __init__(self, gate: str, msg: str):
+        super().__init__(f"[{gate}] {msg}")
+        self.gate, self.code = gate, EXIT.get(gate, EXIT["qa"])
+
+
+def gate(name: str, ok: bool, msg: str, soft: bool, record: dict):
+    """Blocks the build (GateFailure -> exit code) unless --soft-gates, in which case the failure is recorded."""
+    record[name] = dict(ok=bool(ok), msg=msg)
+    if ok:
+        return
+    if soft:
+        print(f"  !! GATE {name} FAILED (soft): {msg}")
+        return
+    raise GateFailure(name, msg)
+GATES = {"preview": ["G1", "G2"], "final": ["G1", "G2", "G3", "G4"]}
+
+
+def check_gates(ep: Episode, quality: str, allow_draft: bool) -> list[str]:
+    missing = [g for g in GATES.get(quality, []) if ep.approvals.get(g, {}).get("status") != "approved"]
+    if missing and not allow_draft:
+        sys.exit(f"gate(s) not approved for {quality}: {missing} -> edit 00_approvals.yaml or pass --allow-draft")
+    return missing
+
+
+def _nudge_rate(rate: str, delta: int) -> str:
+    v = int(str(rate).rstrip("%") or 0) + delta
+    return f"{v:+d}%"
+
+
+def asr_gate(ep: Episode, tts: dict, L: Ledger, soft: bool, gates: dict) -> dict:
+    """Listen back to every TTS clip (faster-whisper). Failing lines get one automatic re-synthesis with the rate
+    slowed by 4 %; still failing -> exit 3. No local model -> 'cannot check' (exit 7, not a pass)."""
+    from .asr_check import AsrUnavailable, check_lines
+    print("== asr")
+    lines = ep.script.all_lines()
+    cache = ep.root / ".cache" / "asr"
+    try:
+        res = check_lines(lines, tts, cache, L)
+        bad = [r["id"] for r in res if not r["ok"]]
+        retried = {}
+        if bad:
+            retried = {lid: dict(rate=_nudge_rate(ep.brief.voice.rate, -4)) for lid in bad}
+            print(f"  re-synthesising {bad} at {retried[bad[0]]['rate']}")
+            tts2 = synth_lines(lines, ep.brief.voice, ep.root / "03_tts", L, overrides=retried)
+            res2 = {r["id"]: r for r in check_lines([l for l in lines if l.id in retried], tts2, cache, L)}
+            for lid in bad:
+                if res2[lid]["ok"]:
+                    tts[lid] = tts2[lid]
+            res = [res2.get(r["id"], r) if r["id"] in retried else r for r in res]
+            bad = [r["id"] for r in res if not r["ok"]]
+        for r in res:
+            print(f"  {'OK ' if r['ok'] else 'BAD'} {r['id']} sim {r['similarity']:.3f} {'; '.join(r['reasons'])}")
+        ep.path("qa", "asr.json").write_text(json.dumps(dict(results=res, resynthesised=retried), ensure_ascii=False, indent=1),
+                                             encoding="utf-8")
+        gate("asr", not bad, f"{len(bad)} line(s) do not sound like the script: {bad}", soft, gates)
+    except AsrUnavailable as e:
+        ep.path("qa", "asr.json").write_text(json.dumps(dict(unavailable=str(e)), ensure_ascii=False, indent=1), encoding="utf-8")
+        gate("nocheck", False, f"ASR listen-back could not run: {e}", soft, gates)
+    return tts
+
+
+def style_sheet(paths: list[tuple[str, str, Path]], out: Path):
+    ims = [(sid, typ, Image.open(p)) for sid, typ, p in paths]
+    w, hgt = ims[0][2].size
+    cols = 4 if len(ims) > 6 else 3
+    rows = (len(ims) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * w, rows * hgt), (20, 20, 20))
+    d = ImageDraw.Draw(sheet)
+    f = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 18)
+    for k, (sid, typ, im) in enumerate(ims):
+        x, y = (k % cols) * w, (k // cols) * hgt
+        sheet.paste(im, (x, y))
+        d.rectangle([x, y, x + 260, y + 24], fill=(0, 0, 0))
+        d.text((x + 4, y + 2), f"{sid}  {typ}", fill=(255, 220, 0), font=f)
+    sheet.save(out, quality=90)
+
+
+def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[str] | None, style_at=(0.62,),
+          soft_gates: bool = False):
+    t_start = time.time()
+    ep = Episode(ep_dir)
+    L = Ledger()
+    gates: dict = {}
+    print(f"== lint")
+    issues = lint_script(ep)
+    for i in issues:
+        print(f"  {i['level']:5s} {i['line']}: {i['msg']}")
+    errs = [i for i in issues if i["level"] == "error"]
+    ep.path("qa", "lint.json").write_text(json.dumps(issues, ensure_ascii=False, indent=1), encoding="utf-8")
+    gate("lint", not errs, f"{len(errs)} lint error(s)", False, gates)      # lint is never soft
+    if until == "lint":
+        return
+    draft = check_gates(ep, quality, allow_draft)
+    if draft:
+        print(f"  !! rendering with UNAPPROVED gates {draft} (--allow-draft)")
+    print("== tts")
+    tts = synth_lines(ep.script.all_lines(), ep.brief.voice, ep.root / "03_tts", L)
+    if until == "tts":
+        return
+    tts = asr_gate(ep, tts, L, soft_gates, gates)
+    print("== timeline")
+    tl = build_timeline(ep.script, ep.storyboard, tts, ep.brief.fps)
+    (ep.root / "04_timeline.json").write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding="utf-8")
+    for s in tl["shots"]:
+        print(f"  {s['id']}: {s['t0']:6.2f} -> {s['t1']:6.2f}  ({s['frames']} f)  {s['lines']}")
+    print(f"  duration {tl['duration']} s")
+    style = load_style(ep.brief.style_preset)
+    ov = OverlayRenderer(ep.root / ".cache" / "overlays", L)
+    cams = resolve_cameras(ep.storyboard.shots)
+    spans = {s["id"]: s for s in tl["shots"]}
+    rroot = ep.root / "07_render"
+    try:
+        # ---- text gates on the overlay plan: no 3D render needed, so they block before anything is rendered
+        print("== readcheck")
+        from .compose import overlay_specs
+        from . import readcheck
+        plan_o = overlay_specs(ep, tl, ov)
+        rows = readcheck.check(plan_o["specs"], tl["fps"], sum(s["frames"] for s in tl["shots"]))
+        ep.path("qa", "readcheck.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        for r in rows:
+            print(f"  {r['status'].upper():4s} {r['id']:26s} visible {r['visible_s']:5.2f}s / needs {r['required_s']:5.2f}s  {r['binding_text'][:36]}")
+        bad = readcheck.failures(rows)
+        gate("readcheck", not bad, f"{len(bad)} text block(s) not readable long enough: {[r['id'] for r in bad]}", soft_gates, gates)
+        if until == "timeline":
+            return
+        if until == "style":
+            print("== style frames (G3)")
+            outs = []
+            for sh, cam in zip(ep.storyboard.shots, cams):
+                if only and sh.id not in only:
+                    continue
+                sp = spans[sh.id]
+                fs = [max(1, min(sp["frames"], int(sp["frames"] * u))) for u in style_at]
+                d = render_shot(sh, cam, sp, tl, style, "style", rroot, ov, L, only_frames=fs)
+                outs += [(f"{sh.id}@{u:.2f}", sh.type, d / f"f_{f:05d}.jpg") for u, f in zip(style_at, fs)]
+            sheet = ep.path("qa", "style_frames.jpg")
+            style_sheet(outs, sheet)
+            print(f"  -> {sheet}")
+            return
+        # ---- probes: pose every frame without rendering -> anchor points + keepout boxes; keepout gate before render
+        print("== probe")
+        from .qa import overlay_keepout
+        from .render3d import keepout_boxes_1080, run_probes
+        probes = run_probes(ep.storyboard.shots, cams, spans, tl, style, ep.root / ".cache" / "probe", ov, L)
+        boxes = keepout_boxes_1080(probes, ep.storyboard.shots)
+        ko = overlay_keepout(plan_o["layout"], boxes, tl["shots"], tl["fps"])
+        ep.path("qa", "keepout.json").write_text(json.dumps(dict(objects={k: sorted(v) for k, v in boxes.items()}, hits=ko),
+                                                            ensure_ascii=False, indent=1), encoding="utf-8")
+        for k_ in ko:
+            print(f"  HIT {k_['shot']} {k_['tpl']} covers {k_['obj']} ({k_['overlap']:.0%} of the overlay at {k_['t']} s)")
+        print(f"  {sum(len(v) for v in boxes.values())} protected objects in {len(boxes)} shots, {len(ko)} hit(s)")
+        gate("keepout", not ko, f"{len(ko)} overlay(s) cover protected 3D objects", soft_gates, gates)
+        print(f"== render ({quality})")
+        dirs = {}
+        for sh, cam in zip(ep.storyboard.shots, cams):
+            if only and sh.id not in only:
+                continue
+            dirs[sh.id] = render_shot(sh, cam, spans[sh.id], tl, style, quality, rroot, ov, L)
+        if until == "render" or only:
+            return
+        from .compose import compose
+        print("== compose")
+        out = compose(ep, tl, dirs, style, ov, L, quality, probes)
+        if until == "compose":
+            return
+        from .qa import run_qa
+        print("== qa")
+        rep = run_qa(ep, tl, out, quality)
+        from .qa import MASTER_CHECKS
+        failed = [k for k, v in rep["summary"]["checks"].items() if not v]
+        rep["build"] = dict(cache=L.summary(), wall_s=round(time.time() - t_start, 1), draft_gates=draft, gates=gates)
+        ep.path("qa", f"qa_report_{quality}.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(json.dumps(rep["summary"], ensure_ascii=False, indent=1))
+        m_fail = [k for k in failed if k in MASTER_CHECKS]
+        gate("master", not m_fail, f"mastering gates failed: {m_fail}", soft_gates, gates)
+        q_fail = [k for k in failed if k not in MASTER_CHECKS]
+        gate("qa", not q_fail, f"QA checks failed: {q_fail}", soft_gates, gates)
+        rep["build"]["gates"] = gates
+        ep.path("qa", f"qa_report_{quality}.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+    finally:
+        ov.close()
+        ep.path("qa", "last_build_ledger.json").write_text(json.dumps(dict(events=L.events, summary=L.summary()), ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):      # logs are UTF-8 even when redirected on a GBK console (e.g. "cm²")
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    ap = argparse.ArgumentParser("kepu")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("episode")
+    b.add_argument("--until", choices=STAGES, default="qa")
+    b.add_argument("--quality", choices=["preview", "final"], default="preview")
+    b.add_argument("--allow-draft", action="store_true")
+    b.add_argument("--only", default="")
+    b.add_argument("--soft-gates", action="store_true", help="record gate failures instead of stopping (development only)")
+    b.add_argument("--style-at", default="0.62", help="G3 style frames: comma list of positions within each shot (0..1)")
+    a = ap.parse_args(argv)
+    if a.cmd == "build":
+        try:
+            build(Path(a.episode), a.until, a.quality, a.allow_draft, [s for s in a.only.split(",") if s] or None,
+                  tuple(float(x) for x in a.style_at.split(",")), a.soft_gates)
+        except GateFailure as e:
+            print("BUILD BLOCKED " + str(e), file=sys.stderr)
+            sys.exit(e.code)
+
+
+if __name__ == "__main__":
+    main()

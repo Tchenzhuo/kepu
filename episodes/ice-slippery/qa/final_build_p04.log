@@ -1,0 +1,115 @@
+== lint
+  info  -: 10 shots, 8 types: ['CHAR_STAGE', 'DATA_PROP', 'DOC_ON_DESK', 'END_CARD', 'MICRO_VIEW', 'POV_CLOSE', 'PROP_METAPHOR', 'TITLE_CARD']
+  !! rendering with UNAPPROVED gates ['G1', 'G2', 'G3', 'G4'] (--allow-draft)
+== tts
+  [tts] HIT  l01 (6653d73f12689f5c)
+  [tts] HIT  l02 (651e071cbf15c41a)
+  [tts] HIT  l03 (9575c16ca92e845a)
+  [tts] HIT  l04 (974bae1770173470)
+  [tts] HIT  l05 (8fcf14c4b5c1b6da)
+  [tts] HIT  l06 (70d728d694982975)
+  [tts] HIT  l07 (5bcd1aa4da65962a)
+  [tts] HIT  l08 (4e403a19272b9b70)
+  [tts] HIT  l09 (b2a66a03050b61e8)
+  [tts] HIT  l10 (fcb6a6f19a650267)
+  [tts] HIT  l11 (1d08d0b9186be57f)
+  [tts] HIT  l12 (2b8df96ec9591481)
+  [tts] HIT  l13 (0d08e5116d40190b)
+  [tts] HIT  l14 (f4c4e579a9ca09c9)
+  [tts] HIT  l15 (7af85935e1fd9771)
+  [tts] HIT  l16 (b8698fff30a6f8f3)
+  [tts] HIT  l17 (77a7b4890f18f7b4)
+  [tts] HIT  l18 (44c7cf024faaa223)
+== timeline
+  s01:   0.00 ->   4.27  (128 f)  ['l01', 'l02']
+  s02:   4.27 ->   6.87  (78 f)  ['l03']
+  s03:   6.87 ->  11.33  (134 f)  ['l04']
+  s04:  11.33 ->  17.27  (178 f)  ['l05', 'l06', 'l07']
+  s05:  17.27 ->  21.37  (123 f)  ['l08']
+  s06:  21.37 ->  31.50  (304 f)  ['l09', 'l10', 'l11', 'l12']
+  s07:  31.50 ->  34.70  (96 f)  ['l13']
+  s08:  34.70 ->  45.70  (330 f)  ['l14', 'l15', 'l16']
+  s09:  45.70 ->  50.67  (149 f)  ['l17', 'l18']
+  s10:  50.67 ->  54.67  (120 f)  []
+  duration 54.666667 s
+== render (final)
+  [render.final] HIT  s01 (8bcd1dc001bad44a)
+  [render.final] HIT  s02 (d78da141e98f57e2)
+  [render.final] HIT  s03 (cf4fef60376e2675)
+  [render.final] HIT  s04 (e306f634a79dd8d2)
+  [render.final] HIT  s05 (d21378d9705ba31c)
+  [render.final] HIT  s06 (7d65b456b3907ec7)
+  [render.final] HIT  s07 (f6f1436e1152dfb9)
+  [render.final] HIT  s08 (21d464fd443ace7c)
+  [render.final] HIT  s09 (6369d8f69f16a52c)
+  [render.final] HIT  s10 (cfca82aa3031fadd)
+== compose
+  [compose.segment.final] MISS s01 (69b19b8b77e38689) 106.8s
+  [compose.segment.final] MISS s02 (8429052d96354afd) 41.4s
+  [compose.segment.final] MISS s03 (b8be4b94f03c4073) 83.9s
+  [compose.segment.final] MISS s04 (33698287ac6a21bb) 106.3s
+  [compose.segment.final] MISS s05 (78dd6349a8574e57) 74.3s
+  [compose.segment.final] MISS s06 (64bd4f1b19ab8eef) 147.5s
+  [compose.segment.final] MISS s07 (5ea9e5d1b5e5cf5d) 56.4s
+  [compose.segment.final] MISS s08 (5dfd958d4fb6d611) 156.0s
+  [compose.segment.final] MISS s09 (0cdb117ea423e669) 108.5s
+  [compose.segment.final] MISS s10 (f0638f0f074a95e6) 79.3s
+  [compose.video] MISS 10/10 segments rendered + concat (final) 157.0s
+  [compose.audio] MISS mix+master (final) 7.0s
+== qa
+{
+ "video": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\final.mp4",
+ "duration": 54.67,
+ "size": "1920x1080",
+ "fps": "30/1",
+ "audio": "48000Hz/2ch",
+ "loudness": {
+  "I_LUFS": -14.1,
+  "LRA_LU": 4.9,
+  "true_peak_dBFS": -1.0
+ },
+ "n_shots": 10,
+ "shot_types": [
+  "CHAR_STAGE",
+  "DATA_PROP",
+  "DOC_ON_DESK",
+  "END_CARD",
+  "MICRO_VIEW",
+  "POV_CLOSE",
+  "PROP_METAPHOR",
+  "TITLE_CARD"
+ ],
+ "mean_shot_s": 5.47,
+ "speech_cps": 5.12,
+ "line_gap_median": 0.47,
+ "subtitle_coverage": 0.702,
+ "subtitle_onset_err_max": 0.1,
+ "subtitle_onset_err_mean": 0.061,
+ "silences": [],
+ "image": {
+  "luma_mean": 31.8,
+  "contrast_std": 23.1,
+  "lab_b_mean": 5.0,
+  "frac_px_L_lt15": 0.43,
+  "frac_px_L_gt95": 0.0045
+ },
+ "beats_per_min": 15.56,
+ "checks": {
+  "spec_1080p30": true,
+  "duration_30_60s": true,
+  "shots_6_10": true,
+  "shot_types_ge5": true,
+  "loudness_-14¡À1": true,
+  "true_peak_le_-1": true,
+  "no_unplanned_silence_ge1.5s": true,
+  "subtitle_onset_err_le_0.15s": true,
+  "no_overlay_collisions": true,
+  "overlays_in_safe_area": true,
+  "overlays_clear_of_keepout": true,
+  "line_len_le_max": true,
+  "luma_mean_in_ref_band_26_42": true,
+  "clip_frac_lt_1pct": true
+ },
+ "passed": 14,
+ "total": 14
+}

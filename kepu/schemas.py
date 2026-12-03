@@ -1,0 +1,225 @@
+"""Data contracts for the kepu pipeline (topic-agnostic).
+
+Authoring files (human / LLM written, YAML):
+  00_brief.yaml      episode meta, brand, voice, style preset
+  01_facts.yaml      claims with sources + licence           -> gate G1
+  02_script.yaml     chapters -> lines                        -> gate G2
+  05_storyboard.yaml shots anchored to line ids               -> gates G3/G4
+Derived files (pipeline written, JSON):
+  04_timeline.json   audio-driven absolute timing
+  06_asset_manifest.json, qa/qa_report.json
+"""
+from __future__ import annotations
+
+import re
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+SHOT_TYPES = (
+    "POV_CLOSE", "CHAR_STAGE", "PROP_METAPHOR", "DOC_ON_DESK", "ARCHIVE_FRAME", "DATA_PROP",
+    "SILHOUETTE_STAGE", "XRAY_ANATOMY", "MICRO_VIEW", "MAP_PLATE", "SIM_MINIATURE", "TITLE_CARD",
+    "SOCIAL_CARD", "BLACKOUT", "END_CARD",
+)
+
+
+# ----------------------------------------------------------------------------- brief / facts
+class Voice(BaseModel):
+    provider: Literal["edge"] = "edge"
+    voice_id: str = "zh-CN-YunxiNeural"
+    rate: str = "+0%"
+    pitch: str = "+0Hz"
+    max_internal_pause: float = 0.22   # compress TTS comma/space pauses to this (s)
+
+
+class Brand(BaseModel):
+    name: str = "小知识工坊"
+    show_logo: bool = True
+
+
+class Brief(BaseModel):
+    slug: str
+    title: str
+    kicker: str = ""
+    style_preset: str = "dark_tabletop_v1"
+    voice: Voice = Voice()
+    brand: Brand = Brand()
+    width: int = 1920
+    height: int = 1080
+    fps: int = 30
+    credits: str = "旁白：Edge-TTS 合成语音 · 音乐与音效：程序生成"
+
+
+FACT_BASIS = ("literature", "calculation", "history", "common_knowledge")
+FACT_KIND = ("fact", "calculation", "estimate", "inference")
+ESTIMATE_MARKERS = ("≈", "估算")   # what must appear on screen when a line rests on an estimate/inference
+
+
+class Fact(BaseModel):
+    id: str
+    claim: str
+    source: str
+    url: str = ""
+    basis: Literal["literature", "calculation", "history", "common_knowledge"] = "literature"   # where it comes from
+    kind: Literal["fact", "calculation", "estimate", "inference"] = "fact"                      # how certain it is
+    note: str = ""
+    status: Literal["draft", "approved", "rejected"] = "draft"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _legacy_kind(cls, d):
+        """Pre-Phase-1 files used `kind` for the basis (literature/history/...): migrate on load."""
+        if isinstance(d, dict) and "basis" not in d and d.get("kind") in FACT_BASIS:
+            d = dict(d)
+            d["basis"] = d.pop("kind")
+            d["kind"] = "calculation" if d["basis"] == "calculation" else "fact"
+        return d
+
+
+class Facts(BaseModel):
+    facts: list[Fact]
+
+
+# ----------------------------------------------------------------------------- script
+PAUSE_KIND = Literal["line", "group", "chapter"]
+BANNED_PUNCT = "，。；：！"  # converted to spaces for on-screen subtitles
+
+
+class Line(BaseModel):
+    id: str
+    text: str                       # spoken + subtitle text; spaces = short pause, no ，。
+    pause_after: PAUSE_KIND = "line"
+    fact_refs: list[str] = Field(default_factory=list)
+    emphasis: list[str] = Field(default_factory=list)
+    claim: Optional[bool] = None    # None: lines with numbers count as claims; True/False overrides
+    asr: Optional[str] = None       # expected ASR transcript when it legitimately differs from the text (homophones)
+
+    @field_validator("text")
+    @classmethod
+    def _no_banned(cls, v: str) -> str:
+        bad = [c for c in v if c in BANNED_PUNCT]
+        if bad:
+            raise ValueError(f"subtitle text must not contain {''.join(bad)} (use a space): {v}")
+        return v
+
+
+class Chapter(BaseModel):
+    id: str
+    role: Literal["hook", "body", "turn", "ending"] = "body"
+    music: Optional[Literal["suspense", "curious", "chamber", "clear", "warm"]] = None   # BGM texture (None: by role)
+    breath_after: float = 1.6      # chapter breath (s); BGM swells here
+    lines: list[Line]
+
+
+class Script(BaseModel):
+    max_line_chars: int = 22
+    chapters: list[Chapter]
+
+    def all_lines(self) -> list[Line]:
+        return [ln for ch in self.chapters for ln in ch.lines]
+
+    @model_validator(mode="after")
+    def _unique(self):
+        ids = [l.id for l in self.all_lines()]
+        dup = {i for i in ids if ids.count(i) > 1}
+        if dup:
+            raise ValueError(f"duplicate line ids {dup}")
+        return self
+
+
+def count_chars(s: str) -> int:
+    return len(re.findall(r"[一-鿿0-9A-Za-z]", s))
+
+
+# ----------------------------------------------------------------------------- storyboard
+Vec3 = list[float]
+
+
+class CamPose(BaseModel):
+    pos: Vec3
+    look_at: Vec3
+    lens: float = 50.0
+    roll: float = 0.0
+
+
+class Camera(BaseModel):
+    start: Optional[CamPose] = None          # None + continuous transition -> previous shot end
+    end: Optional[CamPose] = None            # None -> same as start (locked off with drift)
+    ease: Literal["linear", "smooth", "in", "out"] = "smooth"
+    fstop: float = 2.8
+    focus: Optional[str] = None              # object name or None -> look_at distance
+    shake: float = 0.0                        # handheld amplitude (m)
+    drift: float = 0.02                       # tiny idle drift so frames are never frozen
+    move: Optional[list[float | str]] = None  # [t0, t1] window of the start->end move (times like actions)
+
+
+class Action(BaseModel):
+    obj: str
+    prop: Literal["location", "rotation", "scale", "value", "visible"]
+    to: Any
+    frm: Any = None                           # None -> object's initial value
+    t0: float | str = 0.0                     # sec from shot start (neg = from end) | line:<id> | line_end:<id> | word:<id>:<w>
+    t1: float | str = 1.0                     # same, or "+<sec>" relative to t0
+    ease: Literal["linear", "smooth", "in", "out", "back"] = "smooth"
+
+
+class Prop(BaseModel):
+    kind: str                                 # builder name in blender kit
+    name: str
+    at: Vec3 = [0, 0, 0]
+    rot: Vec3 = [0, 0, 0]
+    scale: float | Vec3 = 1.0
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class OverlayCue(BaseModel):
+    tpl: str                                  # template name in overlays/templates
+    data: dict[str, Any] = Field(default_factory=dict)
+    at: float | str = "shot_start"            # shot_start | line:<id> | word:<line_id>:<word> | sec
+    until: float | str = "shot_end"                 # shot_end | line_end:<id> | +<sec duration>
+    anchor: Optional[str] = None              # 3D object whose projection drives the leader line
+    sfx: Optional[str] = "auto"
+    pass_: bool = Field(False, alias="pass")  # decorative / passing text: exempt from the reading-time gate
+    allow_over: list[str] = Field(default_factory=list)   # objects this overlay may intentionally cover (keepout)
+
+    model_config = dict(populate_by_name=True)
+
+
+class SfxCue(BaseModel):
+    cue: str
+    at: float | str = "shot_start"
+    t_offset: float = 0.0
+    gain_db: float = 0.0
+
+
+class Shot(BaseModel):
+    id: str
+    type: str
+    set: str
+    lines: list[str]                          # anchored line ids (contiguous); [] only for END/BLACKOUT
+    min_dur: float = 0.0
+    tail: float = 0.0                         # extra hold after last line (absorbs chapter breath)
+    transition_in: Literal["cut", "continuous", "fade_black", "dissolve"] = "cut"
+    set_params: dict[str, Any] = Field(default_factory=dict)
+    camera: Camera
+    props: list[Prop] = Field(default_factory=list)
+    actions: list[Action] = Field(default_factory=list)
+    overlays: list[OverlayCue] = Field(default_factory=list)
+    sfx: list[SfxCue] = Field(default_factory=list)
+    anchors: list[str] = Field(default_factory=list)   # objects to project to 2D every frame
+    keepout: Literal["auto", "none"] | list[str] = "auto"   # objects designed overlays must not cover; auto = all props
+    strips: list[dict[str, Any]] = Field(default_factory=list)   # action strips [{at, dur}] (0.2 s frames, QA review)
+    post: dict[str, Any] = Field(default_factory=dict) # vignette, blur, blackout etc.
+
+    @field_validator("type")
+    @classmethod
+    def _type(cls, v):
+        if v not in SHOT_TYPES:
+            raise ValueError(f"unknown shot type {v}")
+        return v
+
+
+class Storyboard(BaseModel):
+    shots: list[Shot]
+    # BGM texture per chapter id (suspense|curious|chamber|clear|warm); overrides Chapter.music and the role default
+    music: dict[str, Literal["suspense", "curious", "chamber", "clear", "warm"]] = Field(default_factory=dict)

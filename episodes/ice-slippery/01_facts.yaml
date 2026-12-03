@@ -1,0 +1,42 @@
+# G1 fact table. Every script line that states a fact must reference an id here.
+# basis: where it comes from (literature|calculation|history|common_knowledge); kind: how certain (fact|calculation|estimate|inference).
+# Lines resting on an estimate/inference must show ≈ or 估算 on screen in the same shot (lint).
+# status: draft -> needs human review (G1). The MVP renders with drafts; see 00_approvals.yaml.
+facts:
+  - id: f001
+    claim: 冰的熔点随压力升高而降低，斜率约 -7.4e-8 K/Pa（约 -0.0074 ℃/atm）（克劳修斯-克拉珀龙关系）
+    source: 标准热力学数据；Rosenberg R. "Why Is Ice Slippery?" Physics Today 58(12):50 (2005) 讨论了压力融化的量级
+    basis: literature
+    kind: fact
+    status: draft
+  - id: f002
+    claim: 70 kg 的人单脚站立、鞋底接触面积约 150 cm²，压强约 46 kPa，熔点只降低约 0.003 ℃
+    source: 按 f001 自行计算：686 N / 0.015 m² ≈ 4.6e4 Pa；× 7.4e-8 K/Pa ≈ 0.0034 K
+    basis: calculation
+    kind: estimate
+    note: 接触面积是假设值；即使冰刀（面积小两个数量级）也只降低零点几到几度
+    status: draft
+  - id: f003
+    claim: 远低于 0 ℃（零下十几度）的冰面依然很滑，压力融化无法解释
+    source: Rosenberg 2005（同上）
+    basis: literature
+    kind: fact
+    status: draft
+  - id: f004
+    claim: 1850 年法拉第提出冰表面存在一层类似液体的薄膜；两块冰接触会冻在一起（复冰现象）
+    source: Faraday M., Royal Institution lecture (1850)；Faraday M. "Note on Regelation", Proc. R. Soc. Lond. 10 (1860)；综述见 Rosenberg 2005
+    basis: history
+    kind: fact
+    status: draft
+  - id: f005
+    claim: 冰表面最外层水分子氢键邻居较少、可动性高，在低于熔点时形成纳米级的"准液态层"（表面预融）
+    source: Slater B., Michaelides A. "Surface premelting of water ice", Nature Reviews Chemistry 3:172 (2019)
+    basis: literature
+    kind: fact
+    status: draft
+  - id: f006
+    claim: 准液态层是冰滑的重要原因之一；摩擦生热等机制也有贡献，细节仍有争论
+    source: Rosenberg 2005；Weber B. et al. "Molecular Insight into the Slipperiness of Ice", J. Phys. Chem. Lett. 9:2838 (2018)
+    basis: literature
+    kind: fact
+    status: draft

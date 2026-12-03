@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Content-hash caches (TTS / probe / render / compose / ASR) -- rebuilt by `python -m kepu build`
+.cache/
+
+# Generated episode media: TTS takes, Blender frames, mixes and finished films
+episodes/*/03_tts/
+episodes/*/07_render/
+episodes/*/10_out/*.mp4
+episodes/*/10_out/*.wav
+*.part.mp4
+_premaster_limited*.wav
+
+# Large QA artefacts (contact sheets and action strips stay; bulky review dumps do not)
+episodes/*/qa/phase3/
+
+# Samples and models live outside the repo ($KEPU_SAMPLES, Hugging Face cache)
+*.bin
+*.safetensors
+
+# Local environment
+.env
+.env.*
+.venv/
+venv/
+.claude/settings.local.json
