@@ -38,6 +38,7 @@ blender: 'D:lender.exe'
 | 5 | master：I = −14 ± 0.4 LUFS、TP ≤ −1.5 dBTP、LRA ≤ 3 LU（在 AAC 封装后的成片上测） | 合成后 |
 | 6 | keepout（渲染前）+ 其余 QA：**字幕覆盖率 ≥ 85%**（首句口播到片尾卡，扣除章节呼吸与刻意静音，像素实测）、片长在目标区间（`00_brief.yaml` 的 `target_duration`，缺省为脚本估算 ±25%）、意外黑帧、同一音效 0.08 s 内重复、动作条、外挂字幕命名等 | 渲染前 / 合成后 |
 | 7 | 无法检查（例如本机没有 Whisper 模型）——**不算通过** | — |
+| 8 | collision（V2）：探针阶段逐帧 BVH 精确求交（网格先内缩 2 mm，贴合不算），道具两两之间、道具与支撑面（桌面/地面/舞台/桌子）之间；晶格分子按球体精确判定；`Shot.allow_intersect` 豁免设计上的嵌套；报告 `qa/collision.json`（物体对、帧、时间、穿入深度、修复建议） | 渲染前 |
 
 ## 做一期新题目 = 写 5 个文件
 | 文件 | 内容 | 门禁 |
@@ -66,6 +67,15 @@ blender: 'D:lender.exe'
 | `compose.py` | 合成编排：叠层/字幕/黑场全部换算成“整数帧锚点 + 秒偏移”，为每个镜头生成一个只含相对时间的合成任务和缓存 key；只渲染缺失的段（多进程并行），无损拼接，重新混音，输出 SRT |
 | `segment.py` | 单镜头合成段：后期质感（bloom/暗角/POV 边缘虚化）、转场（黑场/叠化）、叠层与追踪引线、H.264 编码（胶片颗粒在编码时用 ffmpeg `noise` 加，种子固定）；缓存在 `episodes/<slug>/.cache/segments/`。外挂字幕命名为 `10_out/subtitles_zh.srt`，不与视频同名 |
 | `qa.py` | 自动验收：规格、响度、静音、**从像素实测**字幕起点 vs 台词时间、叠层碰撞/安全区、亮度统计、视觉节拍、接触表 |
+
+## 物理摆放与防穿模（V2）
+- 道具字段 `place_on: desk|floor|ground|table|<别的道具>`：按修改器生效后的真实网格最低点贴到支撑面上（+`clearance`，默认 1 mm），并且每帧防扎地（`floor_clamp`：倾倒、下落后不会半截插进冰面/桌面）。`floor_z` 指定固定地面高度；`Action.floor_z` 从该动作开始生效。
+- 构建到探针阶段即可检查：`python -m kepu build episodes/<slug> --until probe --allow-draft`（不渲染任何帧，约 30 s）。
+
+## 宏观大景与四级景别（V2）
+- 新镜头类型 `ESTAB_WIDE`（全景建立）/ `ENV_AERIAL`（航拍俯瞰）/ `ARCH_HALL`（大型室内）；`Shot.scale_tier: macro|medium|close|micro`（缺省按镜头类型推断）。镜头数 ≥ 6 时 QA 建议至少 1 个 macro 镜头（不阻塞，记在 `advisories`）。
+- `blender/sets/` 子包 4 套大景，每套都有前景遮挡、中景主体、远景天际线和大气纵深：`winter_city_wide`（冬夜城市大道）、`grand_library_lab`（19 世纪讲堂/书库）、`nordic_ice_landscape`（冰湖远山）、`museum_diorama_hall`（展厅城市沙盘）。标准机位在原点附近朝 +y 看，主体在 y≈4–12。`python tools/set_board.py` 出 4 套对比图（`qa/macro_set_board.jpg`）。
+- 世界环境 `set_params.world_mode: solid|gradient_horizon|nishita_sky|hdri`（HDRI 放 `library/hdri/`），景深雾 `fog_density / fog_color / fog_start / fog_end / fog_anisotropy`，远裁剪 `clip_end`。
 
 ## 场景与道具词汇（`blender/kit.py`，可扩充）
 场景 `dark_desk / night_street / stage / room / void_micro`；

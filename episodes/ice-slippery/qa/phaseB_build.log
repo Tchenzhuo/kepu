@@ -1,0 +1,229 @@
+== lint
+  info  copy: overlay 's07.keycard' dropped: the writer emptied its on-screen copy
+  info  -: 11 shots, 9 types: ['ARCH_HALL', 'CHAR_STAGE', 'DATA_PROP', 'DOC_ON_DESK', 'END_CARD', 'MICRO_VIEW', 'POV_CLOSE', 'PROP_METAPHOR', 'TITLE_CARD']
+== writer provenance
+  unsigned 01_facts.yaml
+  unsigned 02_script.yaml
+  signed   02b_onscreen.yaml
+  !! WARNING copy not signed by the agy writer: 01_facts.yaml: unsigned; 02_script.yaml: unsigned -> revise through `python -m kepu polish`, or pass --allow-manual-copy to acknowledge
+  !! rendering with UNAPPROVED gates ['G1', 'G2', 'G3', 'G4'] (--allow-draft)
+== tts
+  [tts] HIT  l01 (17b5fa26f2e9d901)
+  [tts] HIT  l02 (dc15a35b7bcfb1bb)
+  [tts] HIT  l03 (7bfb37e24064abb6)
+  [tts] HIT  l04 (039c909704cf987f)
+  [tts] HIT  l05 (29ac87f949b4142c)
+  [tts] HIT  l06 (8dd3b233ce4e7d5a)
+  [tts] HIT  l07 (2ec96ed62f22f796)
+  [tts] HIT  l08 (fb9f041e804d0b5d)
+  [tts] HIT  l09 (090922debad8077c)
+  [tts] HIT  l10 (1d5f00d1d4a58ef9)
+  [tts] HIT  l11 (72dbaa303b1941ab)
+  [tts] HIT  l12 (7f134d74b2c3152e)
+  [tts] HIT  l13 (a8d5ba7ff92ffc09)
+  [tts] HIT  l14 (edd9cc6025b73156)
+  [tts] HIT  l15 (c0803e80a49691f8)
+  [tts] HIT  l16 (4f19ea0367f52861)
+  [tts] HIT  l17 (7b2822e1a96e7ca4)
+  [tts] HIT  l18 (87d2d120b8813ade)
+== asr
+  [asr] HIT  l01 (4637e54950f8115f)
+  [asr] HIT  l02 (d6ea0c5cf1ece356)
+  [asr] HIT  l03 (dbb700942a11b172)
+  [asr] HIT  l04 (e40924cf58ec78ca)
+  [asr] HIT  l05 (7c8adc79fe701944)
+  [asr] HIT  l06 (454245383cebc062)
+  [asr] HIT  l07 (36475de89ec3023c)
+  [asr] HIT  l08 (8be5c4487feff82d)
+  [asr] HIT  l09 (3fb917b034d987d2)
+  [asr] HIT  l10 (b1f181a0ebaadc96)
+  [asr] HIT  l11 (0f0ef20432157b10)
+  [asr] HIT  l12 (e2a5de78b4c5650f)
+  [asr] HIT  l13 (53cafe71a00821d0)
+  [asr] HIT  l14 (fdac1eb1b43c2562)
+  [asr] HIT  l15 (e472b003f7a76c88)
+  [asr] HIT  l16 (01e3b69b94414c10)
+  [asr] HIT  l17 (b35ef7e986313ab5)
+  [asr] HIT  l18 (d5377a32452e0049)
+  OK  l01 sim 0.900 
+  OK  l02 sim 1.000 
+  OK  l03 sim 1.000 
+  OK  l04 sim 0.966 
+  OK  l05 sim 1.000 
+  OK  l06 sim 1.000 
+  OK  l07 sim 0.889 
+  OK  l08 sim 0.769 
+  OK  l09 sim 1.000 
+  OK  l10 sim 0.900 
+  OK  l11 sim 0.778 
+  OK  l12 sim 0.882 
+  OK  l13 sim 0.909 
+  OK  l14 sim 0.903 
+  OK  l15 sim 1.000 
+  OK  l16 sim 1.000 
+  OK  l17 sim 1.000 
+  OK  l18 sim 1.000 
+== timeline
+  s01:   0.00 ->   4.27  (128 f)  ['l01', 'l02']
+  s02:   4.27 ->   6.37  (63 f)  ['l03']
+  s03:   6.37 ->  10.83  (134 f)  ['l04']
+  s04:  10.83 ->  16.77  (178 f)  ['l05', 'l06', 'l07']
+  s05:  16.77 ->  20.87  (123 f)  ['l08']
+  s06h:  20.87 ->  22.87  (60 f)  ['l09']
+  s06:  22.87 ->  31.00  (244 f)  ['l10', 'l11', 'l12']
+  s07:  31.00 ->  33.10  (63 f)  ['l13']
+  s08:  33.10 ->  44.10  (330 f)  ['l14', 'l15', 'l16']
+  s09:  44.10 ->  49.07  (149 f)  ['l17', 'l18']
+  s10:  49.07 ->  53.27  (126 f)  []
+  duration 53.266667 s
+== readcheck
+  OK   film:logo#0                visible 47.77s / needs  0.00s  小知识工坊
+  OK   s02:title#18               visible  1.60s / needs  0.00s  生活里的物理 · 第 1 期
+  OK   s03:stamp#19               visible  2.43s / needs  2.39s  流传说法
+  OK   s04:readout#20             visible  4.33s / needs  3.92s  估算：70 kg · 单脚 · 鞋底约 150 cm²
+  OK   s04:credit#21              visible  1.83s / needs  0.00s  按克劳修斯-克拉珀龙关系估算（约 −0.0074 ℃/atm）
+  OK   s05:readout#22             visible  2.47s / needs  2.39s  冰面温度
+  OK   s06:plate#23               visible  3.57s / needs  3.41s  复冰实验（示意重建）
+  OK   s06:person_label#24        visible  3.37s / needs  3.28s  英国科学家 · 1791–1867
+  OK   s06:credit#25              visible  3.00s / needs  0.00s  示意重建画面 · 非史料影像
+  OK   s07:credit#26              visible  1.57s / needs  0.00s  论文版面为示意重排 · Rosenberg R., Physics To
+  OK   s08:person_label#27        visible 10.10s / needs  3.57s  氢键邻居少 · 可动性高
+  OK   s08:person_label#28        visible  7.37s / needs  3.34s  排列整齐 · 基本不动
+  OK   s08:keycard#29             visible  4.17s / needs  3.57s  准液态层 · 厚度纳米级
+  OK   s10:endcard#30             visible  3.20s / needs  3.12s  冰 为什么这么滑？
+== probe
+  [probe] HIT  s01 (173d3d486ae37dde)
+  [probe] HIT  s02 (19a03b4390054fd5)
+  [probe] HIT  s03 (4520070b3bf86012)
+  [probe] HIT  s04 (d2020efd2540824a)
+  [probe] HIT  s05 (60683c49a26d6ccc)
+  [probe] HIT  s06h (f011c93dbbb26686)
+  [probe] HIT  s06 (64055980203081d3)
+  [probe] HIT  s07 (5426f36c65a471c6)
+  [probe] HIT  s08 (2f1741662fbc38e2)
+  [probe] HIT  s09 (f31b375773eccd1e)
+  [probe] HIT  s10 (00768d52ff5e72cb)
+  41 protected objects in 11 shots, 0 hit(s)
+  collision: 773 frames checked, 15 prop(s) placed, 0 clipping pair(s)
+== render (final)
+  [render.final] MISS s01 (d7acad2c17a3b7b7) 123.9s
+  [render.final] MISS s02 (78ea42d21902b84a) 81.8s
+  [render.final] MISS s03 (a98d71d7d8516fde) 192.2s
+  [render.final] MISS s04 (583d7a7933cabb79) 231.0s
+  [render.final] MISS s05 (0f70559d0d8eae8f) 188.4s
+  [render.final] MISS s06h (c9e54bf858da59e1) 216.4s
+  [render.final] MISS s06 (939613cd0b5f1ce6) 454.0s
+  [render.final] MISS s07 (436a4d798b4257b0) 62.2s
+  [render.final] MISS s08 (bbe2bdc34752d74f) 416.2s
+  [render.final] MISS s09 (c07b89b79685c036) 164.5s
+  [render.final] MISS s10 (82a01cb156748e74) 157.7s
+== compose
+  [compose.segment.final] MISS s01 (34bef5e3f8da5951) 34.5s
+  [compose.segment.final] MISS s02 (caa79eaa996952b2) 14.3s
+  [compose.segment.final] MISS s03 (f50e78328c34bfee) 26.7s
+  [compose.segment.final] MISS s04 (8972605e0979cc8f) 32.3s
+  [compose.segment.final] MISS s05 (0702fe5efc882ecc) 24.6s
+  [compose.segment.final] MISS s06h (14c86568cb11ae67) 16.0s
+  [compose.segment.final] MISS s06 (f2b5c4fd76aa276f) 39.4s
+  [compose.segment.final] MISS s07 (d1d7795a20ca1fdf) 15.0s
+  [compose.segment.final] MISS s08 (4b2adfa6bb745c08) 39.9s
+  [compose.segment.final] MISS s09 (0363d7d42c7fe3bc) 29.8s
+  [compose.segment.final] MISS s10 (b5a2a0004969bdbc) 23.8s
+  [compose.video] MISS 11/11 segments rendered + concat (final) 54.9s
+  [compose.audio] MISS voice+music+sfx premaster (final) 3.9s
+  [compose.master] MISS 1 pass(es), TP -1.6 dBTP (final) 4.0s
+== qa
+{
+ "video": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\final.mp4",
+ "duration": 53.27,
+ "scale_tiers": {
+  "s01": "close",
+  "s02": "medium",
+  "s03": "close",
+  "s04": "close",
+  "s05": "medium",
+  "s06h": "macro",
+  "s06": "medium",
+  "s07": "close",
+  "s08": "micro",
+  "s09": "close",
+  "s10": "medium"
+ },
+ "advisories": {
+  "macro_establishing_shot": true
+ },
+ "size": "1920x1080",
+ "fps": "30/1",
+ "audio": "48000Hz/2ch",
+ "loudness": {
+  "I_LUFS": -14.0,
+  "LRA_LU": 2.2,
+  "true_peak_dBFS": -1.6
+ },
+ "n_shots": 11,
+ "shot_types": [
+  "ARCH_HALL",
+  "CHAR_STAGE",
+  "DATA_PROP",
+  "DOC_ON_DESK",
+  "END_CARD",
+  "MICRO_VIEW",
+  "POV_CLOSE",
+  "PROP_METAPHOR",
+  "TITLE_CARD"
+ ],
+ "mean_shot_s": 4.84,
+ "speech_cps": 5.12,
+ "line_gap_median": 0.13,
+ "subtitle_coverage": 0.915,
+ "subtitle_coverage_detail": {
+  "measured": 0.915,
+  "plan": 0.981,
+  "span": [
+   0.33,
+   49.07
+  ],
+  "excluded_s": 5.2
+ },
+ "subtitle_coverage_film": 0.72,
+ "target_duration": {
+  "min": 39.8,
+  "max": 66.3,
+  "source": "script estimate 53.0 s +-25%"
+ },
+ "subtitle_onset_err_max": 0.1,
+ "subtitle_onset_err_mean": 0.061,
+ "silences": [],
+ "image": {
+  "luma_mean": 31.7,
+  "contrast_std": 22.8,
+  "lab_b_mean": 5.1,
+  "frac_px_L_lt15": 0.422,
+  "frac_px_L_gt95": 0.0044
+ },
+ "beats_per_min": 13.33,
+ "checks": {
+  "spec_1080p30": true,
+  "duration_in_target": true,
+  "subtitle_coverage_ge_85pct": true,
+  "shot_types_ge5": true,
+  "loudness_-14±0.4": true,
+  "true_peak_le_-1.5": true,
+  "lra_le_3": true,
+  "no_unplanned_silence_ge1.5s": true,
+  "subtitle_onset_err_le_0.15s": true,
+  "no_overlay_collisions": true,
+  "overlays_in_safe_area": true,
+  "overlays_clear_of_keepout": true,
+  "no_double_sfx": true,
+  "no_unexpected_black": true,
+  "action_strips_generated": true,
+  "external_srt_not_named_like_video": true,
+  "line_len_le_max": true,
+  "luma_mean_in_ref_band_26_42": true,
+  "clip_frac_lt_1pct": true
+ },
+ "passed": 19,
+ "total": 19
+}
+exit=0

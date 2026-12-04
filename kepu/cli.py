@@ -26,9 +26,9 @@ from .render3d import load_style, render_shot, resolve_cameras
 from .timeline import build_timeline
 from .tts import synth_lines
 
-STAGES = ["lint", "tts", "timeline", "style", "render", "compose", "qa"]
+STAGES = ["lint", "tts", "timeline", "style", "probe", "render", "compose", "qa"]
 # tool contract: exit codes (a gate that could not run is NOT a pass)
-EXIT = dict(ok=0, build=1, lint=2, asr=3, readcheck=4, master=5, qa=6, nocheck=7)
+EXIT = dict(ok=0, build=1, lint=2, asr=3, readcheck=4, master=5, qa=6, nocheck=7, collision=8)
 
 
 class GateFailure(Exception):
@@ -203,6 +203,21 @@ def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[
             print(f"  HIT {k_['shot']} {k_['tpl']} covers {k_['obj']} ({k_['overlap']:.0%} of the overlay at {k_['t']} s)")
         print(f"  {sum(len(v) for v in boxes.values())} protected objects in {len(boxes)} shots, {len(ko)} hit(s)")
         gate("keepout", not ko, f"{len(ko)} overlay(s) cover protected 3D objects", soft_gates, gates)
+        from .render3d import collision_report
+        coll = collision_report(probes, ep.storyboard.shots, tl)
+        ep.path("qa", "collision.json").write_text(json.dumps(coll, ensure_ascii=False, indent=1), encoding="utf-8")
+        npairs = 0
+        for sid, r in coll["shots"].items():
+            for pair, v in r["pairs"].items():
+                npairs += 1
+                print(f"  CLIP {sid} {pair}: {v['frames']} frame(s) {v['first_t']:.2f}-{v['last_t']:.2f} s, "
+                      f"{v['max_penetration_mm']} mm, {v['max_faces']} faces -> {v['fix']}")
+        nplaced = sum(len(r["placed"]) for r in coll["shots"].values())
+        print(f"  collision: {sum(r['checked_frames'] for r in coll['shots'].values())} frames checked, "
+              f"{nplaced} prop(s) placed, {npairs} clipping pair(s)")
+        gate("collision", not coll["clips"], f"{npairs} 3D clipping pair(s), see qa/collision.json", soft_gates, gates)
+        if until == "probe":
+            return
         print(f"== render ({quality})")
         dirs = {}
         for sh, cam in zip(ep.storyboard.shots, cams):

@@ -15,6 +15,7 @@ from .timeexpr import resolve_actions, resolve_camera
 
 from .paths import blender as _blender      # KEPU_BLENDER > kepu.local.yaml > PATH > install dirs (V2 1.3)
 KIT = Path(__file__).resolve().parent / "blender" / "kit.py"
+SETS_DIR = KIT.parent / "sets"          # macro set builders (V2 module 3), loaded by kit.py
 LIB = Path(__file__).resolve().parents[1] / "library"
 QUALITY = {
     "style": dict(scale=0.5, samples=16),
@@ -45,6 +46,13 @@ def kit_signature(set_name: str, prop_kinds: list[str]) -> str:
         module_src.append(ast.get_source_segment(src, n))
         roots |= names_in(n)
     roots.add(f"set_{set_name}")
+    ext = []
+    if f"set_{set_name}" not in funcs:   # a set from the sets/ package: its sources + the kit helpers it calls (K.<name>)
+        for f in sorted(SETS_DIR.glob("*.py")):
+            t = f.read_text(encoding="utf-8")
+            ext.append((f.name, t))
+            roots |= {x.attr for x in ast.walk(ast.parse(t)) if isinstance(x, ast.Attribute)
+                      and isinstance(x.value, ast.Name) and x.value.id == "K"} & funcs.keys()
     for k in prop_kinds:
         roots |= prop_map.get(k, set())
     seen, stack = set(), list(roots)
@@ -54,7 +62,7 @@ def kit_signature(set_name: str, prop_kinds: list[str]) -> str:
             continue
         seen.add(f)
         stack.extend(names_in(fnodes[f]) - seen)
-    return h(module_src, sorted((f, funcs[f]) for f in seen))
+    return h(module_src, sorted((f, funcs[f]) for f in seen), ext) if ext else h(module_src, sorted((f, funcs[f]) for f in seen))
 
 
 def load_style(name: str) -> dict:
@@ -108,6 +116,14 @@ def _contentify(o):
 
 PROBE_W, PROBE_H = 1920, 1080          # probes always run in design space; consumers scale to their frame size
 PROBE_SKIP_KINDS = {"empty"}            # no geometry -> nothing to keep clear
+COLLIDE_SKIP_KINDS = {"empty"}
+
+
+def collision_config(sh: Shot) -> dict:
+    """What the probe's collision gate checks: every prop with geometry (collide: true) against each other and
+    against the set's support surfaces; Shot.allow_intersect lists the legal overlaps."""
+    return dict(bodies=[p.name for p in sh.props if p.collide and p.kind not in COLLIDE_SKIP_KINDS],
+                allow=list(sh.allow_intersect), every=3)
 
 
 def keepout_objects(sh: Shot) -> list[str]:
@@ -144,7 +160,7 @@ def probe_job(sh: Shot, cam: dict, span: dict, tl: dict, style: dict, ov: Overla
     """Probe job: pose every frame, render nothing, report anchor points + keepout boxes (design space)."""
     boxes = keepout_objects(sh) + [a for a in sh.anchors if a not in keepout_objects(sh)]   # anchors: for leader clipping
     job = dict(probe=True, width=PROBE_W, height=PROBE_H, samples=1, anchors=list(sh.anchors),
-               keepout=boxes, **_scene(sh, cam, span, tl, style, ov))
+               keepout=boxes, collision=collision_config(sh), **_scene(sh, cam, span, tl, style, ov))
     return job, h(_contentify(job), kit_signature(sh.set, [p.kind for p in sh.props]), "probe")
 
 
@@ -196,6 +212,22 @@ def run_probes(shots: list[Shot], cams: list[dict], spans: dict, tl: dict, style
 
 def load_probe(d: Path) -> dict:
     return json.loads((Path(d) / "probe.json").read_text(encoding="utf-8"))
+
+
+def collision_report(probes: dict[str, Path], shots: list[Shot], tl: dict) -> dict:
+    """{shots: {id: {pairs, placed, checked_frames}}, clips: [...]} with film times, for qa/collision.json."""
+    spans = {s["id"]: s for s in tl["shots"]}
+    out, clips = {}, []
+    for sh in shots:
+        if sh.id not in probes:
+            continue
+        c = load_probe(probes[sh.id]).get("collision")
+        if not c:
+            continue
+        out[sh.id] = dict(checked_frames=c["checked_frames"], placed=c["placed"], pairs=c["pairs"])
+        for k in c["clips"]:
+            clips.append(dict(shot=sh.id, film_t=round(spans[sh.id]["t0"] + k["t"], 3), **k))
+    return dict(shots=out, clips=clips)
 
 
 def keepout_boxes_1080(probes: dict[str, Path], shots: list[Shot]) -> dict:

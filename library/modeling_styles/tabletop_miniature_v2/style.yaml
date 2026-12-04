@@ -1,0 +1,66 @@
+# 精雕桌面微缩纪录片风 (upgrade of dark_tabletop_v1): low-key warm practicals + cool rim, walnut/brass/clay
+# miniatures with soft bevels and a faint hand-made imperfection. Reference targets (phase-1 analysis):
+# mean L* 31-36, >27 % pixels L* < 15, < 0.2 % clipped, warm b* ~ +8.
+id: tabletop_miniature_v2
+name: 精雕桌面微缩纪录片
+description: 暗调桌面微缩：暖色实光 + 冷色轮廓，核桃木、黄铜、微瑕黏土；柔和倒角。
+dna_locked: [geometry.shading_mode, geometry.character_archetype, material.mode, lighting_atmosphere.world_mode,
+             typography_2d.font_title]
+geometry:
+  shading_mode: smooth
+  bevel_multiplier: 1.15
+  bevel_segments: null
+  subdiv_level: 0
+  character_archetype: wooden_peg
+  micro_deform: 0.0
+  lowpoly: false
+material:
+  mode: natural
+  roughness_bias: 0.0
+  roughness_range: [0.04, 0.95]
+  saturation: 1.0
+  value_gain: 1.0
+  mono: 0.0
+  tint_amount: 0.0
+  metallic_boost: 0.0
+  emission_gain: 1.0
+  surface_imperfection: {noise_bump: 0.12, noise_scale: 220, edge_wear_ao: 0.18, sss_mult: 1.0}
+  palette:
+    bg_deep: [0.010, 0.011, 0.014]
+    surface_primary: [0.19, 0.095, 0.04]      # walnut
+    surface_secondary: [0.75, 0.52, 0.22]     # brass
+    accent_warm: [1.0, 0.72, 0.42]
+    accent_cool: [0.45, 0.70, 1.0]
+    ink_light: "#f4f1ea"
+    ink_muted: "#b9b6ae"
+lighting_atmosphere:
+  world_mode: solid
+  world: [0.010, 0.011, 0.014]
+  world_strength: 1.0
+  exposure: 0.6
+  key_fill_rim_ratio: [1.0, 1.0, 1.0]
+  key_color: [1.0, 0.72, 0.42]
+  rim_color: [0.45, 0.70, 1.0]
+  curtain: [0.025, 0.09, 0.14]
+  volumetric_fog_density: 0.0
+camera_post:
+  focal_bands: {macro: [20, 28], medium: [35, 50], close: [75, 105], micro: [40, 60]}
+  fstop: 2.8
+  vignette: 0.42
+  bloom: 0.22
+  film_grain: 2
+  warmth: 0.0
+typography_2d:
+  font_title: serif_heavy
+  font_body: sans
+  font_strong: sans_bold
+  font_numeric: serif_heavy
+  colors: {gold: "#d7a44a", amber: "#f2b33d", white: "#f4f1ea", grey: "#b9b6ae", stamp: "#e64638"}
+  subtitle: {size_px: 44, center_y: 983, scrim: 0.0}
+  card: {radius: 3, border: gold, bg: "rgba(8,10,14,0.72)", texture: glass}
+qa_targets:
+  luma_mean_range: [26, 42]
+  per_shot_luma_min_max: [16, 75]
+  max_adjacent_luma_jump: 22
+  clip_frac_max: 0.01
+  min_subtitle_contrast_ratio: 4.5

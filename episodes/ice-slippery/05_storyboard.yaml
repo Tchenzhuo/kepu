@@ -17,10 +17,11 @@ x-desk-props: &desk_props
       value: 0.0
       face: {tex: dial_face, w: 1024, h: 1024, data: {labels: ["0", "-0.25", "-0.5", "-0.75", "-1"], caption: 熔点变化, unit: ℃}}
   - {kind: rink_disk, name: rink, at: [1.46, 0.12, 0.0], params: {radius: 0.24}}
-  - {kind: peg_doll, name: skater, at: [1.36, 0.06, 0.02], params: {height: 0.11, body: [0.55, 0.12, 0.1], scarf: [0.9, 0.85, 0.7], hair: cap, hair_color: [0.1, 0.06, 0.03]}}
+  - {kind: peg_doll, name: skater, at: [1.36, 0.06, 0.02], place_on: rink, params: {height: 0.11, body: [0.55, 0.12, 0.1], scarf: [0.9, 0.85, 0.7], hair: cap, hair_color: [0.1, 0.06, 0.03]}}
   - kind: thermometer
     name: thermo
     at: [1.75, 0.38, 0.0]
+    place_on: desk          # V2 collision gate: its scale board reached 21.6 mm into the desk
     params:
       length: 0.36
       value: 0.375
@@ -46,8 +47,8 @@ shots:
       shake: 0.004
     props:
       - {kind: ice_patch, name: ice, at: [0.02, 1.0, 0.0], params: {radius: 0.52, aspect: 1.55, seed: 3}}
-      - {kind: shoe, name: shoeL, at: [-0.12, 0.30, 0.0], rot: [0, 0, 183], params: {color: [0.55, 0.10, 0.07], accent: [0.92, 0.92, 0.9], sole: [0.22, 0.14, 0.08]}}
-      - {kind: shoe, name: shoeR, at: [0.12, 0.04, 0.05], rot: [16, 0, 178], params: {color: [0.55, 0.10, 0.07], accent: [0.92, 0.92, 0.9], sole: [0.22, 0.14, 0.08]}}
+      - {kind: shoe, name: shoeL, at: [-0.12, 0.30, 0.0], rot: [0, 0, 183], place_on: ice, params: {color: [0.55, 0.10, 0.07], accent: [0.92, 0.92, 0.9], sole: [0.22, 0.14, 0.08]}}
+      - {kind: shoe, name: shoeR, at: [0.12, 0.04, 0.05], rot: [16, 0, 178], place_on: ice, params: {color: [0.55, 0.10, 0.07], accent: [0.92, 0.92, 0.9], sole: [0.22, 0.14, 0.08]}}
       - {kind: limb, name: legL, params: {from_obj: shoeL, from_off: [0, 0.07, 0.10], to: [-0.10, -0.14, 0.92], radius: [0.052, 0.078], color: [0.11, 0.14, 0.21]}}
       - {kind: limb, name: legR, params: {from_obj: shoeR, from_off: [0, 0.07, 0.10], to: [0.10, -0.14, 0.92], radius: [0.052, 0.078], color: [0.11, 0.14, 0.21]}}
     actions:
@@ -60,6 +61,7 @@ shots:
       - {cue: slip_whoosh, at: "word:l02:溜"}
       - {cue: thud, at: -0.32}
     post: {pov: true, blackout: [-0.32, shot_end]}
+    allow_intersect: [[legL, shoeL], [legR, shoeR]]    # trouser legs start inside the shoe cuffs by design
 
   - id: s02
     type: TITLE_CARD
@@ -72,7 +74,7 @@ shots:
       fstop: 2.8
       focus: mascot
     props:
-      - {kind: mascot_icecube, name: mascot, at: [0.32, 0.4, 0.0], params: {size: 0.46, blinks: [1.1]}}
+      - {kind: mascot_icecube, name: mascot, at: [0.32, 0.4, 0.0], place_on: floor, params: {size: 0.46, blinks: [1.1]}}
     overlays:
       - {tpl: title, copy: s02.title, at: 0.15, data: {x: 150, y: 330}}
     sfx:
@@ -144,11 +146,26 @@ shots:
       - {cue: thud_small, at: "word:l08:摔跤", t_offset: 0.3}
 
   # ------------------------------------------------------------------ c02 Faraday
+  - id: s06h          # V2 macro tier: establishing shot of the 1850 lecture hall, pushing in on the demonstration table
+    type: ARCH_HALL
+    set: grand_library_lab
+    lines: [l09]
+    transition_in: fade_black
+    camera:
+      start: {pos: [0.4, -7.5, 2.7], look_at: [0.0, 10.0, 3.4], lens: 20}
+      end: {pos: [0.15, -2.0, 1.95], look_at: [0.0, 7.2, 1.3], lens: 26}
+      ease: out
+      fstop: 5.6
+      focus: faraday
+    props:
+      - {kind: peg_doll, name: faraday, at: [0.0, 8.0, 0.0], place_on: floor, params: {height: 1.6, body: [0.05, 0.05, 0.06], shirt: [0.85, 0.82, 0.76], hair: sides, hair_color: [0.35, 0.3, 0.27], sideburns: true}}
+      - {kind: ice_block, name: iceA, at: [-0.25, 6.9, 0.96], place_on: table, params: {size: [0.1, 0.1, 0.08], glow: 0.5}}
+      - {kind: ice_block, name: iceB, at: [0.25, 6.9, 0.96], place_on: table, params: {size: [0.1, 0.1, 0.08], glow: 0.5}}
+
   - id: s06
     type: CHAR_STAGE
     set: room
-    lines: [l09, l10, l11, l12]
-    transition_in: fade_black
+    lines: [l10, l11, l12]
     set_params: {candle_x: -0.5}
     camera:
       start: {pos: [0.95, -2.3, 1.38], look_at: [0.05, 0.45, 0.98], lens: 42}
@@ -163,8 +180,11 @@ shots:
       - {kind: ice_block, name: iceB, at: [0.2, 0.22, 0.765], params: {size: [0.1, 0.1, 0.08], glow: 0.5, film: true}}
       - {kind: glow_bar, name: seam, at: [0.0, 0.22, 0.765], params: {size: [0.008, 0.104, 0.084], color: [0.55, 0.85, 1.0]}}
     actions:
-      - {obj: faraday.armR, prop: rotation, to: [-70, 0, 0], t0: "line:l10", t1: "+0.6"}
-      - {obj: faraday.armL, prop: rotation, to: [-70, 0, 0], t0: "line:l10", t1: "+0.6"}
+      # V2 collision gate: swinging the arms up from hanging always cut through the table top (shoulder only 11.5 cm
+      # above it, arms 0.59 m long), and -70 left the hands 5 cm inside it. Hands now rest above the table from the
+      # start and lift into a presenting gesture as the blocks meet.
+      - {obj: faraday.armR, prop: rotation, frm: [-88, 0, 0], to: [-100, 0, 0], t0: "line:l10", t1: "+0.6"}
+      - {obj: faraday.armL, prop: rotation, frm: [-88, 0, 0], to: [-100, 0, 0], t0: "line:l10", t1: "+0.6"}
       - {obj: iceA, prop: location, to: [-0.05, 0.22, 0.805], t0: "word:l10:贴", t1: "+0.8"}
       - {obj: iceB, prop: location, to: [0.05, 0.22, 0.805], t0: "word:l10:贴", t1: "+0.8"}
       - {obj: seam, prop: value, frm: 0.0, to: 6.0, t0: "word:l11:冻", t1: "+0.3", ease: out}
@@ -172,12 +192,13 @@ shots:
       - {obj: iceA.film, prop: value, frm: 0.0, to: 2.5, t0: "word:l12:膜", t1: "+0.8"}
       - {obj: iceB.film, prop: value, frm: 0.0, to: 2.5, t0: "word:l12:膜", t1: "+0.8"}
     overlays:
-      - {tpl: plate, copy: s06.plate, at: 0.3, until: 'line_end:l10'}
-      - {tpl: person_label, copy: s06.person_label, at: 'line:l10', until: '+3.7', anchor: faraday.head, data: {x: 1310, y: 300}}
+      - {tpl: plate, copy: s06.plate, at: 0.3, until: '+3.9'}   # V2: s06 now starts at l10 (l09 is the hall shot); held into l12 to stay readable
+      - {tpl: person_label, copy: s06.person_label, at: 'line:l10', until: '+3.7', anchor: faraday.head, data: {x: 1380, y: 300}}   # V2: clear of the raised arms (keepout)
       - {tpl: credit, copy: s06.credit, at: 0.3, until: 'line_end:l11'}
     sfx:
       - {cue: ice_clink, at: "word:l10:贴", t_offset: 0.75}
       - {cue: shimmer, at: "word:l11:冻"}
+    allow_intersect: [seam]          # the seam glow sits inside the joint between the two blocks by design
 
   # ------------------------------------------------------------------ c03 modern research
   - id: s07
@@ -246,13 +267,14 @@ shots:
       fstop: 2.0
     props:
       - {kind: ice_patch, name: ice, at: [0.08, 1.45, 0.0], params: {radius: 0.6, aspect: 1.6, seed: 5}}
-      - {kind: shoe, name: shoeL, at: [-0.14, 0.15, 0.0], rot: [0, 0, 186], params: {color: [0.55, 0.10, 0.07], accent: [0.92, 0.92, 0.9], sole: [0.22, 0.14, 0.08]}}
+      - {kind: shoe, name: shoeL, at: [-0.14, 0.15, 0.0], rot: [0, 0, 186], place_on: ice, params: {color: [0.55, 0.10, 0.07], accent: [0.92, 0.92, 0.9], sole: [0.22, 0.14, 0.08]}}
       - {kind: limb, name: legL, params: {from_obj: shoeL, from_off: [0, 0.07, 0.10], to: [-0.16, -0.90, 0.92], radius: [0.052, 0.078], color: [0.11, 0.14, 0.21]}}
-      - {kind: ice_block, name: shard, at: [0.25, 1.4, 0.0], params: {size: [0.12, 0.16, 0.025], glow: 1.2}}
+      - {kind: ice_block, name: shard, at: [0.25, 1.4, 0.0], place_on: ice, params: {size: [0.12, 0.16, 0.025], glow: 1.2}}
     sfx:
       - {cue: footstep_ice, at: 0.25}
       - {cue: shimmer, at: "word:l18:看不见"}
     post: {pov: true}
+    allow_intersect: [[legL, shoeL]]    # trouser leg starts inside the shoe cuff by design
 
   - id: s10
     type: END_CARD
@@ -267,7 +289,7 @@ shots:
       fstop: 2.8
       focus: mascot
     props:
-      - {kind: mascot_icecube, name: mascot, at: [0.0, 0.4, 0.0], params: {size: 0.46, blinks: [1.5]}}
+      - {kind: mascot_icecube, name: mascot, at: [0.0, 0.4, 0.0], place_on: floor, params: {size: 0.46, blinks: [1.5]}}
     overlays:
       - {tpl: endcard, copy: s10.endcard, at: 0.3}
     sfx:

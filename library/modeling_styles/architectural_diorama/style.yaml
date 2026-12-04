@@ -1,0 +1,66 @@
+# 博物馆建筑沙盘 / 白模椴木剖面风: every surface becomes white card or basswood, crisp small bevels, faceless
+# scale figures, soft overcast skylight. Reads like an architect's model under gallery light.
+id: architectural_diorama
+name: 建筑沙盘白模
+description: 白卡纸与椴木的建筑模型：极简体块、细小锐利倒角、无五官比例人，柔和天光漫射。
+dna_locked: [geometry.character_archetype, material.mode, material.mono, lighting_atmosphere.world_mode]
+geometry:
+  shading_mode: smooth
+  bevel_multiplier: 0.35
+  bevel_segments: 2
+  subdiv_level: 0
+  character_archetype: architectural_scale_figure
+  micro_deform: 0.0
+  lowpoly: false
+material:
+  mode: monochrome_model
+  roughness_bias: 0.25
+  roughness_range: [0.55, 0.95]
+  saturation: 0.25
+  value_gain: 1.0
+  mono: 1.0
+  tint_amount: 0.0
+  metallic_boost: 0.0
+  emission_gain: 0.6
+  surface_imperfection: {noise_bump: 0.18, noise_scale: 420, edge_wear_ao: 0.12, sss_mult: 0.4}
+  palette:
+    bg_deep: [0.62, 0.64, 0.66]
+    surface_primary: [0.86, 0.85, 0.82]       # white card
+    surface_secondary: [0.70, 0.58, 0.42]     # basswood
+    accent_warm: [1.0, 0.86, 0.70]
+    accent_cool: [0.80, 0.88, 1.0]
+    ink_light: "#ffffff"
+    ink_muted: "#e3e5e8"
+lighting_atmosphere:
+  world_mode: gradient_horizon
+  world: [0.55, 0.57, 0.60]
+  horizon: [0.62, 0.64, 0.66]
+  zenith: [0.42, 0.48, 0.58]
+  world_strength: 1.1
+  exposure: -0.2
+  key_fill_rim_ratio: [0.7, 1.6, 0.5]
+  key_color: [1.0, 0.94, 0.86]
+  rim_color: [0.85, 0.9, 1.0]
+  curtain: [0.55, 0.57, 0.60]
+  volumetric_fog_density: 0.0
+camera_post:
+  focal_bands: {macro: [24, 35], medium: [40, 60], close: [70, 100], micro: [50, 70]}
+  fstop: 5.6
+  vignette: 0.15
+  bloom: 0.06
+  film_grain: 0
+  warmth: -0.5
+typography_2d:
+  font_title: sans_bold
+  font_body: sans
+  font_strong: sans_bold
+  font_numeric: sans_bold
+  colors: {gold: "#2f6fb0", amber: "#2f6fb0", white: "#ffffff", grey: "#e3e5e8", stamp: "#c8402f"}
+  subtitle: {size_px: 44, center_y: 983, scrim: 0.45}
+  card: {radius: 0, border: gold, bg: "rgba(20,28,38,0.78)", texture: flat}
+qa_targets:
+  luma_mean_range: [40, 75]
+  per_shot_luma_min_max: [30, 85]
+  max_adjacent_luma_jump: 22
+  clip_frac_max: 0.02
+  min_subtitle_contrast_ratio: 4.5

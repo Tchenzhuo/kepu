@@ -185,6 +185,13 @@ def safe_area(layout, margin=20) -> list[dict]:
     return bad
 
 
+def advisories(shots) -> dict:
+    """Non-blocking checks (V2 3.1.4): reported in the QA summary, never an exit code."""
+    from .schemas import scale_tier
+    tiers = [scale_tier(sh) for sh in shots]
+    return {"macro_establishing_shot": len(shots) < 6 or "macro" in tiers}
+
+
 MASTER_CHECKS = ("loudness_-14±0.4", "true_peak_le_-1.5", "lra_le_3")    # failures -> exit code 5 (others 6)
 COVERAGE_MIN = 0.85
 END_CARD_EST_S = 4.0
@@ -268,7 +275,7 @@ def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
     black = black_intervals(path)
     black_bad = unexpected_black(black, expected_black(ep, tl, out.get("blackouts", [])))
     pre = {}
-    for g in ("lint", "readcheck", "keepout", "asr", "provenance"):   # pre-render gate reports, for the record
+    for g in ("lint", "readcheck", "keepout", "collision", "asr", "provenance"):   # pre-render gate reports
         f = ep.root / "qa" / f"{g}.json"
         pre[g] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     lens = [count_chars(l["text"]) for l in tl["lines"]]
@@ -296,7 +303,9 @@ def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
         "luma_mean_in_ref_band_26_42": 26 <= stats["luma_mean"] <= 42,
         "clip_frac_lt_1pct": stats["frac_px_L_gt95"] < 0.01,
     }
-    summary = dict(video=path, duration=round(dur, 2), size=f"{v['width']}x{v['height']}", fps=v["r_frame_rate"],
+    from .schemas import scale_tier
+    summary = dict(video=path, duration=round(dur, 2), scale_tiers={sh.id: scale_tier(sh) for sh in shots},
+                   advisories=advisories(shots), size=f"{v['width']}x{v['height']}", fps=v["r_frame_rate"],
                    audio=f"{a['sample_rate']}Hz/{a['channels']}ch", loudness=loud, n_shots=len(shots),
                    shot_types=sorted({s.type for s in shots}), mean_shot_s=round(dur / len(shots), 2),
                    speech_cps=round(chars / speech, 2), line_gap_median=round(float(np.median(gaps)), 2),

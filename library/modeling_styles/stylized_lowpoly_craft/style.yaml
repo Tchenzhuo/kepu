@@ -1,0 +1,66 @@
+# 硬边低多边形 / 纸艺折纸风: flat-shaded facets, no bevels, matte paper with fibres, gentle creases, dusk gradient
+# sky. Few segments on every round primitive, so it also renders fastest of the four.
+id: stylized_lowpoly_craft
+name: 低多边形纸艺
+description: 平直着色的硬边切面、零倒角、哑光纸纹与轻微折痕，暮色渐变天空；渲染最快。
+dna_locked: [geometry.shading_mode, geometry.lowpoly, geometry.character_archetype, material.mode]
+geometry:
+  shading_mode: flat
+  bevel_multiplier: 0.0
+  bevel_segments: 1
+  subdiv_level: 0
+  character_archetype: stylized_lowpoly
+  micro_deform: 0.002
+  lowpoly: true
+material:
+  mode: matte_paper
+  roughness_bias: 0.3
+  roughness_range: [0.75, 0.98]
+  saturation: 1.18
+  value_gain: 1.15
+  mono: 0.0
+  tint_amount: 0.12
+  metallic_boost: 0.0
+  emission_gain: 1.0
+  surface_imperfection: {noise_bump: 0.3, noise_scale: 520, edge_wear_ao: 0.0, sss_mult: 1.4}
+  palette:
+    bg_deep: [0.06, 0.05, 0.12]
+    surface_primary: [0.90, 0.62, 0.42]       # peach paper
+    surface_secondary: [0.32, 0.46, 0.62]     # slate blue paper
+    accent_warm: [1.0, 0.70, 0.36]
+    accent_cool: [0.52, 0.72, 1.0]
+    ink_light: "#fff6e8"
+    ink_muted: "#e8d9c6"
+lighting_atmosphere:
+  world_mode: gradient_horizon
+  world: [0.10, 0.08, 0.14]
+  horizon: [0.42, 0.24, 0.20]
+  zenith: [0.05, 0.05, 0.14]
+  world_strength: 1.0
+  exposure: 0.35
+  key_fill_rim_ratio: [1.0, 1.3, 1.2]
+  key_color: [1.0, 0.70, 0.45]
+  rim_color: [0.55, 0.65, 1.0]
+  curtain: [0.18, 0.12, 0.22]
+  volumetric_fog_density: 0.0
+camera_post:
+  focal_bands: {macro: [20, 30], medium: [35, 50], close: [60, 90], micro: [40, 60]}
+  fstop: 4.0
+  vignette: 0.3
+  bloom: 0.12
+  film_grain: 1
+  warmth: 1.0
+typography_2d:
+  font_title: sans_bold
+  font_body: sans
+  font_strong: sans_bold
+  font_numeric: sans_bold
+  colors: {gold: "#ffb347", amber: "#ffb347", white: "#fff6e8", grey: "#e8d9c6", stamp: "#e5533d"}
+  subtitle: {size_px: 44, center_y: 983, scrim: 0.25}
+  card: {radius: 14, border: gold, bg: "rgba(40,26,44,0.78)", texture: paper}
+qa_targets:
+  luma_mean_range: [28, 55]
+  per_shot_luma_min_max: [16, 80]
+  max_adjacent_luma_jump: 22
+  clip_frac_max: 0.015
+  min_subtitle_contrast_ratio: 4.5

@@ -20,7 +20,13 @@ SHOT_TYPES = (
     "POV_CLOSE", "CHAR_STAGE", "PROP_METAPHOR", "DOC_ON_DESK", "ARCHIVE_FRAME", "DATA_PROP",
     "SILHOUETTE_STAGE", "XRAY_ANATOMY", "MICRO_VIEW", "MAP_PLATE", "SIM_MINIATURE", "TITLE_CARD",
     "SOCIAL_CARD", "BLACKOUT", "END_CARD",
+    "ESTAB_WIDE", "ENV_AERIAL", "ARCH_HALL",          # V2 macro tier: establishing / aerial / large interior
 )
+SCALE_TIERS = ("macro", "medium", "close", "micro")
+TIER_BY_TYPE = {"ESTAB_WIDE": "macro", "ENV_AERIAL": "macro", "ARCH_HALL": "macro",
+                "MICRO_VIEW": "micro", "XRAY_ANATOMY": "micro",
+                "POV_CLOSE": "close", "DOC_ON_DESK": "close", "DATA_PROP": "close", "PROP_METAPHOR": "close",
+                "ARCHIVE_FRAME": "close"}
 
 
 # ----------------------------------------------------------------------------- brief / facts
@@ -173,6 +179,7 @@ class Action(BaseModel):
     t0: float | str = 0.0                     # sec from shot start (neg = from end) | line:<id> | line_end:<id> | word:<id>:<w>
     t1: float | str = 1.0                     # same, or "+<sec>" relative to t0
     ease: Literal["linear", "smooth", "in", "out", "back"] = "smooth"
+    floor_z: Optional[float] = None           # from t0 on, the object may not sink below this z (floor_clamp)
 
 
 class Prop(BaseModel):
@@ -182,6 +189,12 @@ class Prop(BaseModel):
     rot: Vec3 = [0, 0, 0]
     scale: float | Vec3 = 1.0
     params: dict[str, Any] = Field(default_factory=dict)
+    place_on: Optional[str] = None            # support to rest on (desk, floor, ground, table or another prop): the
+                                              # evaluated mesh's lowest point is snapped onto it (+clearance) and kept
+                                              # there every frame (floor_clamp)
+    clearance: float = 0.001                  # contact gap (m)
+    floor_z: Optional[float] = None           # explicit floor for floor_clamp (overrides the place_on surface)
+    collide: bool = True                      # part of the probe-time collision gate
 
 
 # Overlay data fields that are on-screen COPY (writer-owned, live in 02b_onscreen.yaml); everything else in
@@ -243,6 +256,8 @@ class Shot(BaseModel):
     anchors: list[str] = Field(default_factory=list)   # objects to project to 2D every frame
     keepout: Literal["auto", "none"] | list[str] = "auto"   # objects designed overlays must not cover; auto = all props
     strips: list[dict[str, Any]] = Field(default_factory=list)   # action strips [{at, dur}] (0.2 s frames, QA review)
+    scale_tier: Optional[Literal["macro", "medium", "close", "micro"]] = None   # None: from the shot type
+    allow_intersect: list[str | list[str]] = Field(default_factory=list)   # legal overlaps: "a" (all of a) or [a, b]
     post: dict[str, Any] = Field(default_factory=dict) # vignette, blur, blackout etc.
 
     @field_validator("type")
@@ -251,6 +266,11 @@ class Shot(BaseModel):
         if v not in SHOT_TYPES:
             raise ValueError(f"unknown shot type {v}")
         return v
+
+
+def scale_tier(sh) -> str:
+    """macro / medium / close / micro: explicit Shot.scale_tier, else derived from the shot type."""
+    return sh.scale_tier or TIER_BY_TYPE.get(sh.type, "medium")
 
 
 class Storyboard(BaseModel):

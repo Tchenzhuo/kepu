@@ -1,0 +1,66 @@
+# 精密科学仪器 / 工程剖视风: brushed metal and acrylic on a deep-blue lab bench, cool key + cyan rim, glowing
+# section highlights (emission pushed up), crisp machined bevels, monospace-feeling numeric overlays.
+id: technical_cutaway_lab
+name: 精密仪器剖视
+description: 拉丝金属、亚克力半透外壳、荧光剖面高亮、深蓝实验台；冷白主光 + 青色轮廓。
+dna_locked: [material.mode, lighting_atmosphere.world_mode, typography_2d.colors]
+geometry:
+  shading_mode: weighted_normal
+  bevel_multiplier: 0.45
+  bevel_segments: 3
+  subdiv_level: 0
+  character_archetype: wooden_peg
+  micro_deform: 0.0
+  lowpoly: false
+material:
+  mode: brushed_tech
+  roughness_bias: -0.15
+  roughness_range: [0.12, 0.55]
+  saturation: 0.7
+  value_gain: 1.0
+  mono: 0.0
+  tint_amount: 0.35
+  metallic_boost: 0.55
+  emission_gain: 2.2
+  surface_imperfection: {noise_bump: 0.08, noise_scale: 900, edge_wear_ao: 0.35, sss_mult: 0.5}
+  palette:
+    bg_deep: [0.006, 0.012, 0.03]
+    surface_primary: [0.06, 0.12, 0.24]       # deep-blue bench
+    surface_secondary: [0.62, 0.66, 0.70]     # brushed aluminium
+    accent_warm: [1.0, 0.55, 0.25]
+    accent_cool: [0.28, 0.82, 1.0]
+    ink_light: "#eaf6ff"
+    ink_muted: "#9fb4c8"
+lighting_atmosphere:
+  world_mode: gradient_horizon
+  world: [0.006, 0.012, 0.03]
+  horizon: [0.03, 0.06, 0.12]
+  zenith: [0.004, 0.008, 0.02]
+  world_strength: 1.0
+  exposure: 0.45
+  key_fill_rim_ratio: [1.1, 0.7, 1.6]
+  key_color: [0.92, 0.96, 1.0]
+  rim_color: [0.28, 0.82, 1.0]
+  curtain: [0.01, 0.04, 0.09]
+  volumetric_fog_density: 0.0
+camera_post:
+  focal_bands: {macro: [24, 35], medium: [40, 60], close: [80, 120], micro: [60, 100]}
+  fstop: 4.0
+  vignette: 0.32
+  bloom: 0.38
+  film_grain: 0
+  warmth: -2.5
+typography_2d:
+  font_title: sans_bold
+  font_body: sans
+  font_strong: sans_bold
+  font_numeric: sans_bold
+  colors: {gold: "#46d2ff", amber: "#46d2ff", white: "#eaf6ff", grey: "#9fb4c8", stamp: "#ff6a3d"}
+  subtitle: {size_px: 44, center_y: 983, scrim: 0.3}
+  card: {radius: 0, border: gold, bg: "rgba(4,14,30,0.82)", texture: flat}
+qa_targets:
+  luma_mean_range: [22, 45]
+  per_shot_luma_min_max: [16, 75]
+  max_adjacent_luma_jump: 22
+  clip_frac_max: 0.01
+  min_subtitle_contrast_ratio: 4.5

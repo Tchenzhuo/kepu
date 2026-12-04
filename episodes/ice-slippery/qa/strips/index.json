@@ -50,14 +50,6 @@
  {
   "shot": "s06",
   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_1.jpg",
-  "t0": 22.87,
-  "t1": 24.07,
-  "frames": 6,
-  "why": "faraday.armL.rotation+faraday.armR.rotation"
- },
- {
-  "shot": "s06",
-  "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_2.jpg",
   "t0": 24.08,
   "t1": 25.48,
   "frames": 7,
@@ -65,7 +57,7 @@
  },
  {
   "shot": "s06",
-  "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_3.jpg",
+  "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_2.jpg",
   "t0": 26.77,
   "t1": 29.57,
   "frames": 14,

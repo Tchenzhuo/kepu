@@ -89,13 +89,13 @@
   "shot": "s06",
   "copy": "s06.plate",
   "status": "ok",
-  "visible_s": 3.53,
+  "visible_s": 3.57,
   "required_s": 3.411,
   "short_by": 0.0,
   "binding_text": "复冰实验（示意重建）",
   "cropped": false,
-  "t0": 21.17,
-  "t1": 25.03
+  "t0": 23.17,
+  "t1": 27.07
  },
  {
   "id": "s06:person_label#24",
@@ -117,12 +117,12 @@
   "shot": "s06",
   "copy": "s06.credit",
   "status": "ok",
-  "visible_s": 5.0,
+  "visible_s": 3.0,
   "required_s": 0.0,
   "short_by": 0.0,
   "binding_text": "示意重建画面 · 非史料影像",
   "cropped": false,
-  "t0": 21.17,
+  "t0": 23.17,
   "t1": 26.5
  },
  {

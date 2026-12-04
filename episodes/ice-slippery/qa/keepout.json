@@ -37,6 +37,11 @@
    "skater",
    "thermo"
   ],
+  "s06h": [
+   "faraday",
+   "iceA",
+   "iceB"
+  ],
   "s06": [
    "faraday",
    "iceA",

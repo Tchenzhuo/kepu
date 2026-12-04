@@ -2,6 +2,22 @@
  "summary": {
   "video": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\final.mp4",
   "duration": 53.27,
+  "scale_tiers": {
+   "s01": "close",
+   "s02": "medium",
+   "s03": "close",
+   "s04": "close",
+   "s05": "medium",
+   "s06h": "macro",
+   "s06": "medium",
+   "s07": "close",
+   "s08": "micro",
+   "s09": "close",
+   "s10": "medium"
+  },
+  "advisories": {
+   "macro_establishing_shot": true
+  },
   "size": "1920x1080",
   "fps": "30/1",
   "audio": "48000Hz/2ch",
@@ -10,8 +26,9 @@
    "LRA_LU": 2.2,
    "true_peak_dBFS": -1.6
   },
-  "n_shots": 10,
+  "n_shots": 11,
   "shot_types": [
+   "ARCH_HALL",
    "CHAR_STAGE",
    "DATA_PROP",
    "DOC_ON_DESK",
@@ -21,7 +38,7 @@
    "PROP_METAPHOR",
    "TITLE_CARD"
   ],
-  "mean_shot_s": 5.33,
+  "mean_shot_s": 4.84,
   "speech_cps": 5.12,
   "line_gap_median": 0.13,
   "subtitle_coverage": 0.915,
@@ -44,11 +61,11 @@
   "subtitle_onset_err_mean": 0.061,
   "silences": [],
   "image": {
-   "luma_mean": 31.5,
-   "contrast_std": 23.1,
-   "lab_b_mean": 4.8,
-   "frac_px_L_lt15": 0.438,
-   "frac_px_L_gt95": 0.0045
+   "luma_mean": 31.7,
+   "contrast_std": 22.8,
+   "lab_b_mean": 5.1,
+   "frac_px_L_lt15": 0.422,
+   "frac_px_L_gt95": 0.0044
   },
   "beats_per_min": 13.33,
   "checks": {
@@ -91,7 +108,7 @@
    "luma_mean": 12.0,
    "contrast_std": 16.2,
    "lab_b_mean": -5.0,
-   "frac_px_L_lt15": 0.747,
+   "frac_px_L_lt15": 0.746,
    "frac_px_L_gt95": 0.0052
   },
   "s03": {
@@ -115,20 +132,29 @@
   "s05": {
    "type": "CHAR_STAGE",
    "dur": 4.1,
-   "luma_mean": 48.7,
-   "contrast_std": 33.3,
-   "lab_b_mean": 4.8,
+   "luma_mean": 48.6,
+   "contrast_std": 33.2,
+   "lab_b_mean": 4.9,
    "frac_px_L_lt15": 0.26,
-   "frac_px_L_gt95": 0.0177
+   "frac_px_L_gt95": 0.0179
+  },
+  "s06h": {
+   "type": "ARCH_HALL",
+   "dur": 2.0,
+   "luma_mean": 30.3,
+   "contrast_std": 12.5,
+   "lab_b_mean": 13.9,
+   "frac_px_L_lt15": 0.11,
+   "frac_px_L_gt95": 0.0002
   },
   "s06": {
    "type": "CHAR_STAGE",
-   "dur": 10.13,
-   "luma_mean": 33.3,
-   "contrast_std": 23.7,
-   "lab_b_mean": 9.9,
-   "frac_px_L_lt15": 0.412,
-   "frac_px_L_gt95": 0.011
+   "dur": 8.13,
+   "luma_mean": 35.7,
+   "contrast_std": 24.3,
+   "lab_b_mean": 10.8,
+   "frac_px_L_lt15": 0.376,
+   "frac_px_L_gt95": 0.0131
   },
   "s07": {
    "type": "DOC_ON_DESK",
@@ -142,19 +168,19 @@
   "s08": {
    "type": "MICRO_VIEW",
    "dur": 11.0,
-   "luma_mean": 32.9,
+   "luma_mean": 32.7,
    "contrast_std": 33.1,
    "lab_b_mean": -5.4,
-   "frac_px_L_lt15": 0.482,
-   "frac_px_L_gt95": 0.002
+   "frac_px_L_lt15": 0.484,
+   "frac_px_L_gt95": 0.0019
   },
   "s09": {
    "type": "POV_CLOSE",
    "dur": 4.97,
    "luma_mean": 14.8,
-   "contrast_std": 11.4,
+   "contrast_std": 11.5,
    "lab_b_mean": 0.7,
-   "frac_px_L_lt15": 0.57,
+   "frac_px_L_lt15": 0.569,
    "frac_px_L_gt95": 0.0005
   },
   "s10": {
@@ -255,14 +281,6 @@
   {
    "shot": "s06",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_1.jpg",
-   "t0": 22.87,
-   "t1": 24.07,
-   "frames": 6,
-   "why": "faraday.armL.rotation+faraday.armR.rotation"
-  },
-  {
-   "shot": "s06",
-   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_2.jpg",
    "t0": 24.08,
    "t1": 25.48,
    "frames": 7,
@@ -270,7 +288,7 @@
   },
   {
    "shot": "s06",
-   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_3.jpg",
+   "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s06_2.jpg",
    "t0": 26.77,
    "t1": 29.57,
    "frames": 14,
@@ -303,7 +321,7 @@
    {
     "level": "info",
     "line": "-",
-    "msg": "10 shots, 8 types: ['CHAR_STAGE', 'DATA_PROP', 'DOC_ON_DESK', 'END_CARD', 'MICRO_VIEW', 'POV_CLOSE', 'PROP_METAPHOR', 'TITLE_CARD']"
+    "msg": "11 shots, 9 types: ['ARCH_HALL', 'CHAR_STAGE', 'DATA_PROP', 'DOC_ON_DESK', 'END_CARD', 'MICRO_VIEW', 'POV_CLOSE', 'PROP_METAPHOR', 'TITLE_CARD']"
    }
   ],
   "readcheck": [
@@ -397,13 +415,13 @@
     "shot": "s06",
     "copy": "s06.plate",
     "status": "ok",
-    "visible_s": 3.53,
+    "visible_s": 3.57,
     "required_s": 3.411,
     "short_by": 0.0,
     "binding_text": "复冰实验（示意重建）",
     "cropped": false,
-    "t0": 21.17,
-    "t1": 25.03
+    "t0": 23.17,
+    "t1": 27.07
    },
    {
     "id": "s06:person_label#24",
@@ -425,12 +443,12 @@
     "shot": "s06",
     "copy": "s06.credit",
     "status": "ok",
-    "visible_s": 5.0,
+    "visible_s": 3.0,
     "required_s": 0.0,
     "short_by": 0.0,
     "binding_text": "示意重建画面 · 非史料影像",
     "cropped": false,
-    "t0": 21.17,
+    "t0": 23.17,
     "t1": 26.5
    },
    {
@@ -543,6 +561,11 @@
      "skater",
      "thermo"
     ],
+    "s06h": [
+     "faraday",
+     "iceA",
+     "iceB"
+    ],
     "s06": [
      "faraday",
      "iceA",
@@ -566,6 +589,149 @@
     ]
    },
    "hits": []
+  },
+  "collision": {
+   "shots": {
+    "s01": {
+     "checked_frames": 77,
+     "placed": [
+      {
+       "prop": "shoeL",
+       "on": "ice",
+       "dz_mm": 6.2
+      },
+      {
+       "prop": "shoeR",
+       "on": "ice",
+       "dz_mm": -6.72
+      }
+     ],
+     "pairs": {}
+    },
+    "s02": {
+     "checked_frames": 22,
+     "placed": [
+      {
+       "prop": "mascot",
+       "on": "floor",
+       "dz_mm": 1.0
+      }
+     ],
+     "pairs": {}
+    },
+    "s03": {
+     "checked_frames": 62,
+     "placed": [
+      {
+       "prop": "skater",
+       "on": "rink",
+       "dz_mm": 0.77
+      },
+      {
+       "prop": "thermo",
+       "on": "desk",
+       "dz_mm": 22.6
+      }
+     ],
+     "pairs": {}
+    },
+    "s04": {
+     "checked_frames": 88,
+     "placed": [
+      {
+       "prop": "skater",
+       "on": "rink",
+       "dz_mm": 0.77
+      },
+      {
+       "prop": "thermo",
+       "on": "desk",
+       "dz_mm": 22.6
+      }
+     ],
+     "pairs": {}
+    },
+    "s05": {
+     "checked_frames": 75,
+     "placed": [
+      {
+       "prop": "skater",
+       "on": "rink",
+       "dz_mm": 0.77
+      },
+      {
+       "prop": "thermo",
+       "on": "desk",
+       "dz_mm": 22.6
+      }
+     ],
+     "pairs": {}
+    },
+    "s06h": {
+     "checked_frames": 21,
+     "placed": [
+      {
+       "prop": "faraday",
+       "on": "floor",
+       "dz_mm": 1.0
+      },
+      {
+       "prop": "iceA",
+       "on": "table",
+       "dz_mm": 0.06
+      },
+      {
+       "prop": "iceB",
+       "on": "table",
+       "dz_mm": 1.94
+      }
+     ],
+     "pairs": {}
+    },
+    "s06": {
+     "checked_frames": 169,
+     "placed": [],
+     "pairs": {}
+    },
+    "s07": {
+     "checked_frames": 22,
+     "placed": [],
+     "pairs": {}
+    },
+    "s08": {
+     "checked_frames": 143,
+     "placed": [],
+     "pairs": {}
+    },
+    "s09": {
+     "checked_frames": 51,
+     "placed": [
+      {
+       "prop": "shoeL",
+       "on": "ice",
+       "dz_mm": 6.2
+      },
+      {
+       "prop": "shard",
+       "on": "ice",
+       "dz_mm": 6.11
+      }
+     ],
+     "pairs": {}
+    },
+    "s10": {
+     "checked_frames": 43,
+     "placed": [
+      {
+       "prop": "mascot",
+       "on": "floor",
+       "dz_mm": 1.0
+      }
+     ],
+     "pairs": {}
+    }
+   },
+   "clips": []
   },
   "asr": {
    "results": [
@@ -838,48 +1004,38 @@
     "miss": 0,
     "rebuilt": []
    },
-   "overlay": {
-    "hit": 0,
-    "miss": 1,
-    "rebuilt": [
-     "keycard"
-    ]
-   },
    "probe": {
-    "hit": 3,
-    "miss": 7,
-    "rebuilt": [
-     "s02",
-     "s03",
-     "s04",
-     "s05",
-     "s07",
-     "s08",
-     "s10"
-    ]
+    "hit": 11,
+    "miss": 0,
+    "rebuilt": []
    },
    "render.final": {
-    "hit": 3,
-    "miss": 7,
-    "rebuilt": [
-     "s02",
-     "s03",
-     "s04",
-     "s05",
-     "s07",
-     "s08",
-     "s10"
-    ]
-   },
-   "compose.segment.final": {
     "hit": 0,
-    "miss": 10,
+    "miss": 11,
     "rebuilt": [
      "s01",
      "s02",
      "s03",
      "s04",
      "s05",
+     "s06h",
+     "s06",
+     "s07",
+     "s08",
+     "s09",
+     "s10"
+    ]
+   },
+   "compose.segment.final": {
+    "hit": 0,
+    "miss": 11,
+    "rebuilt": [
+     "s01",
+     "s02",
+     "s03",
+     "s04",
+     "s05",
+     "s06h",
      "s06",
      "s07",
      "s08",
@@ -891,7 +1047,7 @@
     "hit": 0,
     "miss": 1,
     "rebuilt": [
-     "10/10 segments rendered + concat"
+     "11/11 segments rendered + concat"
     ]
    },
    "compose.audio": {
@@ -909,7 +1065,7 @@
     ]
    }
   },
-  "wall_s": 1434.1,
+  "wall_s": 2376.8,
   "draft_gates": [
    "G1",
    "G2",
@@ -932,6 +1088,10 @@
    "keepout": {
     "ok": true,
     "msg": "0 overlay(s) cover protected 3D objects"
+   },
+   "collision": {
+    "ok": true,
+    "msg": "0 3D clipping pair(s), see qa/collision.json"
    },
    "master": {
     "ok": true,

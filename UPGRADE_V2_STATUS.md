@@ -5,8 +5,8 @@
 | 阶段 | 状态 |
 |---|---|
 | A 紧急止血（模块一） | ✅ 2026-12-03 完成 |
-| B 防穿模与接触、宏观大景（模块二、三） | 进行中 |
-| C 建模风格模块（模块四） | 未开始 |
+| B 防穿模与接触、宏观大景（模块二、三） | ✅ 2026-12-04 完成 |
+| C 建模风格模块（模块四） | 已备：`kepu/modeling_style.py` + 4 套 `library/modeling_styles/*/style.yaml` 与 `STYLE.md`；尚未接入 kit / overlays / CLI |
 | D 双引擎渲染、画质/音频门禁（模块五、六.1–6.2） | 未开始 |
 | E 多后端 TTS、ASR 增强、导演前置与分镜草拟（模块六.3、七） | 未开始 |
 
@@ -52,3 +52,31 @@
 ### 遗留（不阻塞，后续阶段处理）
 - `01_facts.yaml`、`02_script.yaml` 仍是规则生效前写的（出处签名 `unsigned`，每次构建告警）；Phase D 的 `SOURCES.jsonl` 与真实文献页需要 agy 检索时一并交给 agy。
 - 9 句台词的**字符**相似度 < 0.92（同音字），靠强制比对通过；若要字符级也达标，需要拼音比对（需安装 `pypinyin`，未安装）。
+
+## Phase B（模块二、三）
+- kit：支撑面登记（desk/floor/ground/table）、`place_on` 按修改器生效后的网格最低点自动接地、`floor_clamp` 逐帧防扎地、`Action.floor_z`；探针阶段碰撞门禁（BVH，网格内缩 2 mm，晶格按球体精确判定）→ `qa/collision.json`，退出码 8，`--until probe` 只跑到门禁。
+- 修复：钉偶衬衫/围巾挂到根节点、手臂枢轴移到身体外侧；冰盘边圈挂到冰盘；晶格振幅上限 0.26 a + 近邻斥力。
+- ice-slippery 现存穿模 16 对全部清零：温度计刻度板插入桌面 21.6 mm、滑冰小人摔倒插入冰盘 20 mm/桌面 10 mm、法拉第手臂插入桌面、吉祥物陷入舞台、鞋底/冰片陷入冰面；裤腿入鞋口与冰块接缝光条用 `allow_intersect` 豁免。
+- 宏观：新镜头类型 ESTAB_WIDE / ENV_AERIAL / ARCH_HALL + `scale_tier`；`kepu/blender/sets/` 4 套大景（城市大道、讲堂书库、冰湖远山、展厅沙盘），世界环境 solid / gradient_horizon / nishita_sky / hdri + 景深雾；`tools/set_board.py` → `qa/macro_set_board.jpg`；QA 建议项 `macro_establishing_shot`（不阻塞）。
+- ice-slippery 新增 s06h（ARCH_HALL，讲堂大景推向讲台，配 l09「1850年 伦敦」），s06 改为 l10–l12。
+- 已知限制：EEVEE 5.0.1 下冰湖布景开世界体积雾会整帧全黑（其他布景正常），该布景改用两个按高度递减的体积雾盒子。
+### 回归构建（不加 `--soft-gates`，exit 0，`episodes/ice-slippery/qa/phaseB_build.log`）
+| 指标 | Phase A | Phase B |
+|---|---|---|
+| 片长 | 53.27 s | 53.27 s（新增 s06h，s06 相应缩短） |
+| 穿模（探针碰撞门禁） | 未检测（实测 16 对） | **0**（773 帧、15 个道具自动接地） |
+| keepout | 0 | 0 |
+| 宏观大景 | 0 | 1（s06h ARCH_HALL，`macro_establishing_shot` 建议项通过） |
+| 字幕覆盖率（叙事区间） | 91.5% | 91.5% |
+| ASR / readcheck | 18/18 · 15/15 | 18/18 · 15/15 |
+| 响度 I / TP / LRA | −14.0 / −1.6 / 2.2 | −14.0 / −1.6 / 2.2 |
+| QA | 19/19 | 19/19 |
+| 渲染 | — | 11 镜全部重渲（kit 签名变化），整体 2377 s |
+| 跨镜 L* | 5.3 – 52.6 | 5.3 – 52.6（s02 12.0、s09 14.8、s10 5.3 偏黑，Phase D 6.1 处理） |
+
+测试：`tests/test_phaseB.py` 9 项（含真实 Blender 探针），共 75 项通过。
+
+- 调试时误在 `C:\.cache\set_board\` 写了一张调试帧（相对路径），可手动删除，不影响项目。
+
+## 恢复计划
+2026-12-04 09:00 本会话定时任务继续（用户要求：先完成全部剩余 Phase，最后全部完成后再一次性上传 GitHub；中途只做本地提交）。Phase B 回归构建已通过（exit 0，QA 19/19，0 穿模），尚未提交。下一步：提交推送 Phase B → Phase C → D → E（每阶段测试 + 不加 `--soft-gates` 的回归构建 + 推送）。

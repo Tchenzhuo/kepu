@@ -1,0 +1,143 @@
+{
+ "shots": {
+  "s01": {
+   "checked_frames": 77,
+   "placed": [
+    {
+     "prop": "shoeL",
+     "on": "ice",
+     "dz_mm": 6.2
+    },
+    {
+     "prop": "shoeR",
+     "on": "ice",
+     "dz_mm": -6.72
+    }
+   ],
+   "pairs": {}
+  },
+  "s02": {
+   "checked_frames": 22,
+   "placed": [
+    {
+     "prop": "mascot",
+     "on": "floor",
+     "dz_mm": 1.0
+    }
+   ],
+   "pairs": {}
+  },
+  "s03": {
+   "checked_frames": 62,
+   "placed": [
+    {
+     "prop": "skater",
+     "on": "rink",
+     "dz_mm": 0.77
+    },
+    {
+     "prop": "thermo",
+     "on": "desk",
+     "dz_mm": 22.6
+    }
+   ],
+   "pairs": {}
+  },
+  "s04": {
+   "checked_frames": 88,
+   "placed": [
+    {
+     "prop": "skater",
+     "on": "rink",
+     "dz_mm": 0.77
+    },
+    {
+     "prop": "thermo",
+     "on": "desk",
+     "dz_mm": 22.6
+    }
+   ],
+   "pairs": {}
+  },
+  "s05": {
+   "checked_frames": 75,
+   "placed": [
+    {
+     "prop": "skater",
+     "on": "rink",
+     "dz_mm": 0.77
+    },
+    {
+     "prop": "thermo",
+     "on": "desk",
+     "dz_mm": 22.6
+    }
+   ],
+   "pairs": {}
+  },
+  "s06h": {
+   "checked_frames": 21,
+   "placed": [
+    {
+     "prop": "faraday",
+     "on": "floor",
+     "dz_mm": 1.0
+    },
+    {
+     "prop": "iceA",
+     "on": "table",
+     "dz_mm": 0.06
+    },
+    {
+     "prop": "iceB",
+     "on": "table",
+     "dz_mm": 1.94
+    }
+   ],
+   "pairs": {}
+  },
+  "s06": {
+   "checked_frames": 169,
+   "placed": [],
+   "pairs": {}
+  },
+  "s07": {
+   "checked_frames": 22,
+   "placed": [],
+   "pairs": {}
+  },
+  "s08": {
+   "checked_frames": 143,
+   "placed": [],
+   "pairs": {}
+  },
+  "s09": {
+   "checked_frames": 51,
+   "placed": [
+    {
+     "prop": "shoeL",
+     "on": "ice",
+     "dz_mm": 6.2
+    },
+    {
+     "prop": "shard",
+     "on": "ice",
+     "dz_mm": 6.11
+    }
+   ],
+   "pairs": {}
+  },
+  "s10": {
+   "checked_frames": 43,
+   "placed": [
+    {
+     "prop": "mascot",
+     "on": "floor",
+     "dz_mm": 1.0
+    }
+   ],
+   "pairs": {}
+  }
+ },
+ "clips": []
+}

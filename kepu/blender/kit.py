@@ -29,6 +29,10 @@ STYLE = JOB.get("style", {})
 FPS = JOB["fps"]
 NF = JOB["frames"]
 DUR = NF / FPS
+LIBRARY = Path(__file__).resolve().parents[2] / "library"    # repo library/ (HDRIs); not part of the job -> not in cache keys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sets as SETPKG     # kepu/blender/sets: macro set builders + their world/fog DEFAULTS (V2 module 3)
+SP = {**SETPKG.DEFAULTS.get(JOB["set"], {}), **JOB.get("set_params", {})}   # effective set params
 
 
 # ============================================================================ render setup
@@ -62,17 +66,88 @@ def setup_render():
             break
         except Exception:
             pass
-    S.view_settings.exposure = float(STYLE.get("exposure", 0.0)) + float(JOB.get("set_params", {}).get("exposure", 0.0))
+    S.view_settings.exposure = float(STYLE.get("exposure", 0.0)) + float(SP.get("exposure", 0.0))
     w = bpy.data.worlds.new("World")
     S.world = w
     try:
         w.use_nodes = True
     except Exception:
         pass
-    bg = w.node_tree.nodes.get("Background")
-    col = JOB.get("set_params", {}).get("world", STYLE.get("world", [0.004, 0.004, 0.005]))
+    world_setup(w, SP)
+
+
+def _wp(p, key, default):
+    """World/atmosphere parameter: set_params win over the style, then the default."""
+    return p.get(key, STYLE.get(key, default))
+
+
+def world_setup(w, p):
+    """World background (V2 module 3.1.3): solid | gradient_horizon | nishita_sky | hdri, plus optional fog.
+      solid             one colour (the V1 look)                       world: [r,g,b]
+      gradient_horizon  horizon -> zenith gradient                     horizon: [..], zenith: [..], world_strength
+      nishita_sky       physical sky (Blender 5: MULTIPLE_SCATTERING)  sun_elevation, sun_rotation (deg), world_strength
+      hdri              library/hdri/<hdri> (CC0) environment map      hdri: file name, world_strength
+    Fog (depth haze for macro sets): fog_density > 0 adds a world Volume Scatter (+ absorption tint) limited to
+    [fog_start, fog_end] metres from the camera, so distance falls back into the atmosphere colour."""
+    nt = w.node_tree
+    bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_WORLD")
+    mode = _wp(p, "world_mode", "solid")
+    strength = float(_wp(p, "world_strength", 1.0))
+    col = _wp(p, "world", [0.004, 0.004, 0.005])
     bg.inputs[0].default_value = (*col, 1)
-    bg.inputs[1].default_value = 1.0
+    bg.inputs[1].default_value = strength if mode != "solid" else 1.0
+    if mode == "gradient_horizon":
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+        nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+        el = ramp.color_ramp.elements
+        el[0].position, el[1].position = 0.5, 0.78           # Generated Z: 0.5 = horizon, 1 = zenith
+        el[0].color = (*_wp(p, "horizon", [0.10, 0.12, 0.16]), 1)
+        el[1].color = (*_wp(p, "zenith", [0.01, 0.015, 0.03]), 1)
+        nt.links.new(ramp.outputs["Color"], bg.inputs[0])
+    elif mode == "nishita_sky":
+        sky = nt.nodes.new("ShaderNodeTexSky")
+        types = [i.identifier for i in sky.bl_rna.properties["sky_type"].enum_items]
+        for want in ("MULTIPLE_SCATTERING", "NISHITA", "SINGLE_SCATTERING", "HOSEK_WILKIE"):
+            if want in types:
+                sky.sky_type = want
+                break
+        if hasattr(sky, "sun_disc"):   # the disc's huge radiance turns a world volume black (NaN) in EEVEE
+            sky.sun_disc = bool(_wp(p, "sun_disc", False))
+        for k, v in (("sun_elevation", math.radians(_wp(p, "sun_elevation", 4.0))),
+                     ("sun_rotation", math.radians(_wp(p, "sun_rotation", 200.0))), ("sun_intensity", _wp(p, "sun_intensity", 0.6))):
+            if hasattr(sky, k):
+                setattr(sky, k, v)
+        nt.links.new(sky.outputs["Color"], bg.inputs[0])
+    elif mode == "hdri":
+        f = LIBRARY / "hdri" / str(_wp(p, "hdri", ""))
+        if f.is_file():
+            env = nt.nodes.new("ShaderNodeTexEnvironment")
+            env.image = bpy.data.images.load(str(f))
+            nt.links.new(env.outputs["Color"], bg.inputs[0])
+        else:
+            print(f"WARN hdri {f} missing; using the solid world colour", flush=True)
+    dens = float(_wp(p, "fog_density", 0.0))
+    if dens > 0:
+        vs = nt.nodes.new("ShaderNodeVolumePrincipled")
+        vs.inputs["Color"].default_value = (*_wp(p, "fog_color", [0.55, 0.6, 0.7]), 1)
+        vs.inputs["Density"].default_value = dens
+        if "Anisotropy" in vs.inputs:
+            vs.inputs["Anisotropy"].default_value = float(_wp(p, "fog_anisotropy", 0.35))   # forward scatter: light shafts
+        nt.links.new(vs.outputs[0], out.inputs["Volume"])
+        ee = S.eevee
+        for k, v in (("volumetric_start", float(_wp(p, "fog_start", 0.5))), ("volumetric_end", float(_wp(p, "fog_end", 60.0))),
+                     ("volumetric_tile_size", "8"), ("volumetric_samples", 48),
+                     ("use_volumetric_shadows", bool(_wp(p, "fog_shadows", True))),
+                     ("volumetric_shadow_samples", 16), ("volumetric_light_clamp", float(_wp(p, "fog_light_clamp", 20.0)))):
+            if hasattr(ee, k):
+                try:
+                    setattr(ee, k, v)
+                except Exception:
+                    pass
 
 
 setup_render()
@@ -324,6 +399,16 @@ def register(name, o):
     return o
 
 
+SUPPORTS = {}      # name -> object: surfaces props rest on (desk top, floor, ground, table): place_on targets + collision
+ATOMS = {}         # lattice -> [(molecule empty, [(sphere object, radius)])]: collision-checked as exact spheres
+
+
+def support(name, o):
+    SUPPORTS[name] = o
+    OBJ.setdefault(name, o)
+    return o
+
+
 # ============================================================================ sets
 def dust_motes(center, extent, n=40, color=(1.0, 0.8, 0.55), strength=2.5, r=0.0012):
     m = mat("mote", (1, 1, 1), emit=color, estr=strength)
@@ -342,7 +427,7 @@ def dust_motes(center, extent, n=40, color=(1.0, 0.8, 0.55), strength=2.5, r=0.0
 
 
 def set_dark_desk(p):
-    top = prim("cube", "desk", loc=(0, 0, -0.025), scale=(3.0, 2.0, 0.025), mat=wood_mat(scale=p.get("wood_scale", 5)))
+    top = support("desk", prim("cube", "desk", loc=(0, 0, -0.025), scale=(3.0, 2.0, 0.025), mat=wood_mat(scale=p.get("wood_scale", 5))))
     back = prim("plane", "backwall", size=8, loc=(0, 3.5, 1.5), rot=(90, 0, 0), mat=mat("wall", (0.012, 0.011, 0.01), rough=0.9))
     kc = p.get("key_color", STYLE.get("key_color", [1.0, 0.72, 0.42]))
     light("AREA", "key", p.get("key_pos", (-1.2, -0.8, 1.6)), p.get("key_energy", 160), kc, size=0.6, look_at=(0, 0.2, 0))
@@ -355,7 +440,7 @@ def set_dark_desk(p):
 
 
 def set_night_street(p):
-    g = prim("plane", "ground", size=40, mat=icy_ground_mat())
+    g = support("ground", prim("plane", "ground", size=40, mat=icy_ground_mat()))
     snow = mat("snow", (0.75, 0.78, 0.82), rough=0.85, sss=0.2)
     for i in range(16):
         side = -1 if i % 2 else 1
@@ -388,7 +473,7 @@ def set_night_street(p):
 
 def set_stage(p):
     floor_c = p.get("floor", [0.02, 0.025, 0.03])
-    prim("plane", "floor", size=20, mat=mat("stagefloor", floor_c, rough=0.25, coat=0.3))
+    support("floor", prim("plane", "floor", size=20, mat=mat("stagefloor", floor_c, rough=0.25, coat=0.3)))
     cur = p.get("curtain", STYLE.get("curtain", [0.03, 0.11, 0.16]))
     cm = mat("curtain", cur, rough=0.8, sss=0.05)
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 4, 3))
@@ -404,7 +489,7 @@ def set_stage(p):
 
 
 def set_room(p):
-    prim("plane", "floor", size=12, mat=wood_mat("floorwood", (0.10, 0.05, 0.025), (0.2, 0.11, 0.05), scale=3))
+    support("floor", prim("plane", "floor", size=12, mat=wood_mat("floorwood", (0.10, 0.05, 0.025), (0.2, 0.11, 0.05), scale=3)))
     wall_c = p.get("wall", [0.04, 0.07, 0.05])
     prim("plane", "wall", size=12, loc=(0, 3, 3), rot=(90, 0, 0), mat=mat("wall", wall_c, rough=0.85))
     prim("plane", "wainscot", size=1, loc=(0, 2.98, 0.45), rot=(90, 0, 0), scale=(12, 0.9, 1), mat=mat("wains", (0.08, 0.045, 0.025), rough=0.6))
@@ -416,7 +501,7 @@ def set_room(p):
     light("AREA", "moonwin", (1.8, 2.6, 1.9), 25, (0.55, 0.7, 1.0), size=1.2, look_at=(0, 0, 0.8))
     if p.get("table", True):
         tw = wood_mat("tablewood", (0.14, 0.07, 0.03), (0.26, 0.13, 0.06), scale=4)
-        prim("cube", "table", loc=(0, 0.3, 0.74), scale=(0.7, 0.4, 0.025), mat=tw)
+        support("table", prim("cube", "table", loc=(0, 0.3, 0.74), scale=(0.7, 0.4, 0.025), mat=tw))
         for i, (x, y) in enumerate([(-0.62, 0.0), (0.62, 0.0), (-0.62, 0.6), (0.62, 0.6)]):
             prim("cyl", f"tleg{i}", size=0.03, depth=0.74, loc=(x, y, 0.37), mat=tw)
     if p.get("candle", True):
@@ -463,9 +548,10 @@ def peg_doll(name, at, p):
     r = h * 0.2
     body = prim("cyl", f"{name}.body", size=r, depth=h * 0.62, loc=(at[0], at[1], at[2] + h * 0.31), mat=bm)
     bevel(body, r * 0.35, 5)
+    clothes = []
     if p.get("shirt", None):
-        prim("cube", f"{name}.shirt", loc=(at[0], at[1] - r * 0.98, at[2] + h * 0.45), scale=(r * 0.22, 0.002, h * 0.14),
-             mat=mat("shirt", p["shirt"], rough=0.7))
+        clothes.append(prim("cube", f"{name}.shirt", loc=(at[0], at[1] - r * 0.98, at[2] + h * 0.45), scale=(r * 0.22, 0.002, h * 0.14),
+                            mat=mat("shirt", p["shirt"], rough=0.7)))
     head = prim("sphere", f"{name}.head", size=h * 0.2, loc=(at[0], at[1], at[2] + h * 0.8), mat=sm)
     eye = mat("pegeye", (0.01, 0.01, 0.012), rough=0.2, coat=0.6)
     for sx in (-1, 1):
@@ -493,19 +579,21 @@ def peg_doll(name, at, p):
         b2 = prim("cyl", f"{name}.crown", size=h * 0.16, depth=h * 0.22, loc=(at[0], at[1], at[2] + h * 1.07), mat=hm)
         parent(b1, head); parent(b2, head)
     if p.get("scarf"):
-        sc = prim("torus", f"{name}.scarf", size=r * 0.75, minor=r * 0.25, loc=(at[0], at[1], at[2] + h * 0.6), mat=mat("scarf", p["scarf"], rough=0.9))
+        clothes.append(prim("torus", f"{name}.scarf", size=r * 0.75, minor=r * 0.25, loc=(at[0], at[1], at[2] + h * 0.6),
+                            mat=mat("scarf", p["scarf"], rough=0.9)))
     arms = {}
+    ax = r * (1.0 + 0.22 + 0.04)      # shoulder outside the body: arm radius 0.22 r + a small gap (V1: 1.05 r clipped the chest)
     for sx in (-1, 1):
         pivot = link_new(f"{name}.arm{'L' if sx < 0 else 'R'}", None)
-        pivot.location = (at[0] + sx * r * 1.05, at[1], at[2] + h * 0.55)
-        a = prim("cyl", f"{name}.armmesh{sx}", size=r * 0.22, depth=h * 0.32, loc=(at[0] + sx * r * 1.05, at[1], at[2] + h * 0.55 - h * 0.15), mat=bm)
+        pivot.location = (at[0] + sx * ax, at[1], at[2] + h * 0.55)
+        a = prim("cyl", f"{name}.armmesh{sx}", size=r * 0.22, depth=h * 0.32, loc=(at[0] + sx * ax, at[1], at[2] + h * 0.55 - h * 0.15), mat=bm)
         bevel(a, r * 0.1, 3)
         parent(a, pivot)
-        hand = prim("sphere", f"{name}.hand{sx}", size=r * 0.26, loc=(at[0] + sx * r * 1.05, at[1], at[2] + h * 0.55 - h * 0.31), mat=sm, seg=16, rings=8)
+        hand = prim("sphere", f"{name}.hand{sx}", size=r * 0.26, loc=(at[0] + sx * ax, at[1], at[2] + h * 0.55 - h * 0.31), mat=sm, seg=16, rings=8)
         parent(hand, pivot)
         arms[sx] = pivot
-    for o in [body, head] + list(arms.values()):
-        parent(o, root)
+    for o in [body, head] + clothes + list(arms.values()):
+        parent(o, root)          # every part follows the root (V1: shirt and scarf stayed behind when the figure moved)
     for n_, o in ((f"{name}.armL", arms[-1]), (f"{name}.armR", arms[1]), (f"{name}.head", head)):
         register(n_, o)
     # gentle breathing / head idle
@@ -670,7 +758,8 @@ def rink_disk(name, at, p):
     R = p.get("radius", 0.35)
     o = prim("cyl", name, size=R, depth=0.02, loc=(at[0], at[1], at[2] + 0.01), mat=ice_mat("rinkice", (0.5, 0.62, 0.72), rough=0.18, frost=0.2))
     bevel(o, 0.008, 4)
-    prim("torus", name + ".rim", size=R, minor=0.012, loc=(at[0], at[1], at[2] + 0.02), mat=mat("rinkrim", (0.85, 0.85, 0.88), rough=0.5))
+    rim = prim("torus", name + ".rim", size=R, minor=0.012, loc=(at[0], at[1], at[2] + 0.02), mat=mat("rinkrim", (0.85, 0.85, 0.88), rough=0.5))
+    parent(rim, o)
     return o
 
 
@@ -714,19 +803,48 @@ def lattice(name, at, p):
                              [random.uniform(0, 6.28) for _ in range(6)]))
     amp = {"v": p.get("value", 0.0)}
     VALUE[name] = lambda v: amp.__setitem__("v", float(v))
+    ATOMS[name] = [(m[0], [(c, a * (0.22 if ".o" in c.name else 0.12)) for c in m[0].children]) for m in mols]
+    # no interpenetration (V2 2.1.3): (1) each molecule's displacement is capped so that displacement + O radius
+    # stays inside half the lattice spacing (0.48 a); (2) neighbours closer than two molecule bounding radii
+    # (O sphere + the two H spheres, ~0.364 a) are pushed apart every frame, free molecules only.
+    cap = 0.48 * a - 0.22 * a
+    d_min = 2 * 0.364 * a + 0.01 * a
+    base = np.array([tuple(m[1]) for m in mols])
+    free_w = np.array([m[3] for m in mols])
+    dist = np.linalg.norm(base[:, None, :] - base[None, :, :], axis=2)
+    pi, pj = np.nonzero(np.triu(dist < 1.35 * a, 1))   # any pair that can meet: 1.35 a - 2 cap < d_min
+    mob_i, mob_j = free_w[pi] > 0, free_w[pj] > 0
+    keep = mob_i | mob_j
+    pi, pj, mob_i, mob_j = pi[keep], pj[keep], mob_i[keep], mob_j[keep]
+    share_i = np.where(mob_i & mob_j, 0.5, np.where(mob_i, 1.0, 0.0))
+    share_j = np.where(mob_i & mob_j, 0.5, np.where(mob_j, 1.0, 0.0))
 
     def upd(t):
         A = amp["v"] * a
-        for mol, base, rot, w, ph in mols:
+        P = base.copy()
+        for k, (mol, b0, rot, w, ph) in enumerate(mols):
             if w <= 0:
                 q = 0.04 * a
-                mol.location = base + Vector((q * math.sin(t * 3 + ph[0]), q * math.sin(t * 2.6 + ph[1]), 0))
+                P[k] += (q * math.sin(t * 3 + ph[0]), q * math.sin(t * 2.6 + ph[1]), 0)
                 continue
             e = A * w
-            mol.location = base + Vector((e * 0.35 * math.sin(t * 2.3 + ph[0]) + e * 0.15 * math.sin(t * 5.1 + ph[3]),
-                                          e * 0.35 * math.sin(t * 1.9 + ph[1]),
-                                          e * 0.22 * math.sin(t * 2.7 + ph[2])))
+            d = np.array((e * 0.35 * math.sin(t * 2.3 + ph[0]) + e * 0.15 * math.sin(t * 5.1 + ph[3]),
+                          e * 0.35 * math.sin(t * 1.9 + ph[1]), e * 0.22 * math.sin(t * 2.7 + ph[2])))
+            n = float(np.linalg.norm(d))
+            P[k] += d * (min(1.0, cap / n) if n > 1e-9 else 1.0)
             mol.rotation_euler = (rot[0] + e * 1.2 * math.sin(t * 1.7 + ph[4]), rot[1] + e * 1.2 * math.sin(t * 2.1 + ph[5]), rot[2] + e * 0.8 * t)
+        for _ in range(8):
+            v = P[pj] - P[pi]
+            L = np.linalg.norm(v, axis=1)
+            over = np.clip(d_min - L, 0, None)
+            if not over.any():
+                break
+            u = v / np.maximum(L, 1e-9)[:, None]
+            corr = (over[:, None] * u)
+            np.add.at(P, pi, -corr * share_i[:, None])
+            np.add.at(P, pj, corr * share_j[:, None])
+        for k, (mol, *_rest) in enumerate(mols):
+            mol.location = Vector(P[k])
     UPDATERS.append(upd)
     return root
 
@@ -819,7 +937,16 @@ PROPS = dict(peg_doll=peg_doll, mascot_icecube=mascot_icecube, ice_block=ice_blo
 
 
 # ============================================================================ build scene
-SETS[JOB["set"]](JOB.get("set_params", {}))
+class _KitNS:
+    """The kit namespace handed to set builders in sets/ (K.prim, K.mat, K.support, ...)."""
+    def __getattr__(self, name):
+        return globals()[name]
+
+
+K = _KitNS()
+for _n, _fn in SETPKG.BUILDERS.items():
+    SETS[_n] = (lambda f: (lambda p: f(K, p)))(_fn)
+SETS[JOB["set"]](SP)
 for pr in JOB.get("props", []):
     o = PROPS[pr["kind"]](pr["name"], tuple(pr.get("at", [0, 0, 0])), pr.get("params", {}))
     if o is not None:
@@ -831,6 +958,227 @@ for pr in JOB.get("props", []):
         sc = (sc, sc, sc) if isinstance(sc, (int, float)) else tuple(sc)
         o.scale = (o.scale[0] * sc[0], o.scale[1] * sc[1], o.scale[2] * sc[2])
 
+# ============================================================================ physics (V2 module 2)
+# Placement (place_on), per-frame floor clamp and the probe-time collision gate share one geometry view: the
+# EVALUATED mesh (modifiers such as bevel/solidify applied) in world space, so a bevelled box rests on its real
+# rounded bottom, not on its origin.
+COLL = JOB.get("collision") or {}   # probe only: {bodies: [prop names], allow: [...]}
+SHRINK = 0.002          # collision tolerance: surfaces within 2 mm (contact) are not a clip
+MAX_BVH_MESHES = 64     # bigger hierarchies (lattices) are checked analytically (ATOMS), not mesh-by-mesh
+_GEOM, _BVH = {}, {}
+FLOORS = {}             # prop -> ("z", z) | ("surface", support object, clearance)
+FLOOR_ACTS = {}         # prop -> [(t0, floor_z)] from actions with floor_z
+PLACED = []             # placement report for the probe
+
+
+def hier_meshes(o, visible=True):
+    return [x for x in [o] + list(o.children_recursive)
+            if x.type == "MESH" and len(x.data.vertices) and not (visible and x.hide_render)]
+
+
+def local_geom(ob):
+    """Evaluated vertices, vertex normals and polygons in object space (cached: shapes are static, motion is
+    object transforms)."""
+    g = _GEOM.get(ob.name)
+    if g is None:
+        dg = bpy.context.evaluated_depsgraph_get()
+        oe = ob.evaluated_get(dg)
+        me = oe.to_mesh()
+        n = len(me.vertices)
+        v = np.empty(n * 3)
+        me.vertices.foreach_get("co", v)
+        nr = np.empty(n * 3)
+        me.vertices.foreach_get("normal", nr)
+        polys = [tuple(pl.vertices) for pl in me.polygons]
+        oe.to_mesh_clear()
+        g = _GEOM[ob.name] = (v.reshape(-1, 3), nr.reshape(-1, 3), polys)
+    return g
+
+
+def world_geom(ob, shrink=0.0):
+    v, nr, polys = local_geom(ob)
+    M = np.array(ob.matrix_world)
+    R = M[:3, :3]
+    Wv = v @ R.T + M[:3, 3]
+    if shrink:
+        N = nr @ np.linalg.inv(R)                    # normals transform with the inverse-transpose
+        N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+        Wv = Wv - N * shrink
+    return Wv, polys
+
+
+def min_z(o):
+    ms = hier_meshes(o, visible=False)
+    return min(float(world_geom(m)[0][:, 2].min()) for m in ms) if ms else None
+
+
+def footprint_xy(o):
+    ms = hier_meshes(o, visible=False)
+    if not ms:
+        return o.matrix_world.translation.x, o.matrix_world.translation.y
+    P = np.concatenate([world_geom(m)[0] for m in ms])
+    c = (P.min(0) + P.max(0)) / 2
+    return float(c[0]), float(c[1])
+
+
+def surface_top(sup, x, y):
+    """Highest point of `sup` (and its children) straight below/above (x, y); off the surface: its top."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    best = None
+    for m in hier_meshes(sup, visible=False):
+        Mi = m.matrix_world.inverted()
+        org = Mi @ Vector((x, y, 1.0e4))
+        d = (Mi.to_3x3() @ Vector((0.0, 0.0, -1.0))).normalized()
+        hit, loc, _n, _i = m.ray_cast(org, d, depsgraph=dg)
+        if hit:
+            z = (m.matrix_world @ loc).z
+            best = z if best is None else max(best, z)
+    if best is None:
+        best = max(float(world_geom(m)[0][:, 2].max()) for m in hier_meshes(sup, visible=False))
+    return best
+
+
+def place_props():
+    """place_on: drop each prop so its evaluated lowest point rests on the support surface (+clearance), in
+    authoring order (a support listed earlier is placed first). floor_z / place_on also arm the floor clamp."""
+    for pr in JOB.get("props", []):
+        o = OBJ.get(pr["name"])
+        if o is None:
+            continue
+        tgt = pr.get("place_on")
+        if tgt:
+            sup = OBJ.get(tgt) or SUPPORTS.get(tgt) or bpy.data.objects.get(tgt)
+            if sup is None:
+                print(f"WARN place_on: no support '{tgt}' for {pr['name']}", flush=True)
+            else:
+                bpy.context.view_layer.update()
+                clr = float(pr.get("clearance", 0.001))
+                top = surface_top(sup, *footprint_xy(o))
+                dz = top + clr - min_z(o)
+                o.location.z += dz
+                bpy.context.view_layer.update()
+                FLOORS[pr["name"]] = ("surface", sup, clr)
+                PLACED.append(dict(prop=pr["name"], on=tgt, dz_mm=round(dz * 1000, 2)))
+        if pr.get("floor_z") is not None:
+            FLOORS[pr["name"]] = ("z", float(pr["floor_z"]))
+
+
+def floor_clamp(t):
+    """After actions: lift any armed prop whose lowest point sank below its floor (a toppling figure lies ON the
+    ice, not half inside it). Only ever raises, never lowers."""
+    names = set(FLOORS) | set(FLOOR_ACTS)
+    if not names:
+        return
+    bpy.context.view_layer.update()
+    for name in sorted(names):
+        o = OBJ.get(name)
+        if o is None:
+            continue
+        acts = [z for t0, z in FLOOR_ACTS.get(name, []) if t0 <= t]
+        if acts:
+            f = acts[-1]
+        elif name in FLOORS:
+            spec = FLOORS[name]
+            f = spec[1] if spec[0] == "z" else surface_top(spec[1], *footprint_xy(o)) + spec[2]
+        else:
+            continue
+        mz = min_z(o)
+        if mz is not None and mz < f - 1e-5:
+            o.location.z += f - mz                   # prop roots are unparented: location is world space
+            bpy.context.view_layer.update()
+
+
+def _bvh(m):
+    from mathutils.bvhtree import BVHTree
+    key = tuple(round(x, 6) for row in m.matrix_world for x in row)
+    c = _BVH.get(m.name)
+    if c is None or c[0] != key:
+        Wv, polys = world_geom(m, SHRINK)
+        c = _BVH[m.name] = (key, BVHTree.FromPolygons([tuple(v) for v in Wv], polys, epsilon=0.0), (Wv.min(0), Wv.max(0)))
+    return c[1], c[2]
+
+
+def _allowed(a, b, am=None, bm=None):
+    """Shot.allow_intersect: "x" exempts every clip of x (body or mesh name); [x, y] exempts that pair only."""
+    A, B = {a, am} - {None}, {b, bm} - {None}
+    for e in COLL.get("allow", []):
+        if isinstance(e, str):
+            if e in A or e in B:
+                return True
+        elif len(e) == 2 and ((e[0] in A and e[1] in B) or (e[0] in B and e[1] in A)):
+            return True
+    return False
+
+
+def collide_frame(f, t):
+    """All clips on this frame: body-body and body-support mesh pairs (BVH overlap of 2 mm-shrunk meshes) +
+    lattice atom spheres of different molecules."""
+    bodies = []
+    for n in COLL.get("bodies", []):
+        o = OBJ.get(n)
+        if o is None or n in ATOMS:
+            continue
+        ms = hier_meshes(o)
+        if 0 < len(ms) <= MAX_BVH_MESHES:
+            bodies.append((n, ms, False))
+    for n, o in SUPPORTS.items():
+        bodies.append((n, hier_meshes(o), True))
+    clips = []
+    for i in range(len(bodies)):
+        a, ams, asup = bodies[i]
+        for j in range(i + 1, len(bodies)):
+            b, bms, bsup = bodies[j]
+            if (asup and bsup) or _allowed(a, b):
+                continue
+            for am in ams:
+                ba, (alo, ahi) = _bvh(am)
+                for bm in bms:
+                    if _allowed(a, b, am.name, bm.name):
+                        continue
+                    bb, (blo, bhi) = _bvh(bm)
+                    if (alo > bhi).any() or (blo > ahi).any():
+                        continue
+                    faces = ba.overlap(bb)
+                    if not faces:
+                        continue
+                    lo, hi = np.maximum(alo, blo), np.minimum(ahi, bhi)
+                    if asup or bsup:     # depth of the clipping PART (e.g. a hand in a table top), not the whole body
+                        body, part, sup_o = (b, bm, SUPPORTS[a]) if asup else (a, am, SUPPORTS[b])
+                        P = world_geom(part)[0]
+                        c = (P.min(0) + P.max(0)) / 2
+                        pen = surface_top(sup_o, float(c[0]), float(c[1])) - float(P[:, 2].min())
+                        axis = "z"
+                        fix = (f"raise {body} by {max(pen, 0) * 1000 + 1:.1f} mm (or place_on: {a if asup else b})"
+                               if part == OBJ[body] or part.parent == OBJ[body] and len(hier_meshes(OBJ[body])) <= 2
+                               else f"{part.name} dips {max(pen, 0) * 1000:.1f} mm into {a if asup else b}: lift or re-pose that part")
+                    else:
+                        ext = hi - lo
+                        k = int(np.argmin(ext))
+                        pen, axis = float(ext[k]), "xyz"[k]
+                        fix = f"move {b} {pen * 1000 + 1:.1f} mm along {axis} away from {a}"
+                    clips.append(dict(frame=f, t=round(t, 3), obj_a=a, obj_b=b, mesh_a=am.name, mesh_b=bm.name,
+                                      overlap_faces=len(faces), penetration_mm=round(max(pen, 0) * 1000, 2),
+                                      axis=axis, fix=fix))
+    for lat, mols in ATOMS.items():
+        C, R, own, names = [], [], [], []
+        for k, (mol, atoms) in enumerate(mols):
+            for ob, r in atoms:
+                C.append(tuple(ob.matrix_world.translation))
+                R.append(r * max(ob.matrix_world.to_scale()))
+                own.append(k)
+                names.append(ob.name)
+        C, R, own = np.array(C), np.array(R), np.array(own)
+        D = np.linalg.norm(C[:, None, :] - C[None, :, :], axis=2)
+        hit = (D < R[:, None] + R[None, :] - 2 * SHRINK) & (own[:, None] != own[None, :])
+        ii, jj = np.nonzero(np.triu(hit, 1))
+        for i, j in zip(ii[:50], jj[:50]):
+            pen = float(R[i] + R[j] - D[i, j])
+            clips.append(dict(frame=f, t=round(t, 3), obj_a=names[i], obj_b=names[j], mesh_a=names[i], mesh_b=names[j],
+                              overlap_faces=1, penetration_mm=round(pen * 1000, 2), axis="r",
+                              fix=f"{lat}: molecules {mols[own[i]][0].name} / {mols[own[j]][0].name} overlap"))
+    return clips
+
+
 # --------------------------------------------------------------------------- camera
 cam_d = bpy.data.cameras.new("cam")
 CAM = link_new("cam", cam_d)
@@ -838,7 +1186,7 @@ S.camera = CAM
 C = JOB["camera"]
 cam_d.sensor_width = 36
 cam_d.clip_start = 0.005
-cam_d.clip_end = 200
+cam_d.clip_end = float(SP.get("clip_end", 200))      # macro sets see kilometres (mountains, skylines)
 cam_d.dof.use_dof = C.get("fstop", 2.8) < 30
 cam_d.dof.aperture_fstop = C.get("fstop", 2.8)
 
@@ -893,6 +1241,7 @@ def pose_camera(t):
 
 
 # --------------------------------------------------------------------------- actions
+place_props()            # place_on / floor_z (before actions read the props' initial values)
 INIT = {}
 for a in JOB.get("actions", []):
     o = OBJ.get(a["obj"])
@@ -916,6 +1265,11 @@ for a in JOB.get("actions", []):
     GROUPS.setdefault((a["obj"], a["prop"]), []).append(dict(a, _t0=_abs_t(a.get("t0", 0.0)), _t1=_abs_t(a.get("t1", 1.0))))
 for g in GROUPS.values():
     g.sort(key=lambda x: x["_t0"])
+for a in JOB.get("actions", []):
+    if a.get("floor_z") is not None:
+        FLOOR_ACTS.setdefault(a["obj"], []).append((_abs_t(a.get("t0", 0.0)), float(a["floor_z"])))
+for v in FLOOR_ACTS.values():
+    v.sort()
 
 
 def active_action(group, t):
@@ -1013,6 +1367,8 @@ def screen_bbox(o):
 out = Path(JOB["out_dir"]); out.mkdir(parents=True, exist_ok=True)
 PROBE = bool(JOB.get("probe"))
 anchors = {n: [] for n in JOB.get("anchors", [])} if PROBE else {}
+CLIPS, CHECKED = [], 0
+DENSE = [(g["_t0"] - 0.1, g["_t1"] + 0.1) for grp in GROUPS.values() for g in grp]   # full-rate inside actions
 keepout = {n: [] for n in JOB.get("keepout", [])} if PROBE else {}   # boxes designed overlays must not cover (QA)
 ONLY = set(JOB.get("only_frames", []))
 W, H = JOB["width"], JOB["height"]
@@ -1022,6 +1378,7 @@ for f in range(1, NF + 1):
     for u in UPDATERS:
         u(t)
     apply_actions(t)
+    floor_clamp(t)
     if POST:
         bpy.context.view_layer.update()
         for u in POST:
@@ -1037,6 +1394,9 @@ for f in range(1, NF + 1):
         for n in keepout:
             o = OBJ.get(n) or bpy.data.objects.get(n)
             keepout[n].append(screen_bbox(o) if o is not None else None)
+        if COLL and ((f - 1) % int(COLL.get("every", 3)) == 0 or f == NF or any(a <= t <= b for a, b in DENSE)):
+            CLIPS += collide_frame(f, t)
+            CHECKED += 1
         continue
     fp = out / f"f_{f:05d}.jpg"
     if fp.exists() or (ONLY and f not in ONLY):
@@ -1046,6 +1406,16 @@ for f in range(1, NF + 1):
     if f % 30 == 0:
         print(f"[kit] frame {f}/{NF}", flush=True)
 if PROBE:
-    (out / "probe.json").write_text(json.dumps(dict(size=[W, H], anchors=anchors, keepout=keepout)), encoding="utf-8")
+    pairs = {}
+    for c in CLIPS:
+        k = f"{c['obj_a']}|{c['obj_b']}"
+        r = pairs.setdefault(k, dict(first_t=c["t"], last_t=c["t"], frames=0, max_faces=0, max_penetration_mm=0.0, fix=c["fix"]))
+        r.update(last_t=c["t"], frames=r["frames"] + 1, max_faces=max(r["max_faces"], c["overlap_faces"]))
+        if c["penetration_mm"] >= r["max_penetration_mm"]:
+            r.update(max_penetration_mm=c["penetration_mm"], fix=c["fix"])
+    coll = dict(checked_frames=CHECKED, bodies=list(COLL.get("bodies", [])), supports=sorted(SUPPORTS),
+                placed=PLACED, pairs=pairs, clips=CLIPS[:400]) if COLL else None
+    (out / "probe.json").write_text(json.dumps(dict(size=[W, H], anchors=anchors, keepout=keepout, collision=coll)),
+                                    encoding="utf-8")
 (out / "DONE").write_text("ok", encoding="utf-8")
 print("[kit] done", flush=True)
