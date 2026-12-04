@@ -186,7 +186,7 @@ def plan_compose(ep, tl: dict, dirs: dict, style: dict, ov, quality: str, W: int
 
 
 def compose(ep, tl: dict, dirs: dict, style: dict, ov, L: Ledger, quality: str, probes: dict | None = None) -> dict:
-    out_dir = ep.root / "10_out"
+    out_dir = ep.dir("10_out")
     out_dir.mkdir(exist_ok=True)
     seg_dir = ep.root / ".cache" / "segments" / quality
     seg_dir.mkdir(parents=True, exist_ok=True)

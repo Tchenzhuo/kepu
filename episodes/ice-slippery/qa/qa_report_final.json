@@ -63,7 +63,7 @@
   "image": {
    "luma_mean": 31.7,
    "contrast_std": 22.8,
-   "lab_b_mean": 5.1,
+   "lab_b_mean": 5.0,
    "frac_px_L_lt15": 0.422,
    "frac_px_L_gt95": 0.0044
   },
@@ -86,20 +86,67 @@
    "action_strips_generated": true,
    "external_srt_not_named_like_video": true,
    "line_len_le_max": true,
-   "luma_mean_in_ref_band_26_42": true,
-   "clip_frac_lt_1pct": true
+   "luma_mean_in_style_band": true,
+   "clip_frac_in_style_limit": true
   },
   "passed": 19,
-  "total": 19
+  "total": 19,
+  "style": {
+   "id": "tabletop_miniature_v2",
+   "hash": "26ff8ea55e46",
+   "luma_mean_range": [
+    26.0,
+    42.0
+   ],
+   "clip_frac_max": 0.01,
+   "lens_outside_band": [
+    {
+     "shot": "s01",
+     "tier": "close",
+     "lens": 30.0,
+     "band": [
+      75.0,
+      105.0
+     ]
+    },
+    {
+     "shot": "s03",
+     "tier": "close",
+     "lens": 50.0,
+     "band": [
+      75.0,
+      105.0
+     ]
+    },
+    {
+     "shot": "s07",
+     "tier": "close",
+     "lens": 50.0,
+     "band": [
+      75.0,
+      105.0
+     ]
+    },
+    {
+     "shot": "s09",
+     "tier": "close",
+     "lens": 28.0,
+     "band": [
+      75.0,
+      105.0
+     ]
+    }
+   ]
+  }
  },
  "per_shot": {
   "s01": {
    "type": "POV_CLOSE",
    "dur": 4.27,
    "luma_mean": 18.1,
-   "contrast_std": 13.1,
+   "contrast_std": 13.0,
    "lab_b_mean": 0.6,
-   "frac_px_L_lt15": 0.548,
+   "frac_px_L_lt15": 0.547,
    "frac_px_L_gt95": 0.0004
   },
   "s02": {
@@ -108,17 +155,17 @@
    "luma_mean": 12.0,
    "contrast_std": 16.2,
    "lab_b_mean": -5.0,
-   "frac_px_L_lt15": 0.746,
-   "frac_px_L_gt95": 0.0052
+   "frac_px_L_lt15": 0.747,
+   "frac_px_L_gt95": 0.0051
   },
   "s03": {
    "type": "PROP_METAPHOR",
    "dur": 4.47,
-   "luma_mean": 43.1,
+   "luma_mean": 43.0,
    "contrast_std": 18.7,
    "lab_b_mean": 19.4,
    "frac_px_L_lt15": 0.132,
-   "frac_px_L_gt95": 0.0009
+   "frac_px_L_gt95": 0.0008
   },
   "s04": {
    "type": "DATA_PROP",
@@ -127,34 +174,34 @@
    "contrast_std": 30.4,
    "lab_b_mean": 13.4,
    "frac_px_L_lt15": 0.256,
-   "frac_px_L_gt95": 0.0007
+   "frac_px_L_gt95": 0.0008
   },
   "s05": {
    "type": "CHAR_STAGE",
    "dur": 4.1,
    "luma_mean": 48.6,
    "contrast_std": 33.2,
-   "lab_b_mean": 4.9,
+   "lab_b_mean": 4.8,
    "frac_px_L_lt15": 0.26,
-   "frac_px_L_gt95": 0.0179
+   "frac_px_L_gt95": 0.0178
   },
   "s06h": {
    "type": "ARCH_HALL",
    "dur": 2.0,
-   "luma_mean": 30.3,
-   "contrast_std": 12.5,
-   "lab_b_mean": 13.9,
-   "frac_px_L_lt15": 0.11,
+   "luma_mean": 31.4,
+   "contrast_std": 12.4,
+   "lab_b_mean": 13.8,
+   "frac_px_L_lt15": 0.099,
    "frac_px_L_gt95": 0.0002
   },
   "s06": {
    "type": "CHAR_STAGE",
    "dur": 8.13,
-   "luma_mean": 35.7,
+   "luma_mean": 35.6,
    "contrast_std": 24.3,
-   "lab_b_mean": 10.8,
+   "lab_b_mean": 10.7,
    "frac_px_L_lt15": 0.376,
-   "frac_px_L_gt95": 0.0131
+   "frac_px_L_gt95": 0.013
   },
   "s07": {
    "type": "DOC_ON_DESK",
@@ -168,11 +215,11 @@
   "s08": {
    "type": "MICRO_VIEW",
    "dur": 11.0,
-   "luma_mean": 32.7,
+   "luma_mean": 32.6,
    "contrast_std": 33.1,
    "lab_b_mean": -5.4,
-   "frac_px_L_lt15": 0.484,
-   "frac_px_L_gt95": 0.0019
+   "frac_px_L_lt15": 0.485,
+   "frac_px_L_gt95": 0.0018
   },
   "s09": {
    "type": "POV_CLOSE",
@@ -180,7 +227,7 @@
    "luma_mean": 14.8,
    "contrast_std": 11.5,
    "lab_b_mean": 0.7,
-   "frac_px_L_lt15": 0.569,
+   "frac_px_L_lt15": 0.571,
    "frac_px_L_gt95": 0.0005
   },
   "s10": {
@@ -188,8 +235,8 @@
    "dur": 4.2,
    "luma_mean": 5.3,
    "contrast_std": 8.6,
-   "lab_b_mean": -2.6,
-   "frac_px_L_lt15": 0.922,
+   "lab_b_mean": -2.5,
+   "frac_px_L_lt15": 0.923,
    "frac_px_L_gt95": 0.0021
   }
  },
@@ -603,7 +650,7 @@
       {
        "prop": "shoeR",
        "on": "ice",
-       "dz_mm": -6.72
+       "dz_mm": -6.74
       }
      ],
      "pairs": {}
@@ -625,7 +672,7 @@
       {
        "prop": "skater",
        "on": "rink",
-       "dz_mm": 0.77
+       "dz_mm": -0.21
       },
       {
        "prop": "thermo",
@@ -641,7 +688,7 @@
       {
        "prop": "skater",
        "on": "rink",
-       "dz_mm": 0.77
+       "dz_mm": -0.21
       },
       {
        "prop": "thermo",
@@ -657,7 +704,7 @@
       {
        "prop": "skater",
        "on": "rink",
-       "dz_mm": 0.77
+       "dz_mm": -0.21
       },
       {
        "prop": "thermo",
@@ -714,7 +761,7 @@
       {
        "prop": "shard",
        "on": "ice",
-       "dz_mm": 6.11
+       "dz_mm": 7.08
       }
      ],
      "pairs": {}
@@ -1065,7 +1112,7 @@
     ]
    }
   },
-  "wall_s": 2376.8,
+  "wall_s": 2572.1,
   "draft_gates": [
    "G1",
    "G2",

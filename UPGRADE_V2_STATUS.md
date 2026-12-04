@@ -6,7 +6,7 @@
 |---|---|
 | A 紧急止血（模块一） | ✅ 2026-12-03 完成 |
 | B 防穿模与接触、宏观大景（模块二、三） | ✅ 2026-12-04 完成 |
-| C 建模风格模块（模块四） | 已备：`kepu/modeling_style.py` + 4 套 `library/modeling_styles/*/style.yaml` 与 `STYLE.md`；尚未接入 kit / overlays / CLI |
+| C 建模风格模块（模块四） | ✅ 2026-12-04 完成 |
 | D 双引擎渲染、画质/音频门禁（模块五、六.1–6.2） | 未开始 |
 | E 多后端 TTS、ASR 增强、导演前置与分镜草拟（模块六.3、七） | 未开始 |
 
@@ -78,5 +78,26 @@
 
 - 调试时误在 `C:\.cache\set_board\` 写了一张调试帧（相对路径），可手动删除，不影响项目。
 
+## Phase C（模块四）
+- `kepu/modeling_style.py`：三层（风格 DNA `dna_locked` / 可调二级参数 / 单集 `style_overrides`），改 DNA 直接报错；`resolve()` 输出六段 + V1 兼容键 + 内容哈希。`00_brief.yaml` 新增 `modeling_style`、`style_overrides`；旧 `style_preset: dark_tabletop_v1` 自动映射到 `tabletop_miniature_v2`。ice-slippery 已改为 `modeling_style: tabletop_miniature_v2`。
+- Blender kit `StyleContext`：场景和道具照常搭好后整体过一遍风格——倒角倍率/段数（0 即去倒角）、平直/加权法线着色、细分、只向内的手工微凹痕（不制造新接触，摆放与穿模门禁照常有效）；材质节点后处理（粗糙度偏移与区间、饱和度/明度、调色板单色映射、染色、金属/次表面/自发光增益、微噪点凹凸、AO 缝隙做旧、纸艺/拉丝金属/白模质感）；主/辅/轮廓光比例；AgX 色调与默认光圈。建造时只有两处读风格：`prim()` 的低多边形段数、`peg_doll()` 的角色范式（木偶 / 黏土 / 无五官比例人 / 低多边形），动作挂点名称不变。贴图面板（论文页、表盘）与纯发光体不改。
+- 3D 缓存 key 只含会改变像素的风格段（`render3d.style_for_kit`）：只改后期或验收参数不重渲 3D；换风格自动失效旧帧。
+- `overlays.py` 去掉写死的 `TOK`：模板只引用 CSS 变量，`css_root(typography_2d)` 生成 `:root{...}`（字体角色、强调色、印章色、卡片底色/圆角/质感、字幕字号与位置），并进入叠层/贴图缓存 key。
+- QA 亮度带与过曝上限取自风格 `qa_targets`（`luma_mean_in_style_band`、`clip_frac_in_style_limit`）；焦段带作为建议项（`lens_outside_band`）。
+- CLI：`--style <id>` 换整套风格试片（本集微调不带过去，报告与视频写到 `variants/<id>/`，不覆盖正片）；`python -m kepu styles`；`python -m kepu style-board` → `episodes/ice-slippery/qa/modeling_style_board.jpg`（4 风格 × 4 镜头：s04 数据道具 / s05 人物 / s06h 宏观讲堂 / s08 微观晶格，叠层按各风格排版）。
+- 默认风格调整：微噪点凹凸 0.12 → 0.07，且不加在玻璃/冰和强烈非等比缩放的物体上（否则温度计液柱出现点状条纹）。单帧对比：s05 默认风格 L* 53.1，Phase B 为 53.0。
+
+### 回归构建（不加 `--soft-gates`，exit 0，`episodes/ice-slippery/qa/phaseC_build.log`）
+| 指标 | Phase B | Phase C |
+|---|---|---|
+| QA | 19/19 | 19/19（亮度带改由风格给出） |
+| 穿模 / keepout | 0 / 0 | 0 / 0（773 帧，15 个道具接地） |
+| 字幕覆盖率 / 片长 | 91.5% / 53.27 s | 91.5% / 53.27 s |
+| 响度 I / TP / LRA | −14.0 / −1.6 / 2.2 | −14.0 / −1.6 / 2.2 |
+| 渲染 | 11 镜 2377 s | 11 镜全部重渲（kit 改动），整体 2572 s（串行，期间同时在跑风格图板与测试） |
+| 跨镜 L* | 5.3 – 52.6 | 5.3 – 52.6（s02 12.0、s09 14.8、s10 5.3 留给 Phase D） |
+
+测试：`tests/test_phaseC.py` 10 项（含真实 Blender 渲染：低多边形去倒角/平直着色/凹痕、白模无五官人偶、灯光比例、默认风格曝光不变），共 85 项通过。
+
 ## 恢复计划
-2026-12-04 09:00 本会话定时任务继续（用户要求：先完成全部剩余 Phase，最后全部完成后再一次性上传 GitHub；中途只做本地提交）。Phase B 回归构建已通过（exit 0，QA 19/19，0 穿模），尚未提交。下一步：提交推送 Phase B → Phase C → D → E（每阶段测试 + 不加 `--soft-gates` 的回归构建 + 推送）。
+2026-12-04 定时任务进行中（用户要求：先完成全部剩余 Phase，最后全部完成后再一次性上传 GitHub；中途只做本地提交）。Phase B、C 已本地提交；下一步 Phase D → E。

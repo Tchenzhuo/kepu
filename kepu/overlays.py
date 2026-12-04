@@ -3,7 +3,7 @@
 Screen overlays are laid out in 1920x1080 CSS space, rendered with a transparent background, then cropped
 to their opaque bbox; the bbox is kept for compositing and for collision QA. Prop textures (paper pages,
 dial faces, scales) are rendered opaque at the requested size and mapped onto meshes in Blender.
-Measured reference rules (phase-1 report §4) are encoded here as design tokens.
+Fonts, colours, card look and subtitle metrics come from the modeling style (typography_2d) as CSS variables (css_root).
 """
 from __future__ import annotations
 
@@ -26,13 +26,47 @@ def _family(role: str) -> str:
     return f"'{fam}',{paths.CSS_FALLBACK[role]};font-weight:{w}"
 
 
-TOK = dict(
-    serif_heavy=_family("serif_heavy"), serif="'Noto Serif SC','Songti SC','Kepu Serif SC',serif",   # small dial units (regular serif when installed)
-    sans_bold=_family("sans_bold"),
-    sans=_family("sans"),
-    gold="#d7a44a", amber="#f2b33d", white="#f4f1ea", grey="#b9b6ae",
-    sub_px=44, sub_center_y=983, plate_x=96, credit_right=26, credit_y=1040,
-)
+ROLES = ("title", "body", "strong", "numeric")     # typography_2d.font_<role> -> a bundled face (paths.BUNDLED)
+SERIF_SMALL = "'Noto Serif SC','Songti SC','Kepu Serif SC',serif"   # small dial units (regular serif when installed)
+CARD_TEX = dict(flat="none", glass="linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%)",
+                paper="repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 5px)")
+
+
+def F(role: str) -> str:
+    """CSS font declaration for a typography role (resolved by the renderer's :root variables)."""
+    return f"font-family:var(--f-{role});font-weight:var(--w-{role})"
+
+
+def _rgba(hex_: str, a: float, k: float = 1.0) -> str:
+    x = hex_.lstrip("#")
+    r, g, b = (int(x[i:i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({round(r * k)},{round(g * k)},{round(b * k)},{a})"
+
+
+def css_root(typo: dict | None = None) -> str:
+    """modeling_style typography_2d -> one `:root{...}` block of CSS custom properties. Every template reads
+    fonts, colours, card look and subtitle metrics from these variables (V2 4.2: no hard-coded tokens)."""
+    if typo is None:
+        from . import modeling_style
+        typo = modeling_style.resolve()["typography_2d"]
+    v = {}
+    for role in ROLES:
+        face = typo[f"font_{role}"]
+        _, fam, w = paths.BUNDLED[face]
+        v[f"f-{role}"], v[f"w-{role}"] = f"'{fam}',{paths.CSS_FALLBACK[face]}", w
+    v["f-serif"] = SERIF_SMALL
+    c = typo["colors"]
+    v.update({"gold": c["gold"], "amber": c["amber"], "ink": c["white"], "grey": c["grey"], "stamp": _rgba(c["stamp"], 0.95),
+              "stamp-line": _rgba(c["stamp"], 0.9, 0.93), "amber-glow": _rgba(c["amber"], 0.35)})
+    card = typo["card"]
+    v.update({"card-bg": card["bg"], "card-border": c.get(card["border"], card["border"]),
+              "card-radius": f"{card['radius']}px", "card-tex": CARD_TEX.get(card.get("texture", "flat"), "none")})
+    sub = typo["subtitle"]
+    v.update({"sub-px": f"{sub['size_px']}px", "sub-top": f"{sub['center_y'] - 34}px"})
+    return ":root{" + "".join(f"--{k}:{x};" for k, x in v.items()) + "}"
+
+
+LAYOUT = dict(plate_x=96, credit_right=26, credit_y=1040)   # positions are layout, not style (QA keeps them fixed)
 FONT_FACES = "".join(f"@font-face {{ font-family:'{fam}'; src:url('{FONT_ORIGIN}{role}'); font-weight:{w}; }} "
                      for role, (_, fam, w) in paths.BUNDLED.items())
 FONTS_CSS = FONT_FACES + """
@@ -55,67 +89,67 @@ def _hl(text: str, words: list[str], color: str) -> str:
 
 # ----------------------------------------------------------------------------- screen templates
 def t_subtitle(d):
-    return _page(f"""<div style="position:absolute;left:0;width:1920px;top:{TOK['sub_center_y'] - 34}px;height:68px;
-      display:flex;align-items:center;justify-content:center;font-family:{TOK['sans_bold']};font-size:{TOK['sub_px']}px;
-      color:{TOK['white']};letter-spacing:1px;white-space:nowrap;
+    return _page(f"""<div style="position:absolute;left:0;width:1920px;top:var(--sub-top);height:68px;
+      display:flex;align-items:center;justify-content:center;{F('strong')};font-size:var(--sub-px);
+      color:var(--ink);letter-spacing:1px;white-space:nowrap;
       text-shadow:0 0 10px rgba(0,0,0,.85),0 0 22px rgba(0,0,0,.6),0 2px 3px rgba(0,0,0,.8)">{E(d['text'])}</div>""")
 
 
 def t_plate(d):
     box = "background:rgba(10,12,16,.55);border-radius:6px;padding:14px 22px 14px 22px;" if d.get("box") else ""
-    return _page(f"""<div style="position:absolute;left:{TOK['plate_x'] - (22 if d.get('box') else 0)}px;bottom:{d.get('bottom', 214)}px;{box}">
-      <div style="font-family:{TOK['serif_heavy']};font-size:54px;color:{TOK['white']};line-height:1.1;
+    return _page(f"""<div style="position:absolute;left:{LAYOUT['plate_x'] - (22 if d.get('box') else 0)}px;bottom:{d.get('bottom', 214)}px;{box}">
+      <div style="{F('title')};font-size:54px;color:var(--ink);line-height:1.1;
         text-shadow:0 0 14px rgba(0,0,0,.7)">{E(d['title'])}</div>
-      <div style="width:150px;height:2px;background:{TOK['gold']};margin:12px 0 10px 0;opacity:.9"></div>
-      <div style="font-family:{TOK['sans_bold']};font-size:20px;letter-spacing:4px;color:{TOK['grey']};
+      <div style="width:150px;height:2px;background:var(--gold);margin:12px 0 10px 0;opacity:.9"></div>
+      <div style="{F('strong')};font-size:20px;letter-spacing:4px;color:var(--grey);
         text-shadow:0 0 8px rgba(0,0,0,.8)">{E(d.get('sub', ''))}</div></div>""")
 
 
 def t_person_label(d):
     x, y = d.get("x", 1200), d.get("y", 560)
-    return _page(f"""<div style="position:absolute;left:{x}px;top:{y}px;background:rgba(12,12,14,.62);
-      border-left:4px solid {TOK['gold']};padding:10px 18px 10px 14px;border-radius:3px">
-      <div style="font-family:{TOK['sans_bold']};font-size:30px;color:{TOK['white']}">{E(d['name'])}</div>
-      <div style="font-family:{TOK['sans']};font-size:18px;color:{TOK['grey']};margin-top:2px">{E(d.get('role', ''))}</div></div>""")
+    return _page(f"""<div style="position:absolute;left:{x}px;top:{y}px;background:var(--card-bg);background-image:var(--card-tex);
+      border-left:4px solid var(--card-border);padding:10px 18px 10px 14px;border-radius:var(--card-radius)">
+      <div style="{F('strong')};font-size:30px;color:var(--ink)">{E(d['name'])}</div>
+      <div style="{F('body')};font-size:18px;color:var(--grey);margin-top:2px">{E(d.get('role', ''))}</div></div>""")
 
 
 def t_credit(d):
-    return _page(f"""<div style="position:absolute;right:{TOK['credit_right']}px;top:{TOK['credit_y'] - 11}px;
-      font-family:{TOK['sans']};font-size:16px;color:{TOK['grey']};opacity:.85;white-space:nowrap;
+    return _page(f"""<div style="position:absolute;right:{LAYOUT['credit_right']}px;top:{LAYOUT['credit_y'] - 11}px;
+      {F('body')};font-size:16px;color:var(--grey);opacity:.85;white-space:nowrap;
       text-shadow:0 0 6px rgba(0,0,0,.9)">{E(d['text'])}</div>""")
 
 
 def t_keycard(d):
     x, y, w = d.get("x", 1160), d.get("y", 300), d.get("w", 600)
-    return _page(f"""<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;background:rgba(14,14,16,.72);
-      border-left:4px solid {TOK['gold']};padding:16px 22px;border-radius:3px">
-      <div style="font-family:{TOK['sans_bold']};font-size:15px;letter-spacing:3px;color:{TOK['gold']};margin-bottom:8px">{E(d.get('kicker', '要点'))}</div>
-      <div style="font-family:{TOK['sans_bold']};font-size:30px;line-height:1.45;color:{TOK['white']}">{_hl(d['text'], d.get('hl', []), TOK['amber'])}</div>
-      <div style="font-family:{TOK['sans']};font-size:16px;color:{TOK['grey']};margin-top:10px">{E(d.get('src', ''))}</div></div>""")
+    return _page(f"""<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;background:var(--card-bg);background-image:var(--card-tex);
+      border-left:4px solid var(--card-border);padding:16px 22px;border-radius:var(--card-radius)">
+      <div style="{F('strong')};font-size:15px;letter-spacing:3px;color:var(--gold);margin-bottom:8px">{E(d.get('kicker', '要点'))}</div>
+      <div style="{F('strong')};font-size:30px;line-height:1.45;color:var(--ink)">{_hl(d['text'], d.get('hl', []), 'var(--amber)')}</div>
+      <div style="{F('body')};font-size:16px;color:var(--grey);margin-top:10px">{E(d.get('src', ''))}</div></div>""")
 
 
 def t_readout(d):
     x, y = d.get("x", 1180), d.get("y", 360)
     return _page(f"""<div style="position:absolute;left:{x}px;top:{y}px;text-align:left">
-      <div style="font-family:{TOK['sans_bold']};font-size:20px;letter-spacing:4px;color:{TOK['grey']};
+      <div style="{F('strong')};font-size:20px;letter-spacing:4px;color:var(--grey);
         text-shadow:0 0 8px #000">{E(d.get('label', ''))}</div>
-      <div style="font-family:{TOK['serif_heavy']};font-size:{d.get('size', 112)}px;color:{TOK['amber']};line-height:1.05;
-        text-shadow:0 0 26px rgba(242,179,61,.35),0 0 8px rgba(0,0,0,.9)">{E(d['value'])}</div>
-      <div style="font-family:{TOK['sans']};font-size:19px;color:{TOK['grey']};margin-top:6px;text-shadow:0 0 6px #000">{E(d.get('note', ''))}</div></div>""")
+      <div style="{F('numeric')};font-size:{d.get('size', 112)}px;color:var(--amber);line-height:1.05;
+        text-shadow:0 0 26px var(--amber-glow),0 0 8px rgba(0,0,0,.9)">{E(d['value'])}</div>
+      <div style="{F('body')};font-size:19px;color:var(--grey);margin-top:6px;text-shadow:0 0 6px #000">{E(d.get('note', ''))}</div></div>""")
 
 
 def t_title(d):
     return _page(f"""<div style="position:absolute;left:{d.get('x', 150)}px;top:{d.get('y', 300)}px">
-      <div style="font-family:{TOK['sans_bold']};font-size:26px;letter-spacing:4px;color:{TOK['grey']};margin-bottom:18px">
-        <span style="display:inline-block;width:46px;height:2px;background:{TOK['grey']};vertical-align:middle;margin-right:14px"></span>{E(d.get('kicker', ''))}</div>
-      <div style="font-family:{TOK['serif_heavy']};font-size:{d.get('size', 128)}px;line-height:1.12;color:{TOK['white']};
-        text-shadow:0 4px 24px rgba(0,0,0,.6)">{_hl(d['text'], d.get('hl', []), TOK['amber'])}</div></div>""")
+      <div style="{F('strong')};font-size:26px;letter-spacing:4px;color:var(--grey);margin-bottom:18px">
+        <span style="display:inline-block;width:46px;height:2px;background:var(--grey);vertical-align:middle;margin-right:14px"></span>{E(d.get('kicker', ''))}</div>
+      <div style="{F('title')};font-size:{d.get('size', 128)}px;line-height:1.12;color:var(--ink);
+        text-shadow:0 4px 24px rgba(0,0,0,.6)">{_hl(d['text'], d.get('hl', []), 'var(--amber)')}</div></div>""")
 
 
 def t_stamp(d):
     x, y = d.get("x", 1250), d.get("y", 250)
     return _page(f"""<div style="position:absolute;left:{x}px;top:{y}px;transform:rotate({d.get('rot', -8)}deg);
-      border:5px solid rgba(214,58,46,.9);color:rgba(230,70,56,.95);font-family:{TOK['serif_heavy']};font-size:{d.get('size', 64)}px;
+      border:5px solid var(--stamp-line);color:var(--stamp);{F('title')};font-size:{d.get('size', 64)}px;
       padding:6px 24px;letter-spacing:6px;border-radius:8px;text-shadow:0 0 10px rgba(0,0,0,.5)">{E(d['text'])}</div>""")
 
 
@@ -123,17 +157,17 @@ def t_logo(d):
     return _page(f"""<div style="position:absolute;left:34px;top:30px;display:flex;align-items:center;opacity:.9">
       <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#bfe6ff,#6fb6e8);
         box-shadow:0 0 10px rgba(120,190,255,.5);margin-right:10px"></div>
-      <div style="font-family:{TOK['sans_bold']};font-size:22px;color:{TOK['white']};text-shadow:0 0 8px #000">{E(d['name'])}</div></div>""")
+      <div style="{F('strong')};font-size:22px;color:var(--ink);text-shadow:0 0 8px #000">{E(d['name'])}</div></div>""")
 
 
 def t_endcard(d):
     refs = "".join(f"<div>{E(r)}</div>" for r in d.get("refs", []))
     return _page(f"""<div style="position:absolute;inset:0;background:rgba(4,6,9,.72)"></div>
       <div style="position:absolute;left:0;width:1920px;top:300px;text-align:center">
-        <div style="font-family:{TOK['serif_heavy']};font-size:84px;color:{TOK['white']}">{E(d['brand'])}</div>
-        <div style="font-family:{TOK['sans_bold']};font-size:32px;color:{TOK['gold']};margin-top:14px;letter-spacing:3px">{E(d['title'])}</div>
-        <div style="font-family:{TOK['sans']};font-size:17px;color:{TOK['grey']};margin-top:56px;line-height:1.7">{refs}</div>
-        <div style="font-family:{TOK['sans']};font-size:17px;color:{TOK['grey']};margin-top:26px">{E(d.get('credits', ''))}</div></div>""")
+        <div style="{F('title')};font-size:84px;color:var(--ink)">{E(d['brand'])}</div>
+        <div style="{F('strong')};font-size:32px;color:var(--gold);margin-top:14px;letter-spacing:3px">{E(d['title'])}</div>
+        <div style="{F('body')};font-size:17px;color:var(--grey);margin-top:56px;line-height:1.7">{refs}</div>
+        <div style="{F('body')};font-size:17px;color:var(--grey);margin-top:26px">{E(d.get('credits', ''))}</div></div>""")
 
 
 SCREEN = dict(subtitle=t_subtitle, plate=t_plate, person_label=t_person_label, credit=t_credit, keycard=t_keycard,
@@ -177,7 +211,7 @@ def x_dial_face(d, w, hgt):
         a = math.radians(a0 + (a1 - a0) * i / max(1, len(d["labels"]) - 1))
         r = hgt * 0.30
         x = w / 2 + r * math.sin(a); y = hgt / 2 - r * math.cos(a)
-        labels.append(f"<div style='position:absolute;left:{x-60}px;top:{y-22}px;width:120px;text-align:center;font-family:{TOK['serif_heavy']};font-size:34px;color:#2b2118'>{E(lab)}</div>")
+        labels.append(f"<div style='position:absolute;left:{x-60}px;top:{y-22}px;width:120px;text-align:center;{F('numeric')};font-size:34px;color:#2b2118'>{E(lab)}</div>")
     arc_div = ""
     if d.get("arc"):   # optional coloured band [from, to] in value units 0..1 (off by default: next to the needle it read as a tick mark)
         u0, u1 = d["arc"]
@@ -187,8 +221,8 @@ def x_dial_face(d, w, hgt):
     return _page(f"""<div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 45% 40%, #f6edd8, #e3d2ad 70%, #c9b386)"></div>
       {arc_div}
       {''.join(ticks)}{''.join(labels)}
-      <div style="position:absolute;left:0;width:{w}px;top:{hgt*0.62}px;text-align:center;font-family:{TOK['sans_bold']};font-size:30px;color:#3b2f22">{E(d.get('caption', ''))}</div>
-      <div style="position:absolute;left:0;width:{w}px;top:{hgt*0.70}px;text-align:center;font-family:{TOK['serif']};font-size:22px;color:#6b5a44">{E(d.get('unit', ''))}</div>""",
+      <div style="position:absolute;left:0;width:{w}px;top:{hgt*0.62}px;text-align:center;{F('strong')};font-size:30px;color:#3b2f22">{E(d.get('caption', ''))}</div>
+      <div style="position:absolute;left:0;width:{w}px;top:{hgt*0.70}px;text-align:center;font-family:var(--f-serif);font-size:22px;color:#6b5a44">{E(d.get('unit', ''))}</div>""",
                  w, hgt, bg="transparent")
 
 
@@ -201,9 +235,9 @@ def x_thermo_scale(d, w, hgt):
         major = v % step == 0
         rows.append(f"<div style='position:absolute;left:{w*0.55}px;top:{y}px;width:{w*0.2 if major else w*0.1}px;height:{3 if major else 1.5}px;background:#2b2118'></div>")
         if major:
-            rows.append(f"<div style='position:absolute;left:{w*0.05}px;top:{y-18}px;width:{w*0.45}px;text-align:right;font-family:{TOK['serif_heavy']};font-size:30px;color:#2b2118'>{v}</div>")
+            rows.append(f"<div style='position:absolute;left:{w*0.05}px;top:{y-18}px;width:{w*0.45}px;text-align:right;{F('numeric')};font-size:30px;color:#2b2118'>{v}</div>")
     return _page(f"""<div style="position:absolute;inset:0;border-radius:18px;background:linear-gradient(90deg,#efe5cf,#dccaa4)"></div>{''.join(rows)}
-      <div style="position:absolute;left:0;width:{w}px;top:{hgt*0.02}px;text-align:center;font-family:{TOK['sans_bold']};font-size:30px;color:#3b2f22">℃</div>""",
+      <div style="position:absolute;left:0;width:{w}px;top:{hgt*0.02}px;text-align:center;{F('strong')};font-size:30px;color:#3b2f22">℃</div>""",
                  w, hgt, bg="#dccaa4")
 
 
@@ -213,11 +247,17 @@ ALPHA_TEXTURES = {"dial_face"}
 
 # ----------------------------------------------------------------------------- renderer
 class OverlayRenderer:
-    def __init__(self, cache_dir: Path, ledger: Ledger):
+    def __init__(self, cache_dir: Path, ledger: Ledger, typography: dict | None = None):
+        """typography: the modeling style's typography_2d (None = the default style). Its CSS variables are part of
+        every overlay/texture cache key, so switching style re-renders text, while other episodes' entries stay."""
         self.dir = Path(cache_dir); self.dir.mkdir(parents=True, exist_ok=True)
         self.ledger = ledger
         self.ver = code_version("overlays.py")
+        self.root_css = css_root(typography)
         self._pw = self._browser = self._page = None
+
+    def html(self, doc: str) -> str:
+        return doc.replace("<style>", "<style>" + self.root_css, 1)
 
     def _ensure(self):
         if self._page is None:
@@ -238,13 +278,13 @@ class OverlayRenderer:
 
     def screen(self, tpl: str, data: dict) -> dict:
         """-> {png, x, y, w, h} (crop placed at x,y in 1920x1080)."""
-        key = h("screen", tpl, data, self.ver)
+        key = h("screen", tpl, data, self.ver, self.root_css)
         png, meta = self.dir / f"s_{tpl}_{key}.png", self.dir / f"s_{tpl}_{key}.json"
         if not (png.exists() and meta.exists()):
             self._ensure()
             with Timer() as t:
                 self._page.set_viewport_size(dict(width=1920, height=1080))
-                self._page.set_content(SCREEN[tpl](data))
+                self._page.set_content(self.html(SCREEN[tpl](data)))
                 self._page.evaluate("document.fonts.ready")
                 self._page.screenshot(path=str(png), omit_background=True)
                 im = Image.open(png).convert("RGBA")
@@ -257,13 +297,13 @@ class OverlayRenderer:
         return m
 
     def texture(self, tpl: str, data: dict, w: int, hgt: int) -> str:
-        key = h("tex", tpl, data, w, hgt, self.ver)
+        key = h("tex", tpl, data, w, hgt, self.ver, self.root_css)
         png = self.dir / f"t_{tpl}_{key}.png"
         if not png.exists():
             self._ensure()
             with Timer() as t:
                 self._page.set_viewport_size(dict(width=w, height=hgt))
-                self._page.set_content(TEXTURES[tpl](data, w, hgt))
+                self._page.set_content(self.html(TEXTURES[tpl](data, w, hgt)))
                 self._page.evaluate("document.fonts.ready")
                 self._page.screenshot(path=str(png), omit_background=tpl in ALPHA_TEXTURES)
             self.ledger.log("texture", key, False, tpl, t.secs)

@@ -191,6 +191,7 @@ def style_3d(resolved: dict) -> dict:
     out = dict(geometry=resolved["geometry"], material=resolved["material"], light_ratio=L["key_fill_rim_ratio"],
                exposure=L["exposure"], world=L["world"], key_color=L["key_color"], rim_color=L["rim_color"],
                curtain=L["curtain"], world_mode=L["world_mode"], world_strength=L["world_strength"],
+               fstop=resolved["camera_post"]["fstop"], tone_curve=resolved["camera_post"]["tone_curve"],
                style_id=resolved["id"])
     for k in ("horizon", "zenith"):
         if L[k] is not None:
@@ -198,4 +199,34 @@ def style_3d(resolved: dict) -> dict:
     if L["volumetric_fog_density"] > 0:
         out.update(fog_density=L["volumetric_fog_density"], fog_color=L["fog_color"],
                    fog_start=L["fog_start_end"][0], fog_end=L["fog_start_end"][1])
+    return out
+
+
+def episode_style_id(brief) -> str:
+    """The episode's own style: 00_brief.yaml modeling_style, else the V1 style_preset through LEGACY."""
+    return brief.modeling_style or LEGACY.get(brief.style_preset, brief.style_preset)
+
+
+def for_episode(brief, override: str | None = None) -> tuple[dict, str | None]:
+    """(resolved style, variant). `--style <id>` swaps the whole style for a test build: the episode's
+    style_overrides belong to its own style and are not carried over, and the build is a *variant* whose
+    reports and video go to variants/<id>/ so the episode's deliverables are never overwritten."""
+    own = episode_style_id(brief)
+    sid = LEGACY.get(override, override) if override else own
+    if sid == own:
+        return resolve(own, brief.style_overrides), None
+    return resolve(sid), sid
+
+
+def focal_advice(resolved: dict, shots, tier_of) -> list[dict]:
+    """Shots whose lens sits outside the style's focal band for their scale tier (advisory, never a gate)."""
+    bands = resolved["camera_post"]["focal_bands"]
+    out = []
+    for sh in shots:
+        band = bands.get(tier_of(sh))
+        if not band or sh.camera.start is None:
+            continue
+        lens = sh.camera.start.lens
+        if not band[0] <= lens <= band[1]:
+            out.append(dict(shot=sh.id, tier=tier_of(sh), lens=lens, band=band))
     return out

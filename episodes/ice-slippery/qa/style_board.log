@@ -1,0 +1,21 @@
+== style architectural_diorama
+  [render.style] MISS s04 (cbadeb2f1fb10e5c) 5.8s
+  [render.style] MISS s05 (ec5159491ae8504a) 3.0s
+  [render.style] MISS s06h (40f6613140d7949f) 6.2s
+  [render.style] MISS s08 (d4e4ccb1f6c2d1b0) 14.3s
+== style stylized_lowpoly_craft
+  [render.style] MISS s04 (d73d500a83f38faf) 5.0s
+  [render.style] MISS s05 (b987ff3b28a59cf1) 2.7s
+  [render.style] MISS s06h (19e7f3ff36a72ff4) 3.9s
+  [render.style] MISS s08 (35e18454cb8f4991) 14.5s
+== style tabletop_miniature_v2
+  [render.style] MISS s04 (f28e780db9d3c760) 5.8s
+  [render.style] MISS s05 (60565cfdcf76ba79) 2.8s
+  [render.style] MISS s06h (c9543a7e4fa956cf) 4.0s
+  [render.style] MISS s08 (92c21d8c9660440d) 14.2s
+== style technical_cutaway_lab
+  [render.style] MISS s04 (eef9ae22fe6cd5f5) 7.1s
+  [render.style] MISS s05 (ec3addf58e656d4a) 2.9s
+  [render.style] MISS s06h (6819b82bf9d5ffcf) 4.1s
+  [render.style] MISS s08 (d2e2bf869b23c992) 14.3s
+  -> E:\claude code\video\kepu\episodes\ice-slippery\qa\modeling_style_board.jpg  (4 styles x 4 shots, {'hit': 0, 'miss': 16, 'rebuilt': ['s04', 's05', 's06h', 's08', 's04', 's05', 's06h', 's08', 's04', 's05', 's06h', 's08', 's04', 's05', 's06h', 's08']})

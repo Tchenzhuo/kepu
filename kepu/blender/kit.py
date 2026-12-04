@@ -33,6 +33,8 @@ LIBRARY = Path(__file__).resolve().parents[2] / "library"    # repo library/ (HD
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sets as SETPKG     # kepu/blender/sets: macro set builders + their world/fog DEFAULTS (V2 module 3)
 SP = {**SETPKG.DEFAULTS.get(JOB["set"], {}), **JOB.get("set_params", {})}   # effective set params
+TONE_LOOKS = {"agx_medium_high": "AgX - Medium High Contrast", "agx_base": "AgX - Base Contrast",
+              "agx_medium_low": "AgX - Medium Low Contrast", "agx_high": "AgX - High Contrast", "agx_punchy": "AgX - Punchy"}
 
 
 # ============================================================================ render setup
@@ -60,7 +62,8 @@ def setup_render():
     S.render.image_settings.quality = 95
     S.render.film_transparent = False
     S.view_settings.view_transform = "AgX"
-    for look in ("AgX - Medium High Contrast", "Medium High Contrast"):
+    want = TONE_LOOKS.get(STYLE.get("tone_curve", "agx_medium_high"), "AgX - Medium High Contrast")
+    for look in (want, "AgX - Medium High Contrast", "Medium High Contrast"):
         try:
             S.view_settings.look = look
             break
@@ -170,19 +173,22 @@ def link_new(name, data):
 
 def prim(kind, name, size=1.0, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1), mat=None, sm=True, **kw):
     ops = bpy.ops.mesh
+    sg = STYLE_CTX.segs        # lowpoly styles cap the segment count of every round primitive
     if kind == "cube":   # `scale` is interpreted as half-extents (edge = 2 * size * scale)
         ops.primitive_cube_add(size=2.0 * size, location=loc)
     elif kind == "sphere":
-        ops.primitive_uv_sphere_add(radius=size, location=loc, segments=kw.get("seg", 48), ring_count=kw.get("rings", 24))
+        ops.primitive_uv_sphere_add(radius=size, location=loc, segments=sg(kw.get("seg", 48), 12), ring_count=sg(kw.get("rings", 24), 7))
+    elif kind == "ico":
+        ops.primitive_ico_sphere_add(radius=size, location=loc, subdivisions=kw.get("subdiv", 2))
     elif kind == "cyl":
-        ops.primitive_cylinder_add(radius=size, depth=kw.get("depth", 1.0), location=loc, vertices=kw.get("verts", 48))
+        ops.primitive_cylinder_add(radius=size, depth=kw.get("depth", 1.0), location=loc, vertices=sg(kw.get("verts", 48), 10))
     elif kind == "cone":
-        ops.primitive_cone_add(radius1=size, radius2=kw.get("r2", 0.0), depth=kw.get("depth", 1.0), location=loc, vertices=kw.get("verts", 48))
+        ops.primitive_cone_add(radius1=size, radius2=kw.get("r2", 0.0), depth=kw.get("depth", 1.0), location=loc, vertices=sg(kw.get("verts", 48), 10))
     elif kind == "plane":
         ops.primitive_plane_add(size=size, location=loc)
     elif kind == "torus":
         ops.primitive_torus_add(major_radius=size, minor_radius=kw.get("minor", 0.05), location=loc,
-                                major_segments=64, minor_segments=16)
+                                major_segments=sg(64, 20), minor_segments=sg(16, 6))
     o = bpy.context.active_object
     o.name = name
     o.rotation_euler = Euler([math.radians(a) for a in rot])
@@ -539,27 +545,46 @@ def build_candle(name, loc):
 
 
 def peg_doll(name, at, p):
+    """Figure in the style's character archetype (StyleContext): wooden_peg (V1), clay_figurine (rounder, soft
+    clay skin), architectural_scale_figure (faceless one-material model figure: no eyes, hair, hat or clothes),
+    stylized_lowpoly (faceted ico head, no nose). The registered parts (root, .armL/.armR, .head) are the same
+    for every archetype, so storyboard actions work in any style."""
+    arch = STYLE_CTX.archetype()
+    scale_fig, clay, lowpoly = arch == "architectural_scale_figure", arch == "clay_figurine", arch == "stylized_lowpoly"
     h = p.get("height", 0.12)
     body_c = p.get("body", [0.08, 0.08, 0.1])
     skin = p.get("skin", [0.78, 0.6, 0.44])
     root = link_new(name, None); root.location = at; root.empty_display_size = 0.02
     bm = mat(f"{name}.cloth", body_c, rough=0.75)
-    sm = mat("pegskin", skin, rough=0.55, sss=0.15)
-    r = h * 0.2
+    sm = mat("pegskin", skin, rough=0.7 if clay else 0.55, sss=0.35 if clay else 0.15)
+    if scale_fig:       # one card-white material for the whole figure
+        bm = sm = mat("scalefig", STYLE_CTX.palette("surface_primary", [0.86, 0.85, 0.82]), rough=0.85)
+    r = h * (0.15 if scale_fig else 0.2)
     body = prim("cyl", f"{name}.body", size=r, depth=h * 0.62, loc=(at[0], at[1], at[2] + h * 0.31), mat=bm)
-    bevel(body, r * 0.35, 5)
+    bevel(body, r * (0.6 if clay else 0.35), 5)
     clothes = []
-    if p.get("shirt", None):
+    if p.get("shirt", None) and not scale_fig:
         clothes.append(prim("cube", f"{name}.shirt", loc=(at[0], at[1] - r * 0.98, at[2] + h * 0.45), scale=(r * 0.22, 0.002, h * 0.14),
                             mat=mat("shirt", p["shirt"], rough=0.7)))
-    head = prim("sphere", f"{name}.head", size=h * 0.2, loc=(at[0], at[1], at[2] + h * 0.8), mat=sm)
-    eye = mat("pegeye", (0.01, 0.01, 0.012), rough=0.2, coat=0.6)
-    for sx in (-1, 1):
-        e = prim("sphere", f"{name}.eye{sx}", size=h * 0.022, loc=(at[0] + sx * h * 0.065, at[1] - h * 0.185, at[2] + h * 0.82),
-                 scale=(1, 0.6, 1.15), mat=eye, seg=16, rings=8)
-        parent(e, head)
-    nose = prim("sphere", f"{name}.nose", size=h * 0.03, loc=(at[0], at[1] - h * 0.2, at[2] + h * 0.78), mat=sm, seg=16, rings=8)
-    parent(nose, head)
+    hr = h * (0.15 if scale_fig else 0.2)
+    if lowpoly:
+        head = prim("ico", f"{name}.head", size=hr, loc=(at[0], at[1], at[2] + h * 0.8), mat=sm, subdiv=1)
+    else:
+        head = prim("sphere", f"{name}.head", size=hr, loc=(at[0], at[1], at[2] + h * 0.8), mat=sm)
+    if not scale_fig:
+        eye = mat("pegeye", (0.01, 0.01, 0.012), rough=0.2, coat=0.6)
+        for sx in (-1, 1):
+            e = prim("sphere", f"{name}.eye{sx}", size=h * 0.022, loc=(at[0] + sx * h * 0.065, at[1] - h * 0.185, at[2] + h * 0.82),
+                     scale=(1, 0.6, 1.15), mat=eye, seg=16, rings=8)
+            parent(e, head)
+    if not (scale_fig or lowpoly):
+        nose = prim("sphere", f"{name}.nose", size=h * 0.03, loc=(at[0], at[1] - h * 0.2, at[2] + h * 0.78), mat=sm, seg=16, rings=8)
+        parent(nose, head)
+    if clay:
+        for o in (body, head):
+            sd = o.modifiers.new("clay_sub", "SUBSURF"); sd.levels = sd.render_levels = 1
+    if scale_fig:
+        p = {k: v for k, v in p.items() if k not in ("hair", "sideburns", "hat", "scarf")}
     hair = p.get("hair")
     if hair:
         hm = mat(f"{name}.hairm", p.get("hair_color", [0.12, 0.07, 0.04]), rough=0.8)
@@ -936,6 +961,249 @@ PROPS = dict(peg_doll=peg_doll, mascot_icecube=mascot_icecube, ice_block=ice_blo
              empty=empty, limb=limb, ice_patch=ice_patch)
 
 
+# ============================================================================ modeling style (V2 module 4)
+class StyleContext:
+    """The episode's modeling style (job['style'] = kepu.modeling_style.style_3d) applied to whatever the set and
+    prop builders made, so builders stay style-agnostic:
+      build time   prim(): segment caps (geometry.lowpoly) · peg_doll(): geometry.character_archetype
+      after build  geometry()  bevel width x bevel_multiplier (0 removes bevels) and bevel_segments, flat or
+                               weighted-normal shading, subdivision on rounded parts, micro_deform as inward-only
+                               dents (cannot create new contacts, so placement and the collision gate stay valid)
+                   materials() roughness bias + range, saturation/value, palette mono ramp and tint, metal / SSS /
+                               emission gains, micro-noise bump, AO-driven crevice wear and a per-mode finish
+                               (matte_paper: opaque fibre paper; brushed_tech: anisotropic coated metal)
+                   lights()    key / fill / rim energy ratios by light role
+    Textured panels (document pages, dial faces: their look belongs to the overlay typography) and pure emitters
+    keep their materials. A job without a style (V1) changes nothing."""
+
+    ROLE = (("rim", ("rim", "glint", "back")), ("fill", ("fill", "wash", "top", "moon", "spill", "sky", "bounce")))
+
+    def __init__(self, st):
+        self.g = dict(st.get("geometry") or {})
+        self.m = dict(st.get("material") or {})
+        self.ratio = [float(x) for x in (st.get("light_ratio") or [1.0, 1.0, 1.0])]
+        self.id = st.get("style_id", "legacy")
+        self.report = dict(style=self.id, bevels=0, flat=0, dents=0, materials=0, skipped=0, lights=0)
+
+    # ---------------------------------------------------------------- build-time hooks
+    def segs(self, n, cap):
+        return min(n, cap) if self.g.get("lowpoly") else n
+
+    def archetype(self):
+        return self.g.get("character_archetype", "wooden_peg")
+
+    def palette(self, key, default):
+        return list((self.m.get("palette") or {}).get(key, default))
+
+    # ---------------------------------------------------------------- geometry
+    @staticmethod
+    def _has_image(o):
+        return any(s.material and s.material.node_tree and any(n.type == "TEX_IMAGE" for n in s.material.node_tree.nodes)
+                   for s in o.material_slots)
+
+    def geometry(self):
+        g = self.g
+        if not g:
+            return
+        mult, segs = float(g.get("bevel_multiplier", 1.0)), g.get("bevel_segments")
+        shading, sub, dent = g.get("shading_mode", "smooth"), int(g.get("subdiv_level", 0)), float(g.get("micro_deform", 0.0))
+        sup = {o.name for o in SUPPORTS.values()}
+        flat_done, textures = set(), {}
+        for o in list(S.objects):
+            if o.type != "MESH" or not len(o.data.vertices):
+                continue
+            bev = [m for m in o.modifiers if m.type == "BEVEL"]
+            for m in bev:
+                if mult <= 0:
+                    o.modifiers.remove(m)
+                    continue
+                m.width *= mult
+                if segs:
+                    m.segments = int(segs)
+                self.report["bevels"] += 1
+            rounded = bool(bev) and mult > 0
+            if shading == "flat" and o.data.name not in flat_done:
+                for pl in o.data.polygons:
+                    pl.use_smooth = False
+                flat_done.add(o.data.name)
+                self.report["flat"] += 1
+            elif shading == "weighted_normal" and rounded:
+                wn = o.modifiers.new("style_wn", "WEIGHTED_NORMAL")
+                wn.keep_sharp = True
+            if sub and rounded and len(o.data.vertices) < 5000:
+                sd = o.modifiers.new("style_sub", "SUBSURF")
+                sd.levels = sd.render_levels = sub
+            if dent > 0 and o.name not in sup and len(o.data.vertices) >= 24 and not self._has_image(o):
+                k = max(1e-4, sum(abs(x) for x in o.matrix_world.to_scale()) / 3.0)
+                feat = round(0.035 / k, 4)                     # ~3.5 cm dents in world units, whatever the object scale
+                tex = textures.get(feat)
+                if tex is None:
+                    tex = textures[feat] = bpy.data.textures.new(f"dent{len(textures)}", "CLOUDS")
+                    tex.noise_scale, tex.noise_depth = feat, 1
+                d = o.modifiers.new("style_dent", "DISPLACE")
+                d.texture, d.texture_coords, d.direction = tex, "LOCAL", "NORMAL"
+                d.mid_level, d.strength = 1.0, dent / k        # mid 1: texture 0..1 -> displacement -strength..0 (inward)
+                self.report["dents"] += 1
+
+    # ---------------------------------------------------------------- materials
+    def materials(self):
+        if not self.m:
+            return
+        # object-space noise on a strongly non-uniformly scaled object (thermometer column, thin bars) smears
+        # into streaks: such materials get no micro bump
+        self.stretched = set()
+        for o in S.objects:
+            if o.type == "MESH":
+                sc = [abs(x) for x in o.matrix_world.to_scale()]
+                if max(sc) > 4.0 * max(1e-6, min(sc)):
+                    self.stretched |= {s.material.name for s in o.material_slots if s.material}
+        for mt in list(bpy.data.materials):
+            b = next((n for n in mt.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if mt.node_tree else None
+            if b is None:
+                continue
+            if self._material(mt, b):
+                self.report["materials"] += 1
+            else:
+                self.report["skipped"] += 1
+
+    def _material(self, mt, b):
+        m, nt = self.m, mt.node_tree
+        N, Ln, inp = nt.nodes, nt.links, b.inputs
+        if any(n.type == "TEX_IMAGE" for n in N):
+            return False
+        bc, ec = inp["Base Color"], inp["Emission Color"]
+        gain = float(m.get("emission_gain", 1.0))
+        if gain != 1.0 and not ec.is_linked:   # scale the colour: Emission Strength is driven by value actions
+            c = ec.default_value
+            ec.default_value = (c[0] * gain, c[1] * gain, c[2] * gain, c[3])
+        if not bc.is_linked and max(bc.default_value[:3]) < 0.02 and not ec.is_linked and max(ec.default_value[:3]) > 0:
+            return False                       # pure emitter (glow bars, motes, bulbs)
+        tw = inp["Transmission Weight"]
+        glassy = (not tw.is_linked and tw.default_value > 0.3) or inp["Alpha"].default_value < 0.5
+        P = m.get("palette") or {}
+        imp = m.get("surface_imperfection") or {}
+
+        def rgba_mix(blend, fac, a, b_):
+            x = N.new("ShaderNodeMix")
+            x.data_type, x.blend_type = "RGBA", blend
+            x.inputs[0].default_value = fac
+            Ln.new(a, x.inputs[6])
+            if isinstance(b_, (list, tuple)):
+                x.inputs[7].default_value = (*b_[:3], 1)
+            else:
+                Ln.new(b_, x.inputs[7])
+            return x.outputs[2]
+
+        # roughness: bias, then clamp into the style's range (glass and ice keep their clarity)
+        bias = float(m.get("roughness_bias", 0.0))
+        lo, hi = (m.get("roughness_range") or [0.0, 1.0])[:2]
+        r = inp["Roughness"]
+        if not glassy and (bias or lo > 0 or hi < 1):
+            if r.is_linked:
+                src = r.links[0].from_socket
+                ad = N.new("ShaderNodeMath"); ad.operation = "ADD"; ad.inputs[1].default_value = bias
+                cl = N.new("ShaderNodeClamp"); cl.inputs["Min"].default_value = lo; cl.inputs["Max"].default_value = hi
+                Ln.new(src, ad.inputs[0]); Ln.new(ad.outputs[0], cl.inputs["Value"]); Ln.new(cl.outputs[0], r)
+            else:
+                r.default_value = min(hi, max(lo, r.default_value + bias))
+
+        # base colour chain: HSV -> palette mono ramp -> palette tint -> AO crevice wear
+        col = bc.links[0].from_socket if bc.is_linked else None
+        if col is None:
+            rgb = N.new("ShaderNodeRGB")
+            rgb.outputs[0].default_value = tuple(bc.default_value)
+            col = rgb.outputs[0]
+        orig = col
+        sat, val = float(m.get("saturation", 1.0)), float(m.get("value_gain", 1.0))
+        if sat != 1.0 or val != 1.0:
+            hsv = N.new("ShaderNodeHueSaturation")
+            hsv.inputs["Hue"].default_value, hsv.inputs["Saturation"].default_value = 0.5, sat
+            hsv.inputs["Value"].default_value = val
+            Ln.new(col, hsv.inputs["Color"])
+            col = hsv.outputs[0]
+        mono = float(m.get("mono", 0.0))
+        if mono > 0 and P:
+            bw = N.new("ShaderNodeRGBToBW")
+            ramp = N.new("ShaderNodeValToRGB")
+            el = ramp.color_ramp.elements
+            el[0].position, el[0].color = 0.05, (*P["surface_secondary"][:3], 1)    # dark parts -> basswood
+            el[1].position, el[1].color = 0.25, (*P["surface_primary"][:3], 1)      # light parts -> white card
+            Ln.new(col, bw.inputs[0]); Ln.new(bw.outputs[0], ramp.inputs["Fac"])
+            col = rgba_mix("MIX", mono, col, ramp.outputs["Color"])
+        tint = float(m.get("tint_amount", 0.0))
+        if tint > 0 and P:
+            col = rgba_mix("COLOR", tint, col, P["surface_primary"])
+        wear = float(imp.get("edge_wear_ao", 0.0))
+        if wear > 0:
+            ao = N.new("ShaderNodeAmbientOcclusion")
+            ao.only_local = True
+            ao.inputs["Distance"].default_value = 0.03
+            mr = N.new("ShaderNodeMapRange")
+            mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 1.0 - 0.75 * wear, 1.0
+            Ln.new(ao.outputs["AO"], mr.inputs["Value"])
+            col = rgba_mix("MULTIPLY", 1.0, col, mr.outputs["Result"])
+        if col is not orig:
+            Ln.new(col, bc)
+        elif not bc.is_linked:
+            N.remove(orig.node)
+
+        # micro-noise bump (chained in front of an existing normal input)
+        nb = float(imp.get("noise_bump", 0.0))
+        if nb > 0 and not glassy and mt.name not in self.stretched:
+            tc = N.new("ShaderNodeTexCoord")
+            nz = N.new("ShaderNodeTexNoise")
+            nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = float(imp.get("noise_scale", 180.0)), 4.0
+            bump = N.new("ShaderNodeBump")
+            bump.inputs["Strength"].default_value = nb
+            if "Distance" in bump.inputs:
+                bump.inputs["Distance"].default_value = 0.002
+            Ln.new(tc.outputs["Object"], nz.inputs["Vector"]); Ln.new(nz.outputs["Fac"], bump.inputs["Height"])
+            nin = inp["Normal"]
+            if nin.is_linked:
+                Ln.new(nin.links[0].from_socket, bump.inputs["Normal"])
+            Ln.new(bump.outputs["Normal"], nin)
+
+        # gains and per-mode finish
+        sw = inp["Subsurface Weight"]
+        if not sw.is_linked:
+            sw.default_value = min(1.0, sw.default_value * float(imp.get("sss_mult", 1.0)))
+        boost = float(m.get("metallic_boost", 0.0))
+        mi = inp["Metallic"]
+        if boost > 0 and not glassy and not mi.is_linked:
+            mi.default_value = mi.default_value + (1.0 - mi.default_value) * boost
+        mode = m.get("mode", "natural")
+        if mode == "matte_paper":                 # paper craft: nothing is glassy or lacquered
+            if not tw.is_linked:
+                tw.default_value = 0.0
+            inp["Coat Weight"].default_value = 0.0
+            inp["Specular IOR Level"].default_value = 0.25
+            inp["Sheen Weight"].default_value = 0.35
+        elif mode == "brushed_tech":
+            if not mi.is_linked and mi.default_value > 0.3:
+                inp["Anisotropic"].default_value = 0.6
+            inp["Coat Weight"].default_value = max(inp["Coat Weight"].default_value, 0.2)
+        elif mode == "monochrome_model":
+            inp["Coat Weight"].default_value = 0.0
+        return True
+
+    # ---------------------------------------------------------------- lights
+    def lights(self):
+        k, f, r = (self.ratio + [1.0, 1.0, 1.0])[:3]
+        if (k, f, r) == (1.0, 1.0, 1.0):
+            return
+        mult = dict(key=k, fill=f, rim=r)
+        for o in S.objects:
+            if o.type != "LIGHT" or "." in o.name:      # prop practicals (candle.light) keep their own energy
+                continue
+            n = o.name.lower()
+            role = next((rl for rl, words in self.ROLE if any(w in n for w in words)), "key")
+            o.data.energy *= mult[role]
+            self.report["lights"] += 1
+
+
+STYLE_CTX = StyleContext(STYLE)
+
+
 # ============================================================================ build scene
 class _KitNS:
     """The kit namespace handed to set builders in sets/ (K.prim, K.mat, K.support, ...)."""
@@ -957,6 +1225,15 @@ for pr in JOB.get("props", []):
         sc = pr.get("scale", 1.0)
         sc = (sc, sc, sc) if isinstance(sc, (int, float)) else tuple(sc)
         o.scale = (o.scale[0] * sc[0], o.scale[1] * sc[1], o.scale[2] * sc[2])
+bpy.context.view_layer.update()
+STYLE_CTX.geometry()                 # before placement: props rest on their styled (evaluated) shape
+if not JOB.get("probe"):             # materials and light ratios change pixels only, never poses or boxes
+    STYLE_CTX.materials()
+    STYLE_CTX.lights()
+STYLE_CTX.report.update(archetype=STYLE_CTX.archetype(), meshes=sum(1 for o in S.objects if o.type == "MESH"))
+print("[kit] style " + json.dumps(STYLE_CTX.report), flush=True)
+Path(JOB["out_dir"]).mkdir(parents=True, exist_ok=True)
+(Path(JOB["out_dir"]) / "style.json").write_text(json.dumps(STYLE_CTX.report), encoding="utf-8")
 
 # ============================================================================ physics (V2 module 2)
 # Placement (place_on), per-frame floor clamp and the probe-time collision gate share one geometry view: the
@@ -1187,8 +1464,9 @@ C = JOB["camera"]
 cam_d.sensor_width = 36
 cam_d.clip_start = 0.005
 cam_d.clip_end = float(SP.get("clip_end", 200))      # macro sets see kilometres (mountains, skylines)
-cam_d.dof.use_dof = C.get("fstop", 2.8) < 30
-cam_d.dof.aperture_fstop = C.get("fstop", 2.8)
+FSTOP = float(C["fstop"]) if C.get("fstop") is not None else float(STYLE.get("fstop", 2.8))   # shot > style default
+cam_d.dof.use_dof = FSTOP < 30
+cam_d.dof.aperture_fstop = FSTOP
 
 
 def ease(u, kind):

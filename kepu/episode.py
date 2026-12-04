@@ -54,10 +54,20 @@ class Episode:
                 keep.append(oc)
             sh.overlays = keep
 
+    variant: str | None = None            # `build --style <id>` test builds: reports and video under variants/<id>/
+    VARIANT_DIRS = ("qa", "10_out")
+
     def path(self, *p) -> Path:
+        if self.variant and p and p[0] in self.VARIANT_DIRS:
+            p = ("variants", self.variant) + tuple(p)
         q = self.root.joinpath(*p)
         q.parent.mkdir(parents=True, exist_ok=True)
         return q
+
+    def dir(self, name: str) -> Path:
+        d = self.path(name, "_").parent
+        d.mkdir(parents=True, exist_ok=True)
+        return d
 
 
 NUMBER_RE = re.compile(r"\d|[〇零两二三四五六七八九十百千万亿]")

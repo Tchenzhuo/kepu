@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 from kepu.cache import Ledger  # noqa: E402
 from kepu.overlays import OverlayRenderer  # noqa: E402
 from kepu.paths import pil_font  # noqa: E402
-from kepu.render3d import render_shot, resolve_cameras  # noqa: E402
+from kepu.render3d import load_style, render_shot, resolve_cameras  # noqa: E402
 from kepu.schemas import Shot  # noqa: E402
 
 CANON = {   # set -> (shot type, camera)  canonical establishing views
@@ -34,10 +34,11 @@ def main():
     ap.add_argument("--quality", default="preview", choices=["style", "preview", "final"])
     ap.add_argument("--out", default=str(ROOT / "qa" / "macro_set_board.jpg"))
     ap.add_argument("--sets", default=",".join(CANON))
-    ap.add_argument("--style", default=None, help="style dict overrides as JSON (Phase C style board)")
+    ap.add_argument("--style", default=None, help="modeling style id (library/modeling_styles); default: none (raw sets)")
     a = ap.parse_args()
     names = [s for s in a.sets.split(",") if s]
     L = Ledger()
+    style = load_style(a.style) if a.style else {}
     ov = OverlayRenderer(ROOT / ".cache" / "set_board" / "overlays", L)
     tiles = []
     try:
@@ -47,7 +48,7 @@ def main():
             c = resolve_cameras([sh])[0]
             span = dict(id=sh.id, t0=0.0, t1=1.0, f0=0, f1=30, frames=30)
             tl = dict(fps=30, shots=[span], lines=[], words={})
-            d = render_shot(sh, c, span, tl, {}, a.quality, ROOT / ".cache" / "set_board", ov, L, only_frames=[1])
+            d = render_shot(sh, c, span, tl, style, a.quality, ROOT / ".cache" / "set_board", ov, L, only_frames=[1])
             tiles.append((n, typ, Image.open(d / "f_00001.jpg").convert("RGB")))
     finally:
         ov.close()

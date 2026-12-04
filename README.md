@@ -25,7 +25,7 @@ python -m kepu polish episodes/<slug> --feedback "用户意见原文"     # agy 
 **本机路径（V2）：** 代码里不写本机绝对路径。Blender 与 agy 按「环境变量 `KEPU_BLENDER` / `KEPU_AGY` > 仓库根目录的 `kepu.local.yaml`（不进 git）> PATH > 常见安装目录」查找，例如：
 ```yaml
 # kepu.local.yaml
-blender: 'D:lender.exe'
+blender: 'D:\blender.exe'
 ```
 叠层与 QA 图片用随仓字体 `library/fonts/`（Noto Sans SC / Noto Serif SC 的 OFL 子集，`tools/build_fonts.py` 生成），缺失时回退系统字体。
 
@@ -43,7 +43,7 @@ blender: 'D:lender.exe'
 ## 做一期新题目 = 写 5 个文件
 | 文件 | 内容 | 门禁 |
 |---|---|---|
-| `00_brief.yaml` | 标题、配音（Edge-TTS 声音/语速）、风格预设、品牌 | — |
+| `00_brief.yaml` | 标题、配音（Edge-TTS 声音/语速）、建模风格 `modeling_style`（+ 本集微调 `style_overrides`）、品牌 | — |
 | `01_facts.yaml` | 每条论断 + 来源 + 类型（文献/计算/史实） | **G1** |
 | `02_script.yaml` | 章节 → 行；一行 = 一条字幕 = 一段 TTS；空格代替逗号句号，`fact_refs` 绑定事实 | **G2** |
 | `02b_onscreen.yaml` | 屏显文字（读数、要点卡、标签、印章、片尾卡），按 `<镜头>.<模板>` 编 key；agy 撰写，分镜用 `copy:` 引用；某条设为 `{}` 即删除该叠层 | **G2** |
@@ -76,6 +76,25 @@ blender: 'D:lender.exe'
 - 新镜头类型 `ESTAB_WIDE`（全景建立）/ `ENV_AERIAL`（航拍俯瞰）/ `ARCH_HALL`（大型室内）；`Shot.scale_tier: macro|medium|close|micro`（缺省按镜头类型推断）。镜头数 ≥ 6 时 QA 建议至少 1 个 macro 镜头（不阻塞，记在 `advisories`）。
 - `blender/sets/` 子包 4 套大景，每套都有前景遮挡、中景主体、远景天际线和大气纵深：`winter_city_wide`（冬夜城市大道）、`grand_library_lab`（19 世纪讲堂/书库）、`nordic_ice_landscape`（冰湖远山）、`museum_diorama_hall`（展厅城市沙盘）。标准机位在原点附近朝 +y 看，主体在 y≈4–12。`python tools/set_board.py` 出 4 套对比图（`qa/macro_set_board.jpg`）。
 - 世界环境 `set_params.world_mode: solid|gradient_horizon|nishita_sky|hdri`（HDRI 放 `library/hdri/`），景深雾 `fog_density / fog_color / fog_start / fog_end / fog_anisotropy`，远裁剪 `clip_end`。
+
+## 建模风格（V2）
+`library/modeling_styles/<id>/style.yaml`（机器读）+ `STYLE.md`（美术圣经）。一套风格同时决定 3D 造型、材质、灯光与大气、镜头后期、2D 排版和画质验收基线：
+| 段 | 内容 | 谁来用 |
+|---|---|---|
+| `geometry` | 光滑/平直/加权法线着色、倒角倍率与段数、细分、角色范式（`wooden_peg` / `clay_figurine` / `architectural_scale_figure` / `stylized_lowpoly`）、低多边形、手工微凹痕 | Blender kit `StyleContext` |
+| `material` | 粗糙度偏移与区间、饱和度/明度、调色板单色映射与染色、金属/次表面/自发光增益、微噪点凹凸、AO 缝隙做旧、整体质感（自然 / 白模 / 哑光纸 / 拉丝金属） | kit 材质后处理 |
+| `lighting_atmosphere` | 世界环境模式、主/辅/轮廓光比例、主光/轮廓光颜色、曝光、体积雾 | kit |
+| `camera_post` | 各景别推荐焦段（QA 建议项）、默认光圈、暗角/辉光/颗粒/色温、AgX 色调 | kit + compose |
+| `typography_2d` | 标题/正文/强调/数字字体、强调色与印章色、卡片底色/圆角/质感、字幕字号 | overlays（CSS 变量，不再有写死的 `TOK`） |
+| `qa_targets` | 全片亮度区间、单镜亮度上下限、相邻镜头亮度跳变、过曝比例、字幕对比度 | qa |
+
+`dna_locked` 列出的键是风格 DNA，单集 `style_overrides` 改它会直接报错；其余是可调二级参数。kit 的做法是先照常搭场景和道具，再整体过一遍风格（几何修饰器、材质节点后处理、灯光比例），所以场景/道具 builder 不需要知道风格；微凹痕只向内收，不会制造新的接触，摆放和穿模门禁照常有效。3D 缓存 key 只含会改变像素的风格段：只改后期或验收参数不会重渲 3D。
+```powershell
+python -m kepu styles                                                            # 列出风格
+python -m kepu build episodes/ice-slippery --style stylized_lowpoly_craft --until style --allow-draft   # 换风格试片
+python -m kepu style-board episodes/ice-slippery                                 # 4 套风格对比图 qa/modeling_style_board.jpg
+```
+`--style` 换的是整套风格（本集微调只属于本集自己的风格，不带过去），试片的报告和视频写到 `episodes/<slug>/variants/<风格>/`，不会覆盖正片。
 
 ## 场景与道具词汇（`blender/kit.py`，可扩充）
 场景 `dark_desk / night_street / stage / room / void_micro`；

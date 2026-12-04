@@ -6,7 +6,6 @@ import json
 import subprocess
 from pathlib import Path
 
-import yaml
 
 from .cache import Ledger, Timer, code_version, h
 from .overlays import OverlayRenderer
@@ -65,8 +64,10 @@ def kit_signature(set_name: str, prop_kinds: list[str]) -> str:
     return h(module_src, sorted((f, funcs[f]) for f in seen), ext) if ext else h(module_src, sorted((f, funcs[f]) for f in seen))
 
 
-def load_style(name: str) -> dict:
-    return yaml.safe_load((LIB / "style_presets" / f"{name}.yaml").read_text(encoding="utf-8"))
+def load_style(name: str | None = None, overrides: dict | None = None) -> dict:
+    """Resolved modeling style (V2 module 4); V1 preset names map through modeling_style.LEGACY."""
+    from . import modeling_style
+    return modeling_style.resolve(modeling_style.LEGACY.get(name, name) if name else None, overrides)
 
 
 def resolve_cameras(shots: list[Shot]) -> list[dict]:
@@ -99,7 +100,13 @@ def resolve_props(sh: Shot, ov: OverlayRenderer) -> list[dict]:
     return props
 
 
-STYLE_3D_KEYS = ("exposure", "world", "key_color", "rim_color", "curtain")   # the only style keys kit.py reads
+def style_for_kit(style: dict) -> dict:
+    """The part of a resolved style the Blender kit reads (and the 3D cache key sees): modeling_style.style_3d.
+    Compose-only (post, typography) and QA-only keys stay out, so editing them never re-renders 3D."""
+    from .modeling_style import style_3d
+    if "lighting_atmosphere" not in style:      # a raw V1-style dict (tools, tests): pass the keys the kit reads
+        return {k: style[k] for k in ("exposure", "world", "key_color", "rim_color", "curtain") if k in style}
+    return style_3d(style)
 
 
 def _contentify(o):
@@ -139,7 +146,7 @@ def keepout_objects(sh: Shot) -> list[str]:
 def _scene(sh: Shot, cam: dict, span: dict, tl: dict, style: dict, ov: OverlayRenderer, style_override=None) -> dict:
     """What the shot looks like and how it moves (shared by render and probe jobs)."""
     cam = resolve_camera(cam, span, tl)
-    st = style_override if style_override is not None else {k: style[k] for k in STYLE_3D_KEYS if k in style}
+    st = style_override if style_override is not None else style_for_kit(style)
     return dict(fps=tl["fps"], frames=span["frames"], set=sh.set, set_params=sh.set_params, props=resolve_props(sh, ov),
                 actions=resolve_actions([a.model_dump() for a in sh.actions], span, tl), camera=cam,
                 seed=int(h(sh.id), 16) % 1000, style=st)

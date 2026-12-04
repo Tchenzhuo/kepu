@@ -1,7 +1,7 @@
 slug: ice-slippery
 title: 冰 为什么这么滑？
 kicker: 生活里的物理 · 第 1 期
-style_preset: dark_tabletop_v1
+modeling_style: tabletop_miniature_v2   # library/modeling_styles (V2 module 4)
 voice:
   provider: edge
   voice_id: zh-CN-YunxiNeural

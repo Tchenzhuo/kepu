@@ -11,7 +11,7 @@
     {
      "prop": "shoeR",
      "on": "ice",
-     "dz_mm": -6.72
+     "dz_mm": -6.74
     }
    ],
    "pairs": {}
@@ -33,7 +33,7 @@
     {
      "prop": "skater",
      "on": "rink",
-     "dz_mm": 0.77
+     "dz_mm": -0.21
     },
     {
      "prop": "thermo",
@@ -49,7 +49,7 @@
     {
      "prop": "skater",
      "on": "rink",
-     "dz_mm": 0.77
+     "dz_mm": -0.21
     },
     {
      "prop": "thermo",
@@ -65,7 +65,7 @@
     {
      "prop": "skater",
      "on": "rink",
-     "dz_mm": 0.77
+     "dz_mm": -0.21
     },
     {
      "prop": "thermo",
@@ -122,7 +122,7 @@
     {
      "prop": "shard",
      "on": "ice",
-     "dz_mm": 6.11
+     "dz_mm": 7.08
     }
    ],
    "pairs": {}

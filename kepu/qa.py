@@ -240,7 +240,12 @@ def narrative_coverage(present, fps: float, tl: dict, ep, end_t0: float) -> dict
                 span=[round(a0, 2), round(end_t0, 2)], excluded_s=round(ex, 2))
 
 
-def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
+def run_qa(ep, tl: dict, out: dict, quality: str, style: dict | None = None) -> dict:
+    """style: the resolved modeling style; its qa_targets set the image bands (default style when None)."""
+    if style is None:
+        from .modeling_style import resolve
+        style = resolve()
+    qt = style["qa_targets"]
     path = out["video"]
     pr = _probe(path)
     v = next(s for s in pr["streams"] if s["codec_type"] == "video")
@@ -271,12 +276,12 @@ def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
     ko = overlay_keepout(out["layout"], out.get("keepout", {}), tl["shots"], tl["fps"])
     n_keepout = sum(len(v) for v in out.get("keepout", {}).values())
     from .strips import black_intervals, expected_black, make_strips, unexpected_black
-    strips = make_strips(path, ep, tl, ep.root / "qa" / "strips")
+    strips = make_strips(path, ep, tl, ep.dir("qa") / "strips")
     black = black_intervals(path)
     black_bad = unexpected_black(black, expected_black(ep, tl, out.get("blackouts", [])))
     pre = {}
     for g in ("lint", "readcheck", "keepout", "collision", "asr", "provenance"):   # pre-render gate reports
-        f = ep.root / "qa" / f"{g}.json"
+        f = ep.dir("qa") / f"{g}.json"
         pre[g] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     lens = [count_chars(l["text"]) for l in tl["lines"]]
     chars = sum(lens); speech = sum(l["t1"] - l["t0"] for l in tl["lines"])
@@ -300,8 +305,8 @@ def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
         "action_strips_generated": len(strips) > 0,
         "external_srt_not_named_like_video": Path(out["srt"]).stem != Path(path).stem,
         "line_len_le_max": max(lens) <= ep.script.max_line_chars,
-        "luma_mean_in_ref_band_26_42": 26 <= stats["luma_mean"] <= 42,
-        "clip_frac_lt_1pct": stats["frac_px_L_gt95"] < 0.01,
+        "luma_mean_in_style_band": qt["luma_mean_range"][0] <= stats["luma_mean"] <= qt["luma_mean_range"][1],
+        "clip_frac_in_style_limit": stats["frac_px_L_gt95"] < qt["clip_frac_max"],
     }
     from .schemas import scale_tier
     summary = dict(video=path, duration=round(dur, 2), scale_tiers={sh.id: scale_tier(sh) for sh in shots},
@@ -315,6 +320,9 @@ def run_qa(ep, tl: dict, out: dict, quality: str) -> dict:
                    subtitle_onset_err_mean=round(float(np.mean(errs)), 3) if errs else None,
                    silences=sil, image=stats, beats_per_min=beats_per_min(f2s),
                    checks=checks, passed=sum(checks.values()), total=len(checks))
+    from .modeling_style import focal_advice
+    summary["style"] = dict(id=style["id"], hash=style["hash"][:12], luma_mean_range=qt["luma_mean_range"],
+                            clip_frac_max=qt["clip_frac_max"], lens_outside_band=focal_advice(style, shots, scale_tier))
     return dict(summary=summary, per_shot=per_shot, overlay_collisions=col, unsafe_overlays=unsafe, keepout_hits=ko,
                 subtitle_onsets=onsets, contact_sheet=str(sheet), black=dict(found=black, unexpected=black_bad),
                 action_strips=strips, pre_render_gates=pre)

@@ -2,6 +2,9 @@
 
   python -m kepu build episodes/<slug> [--until lint|tts|timeline|style|render|compose|qa] [--quality preview|final]
                                        [--allow-draft] [--only s03,s04] [--soft-gates] [--allow-manual-copy]
+                                       [--style <modeling style id>]
+  python -m kepu style-board episodes/<slug> [--styles a,b,c,d] [--shots s05,s06,s08,s04] [--at 0.62]
+  python -m kepu styles                     list the modeling styles in library/modeling_styles
   python -m kepu draft  episodes/<slug> [--targets facts,treatment,script] [--feedback ...] [--no-sandbox] [--dry-run]
   python -m kepu polish episodes/<slug> --feedback "<the user's words>" [--targets script,onscreen] [--no-sandbox]
 Stages are cached by content hash; re-running after an edit only redoes what changed.
@@ -22,7 +25,8 @@ from PIL import Image, ImageDraw, ImageFont
 from .cache import Ledger
 from .episode import Episode, lint_script
 from .overlays import OverlayRenderer
-from .render3d import load_style, render_shot, resolve_cameras
+from . import modeling_style
+from .render3d import render_shot, resolve_cameras
 from .timeline import build_timeline
 from .tts import synth_lines
 
@@ -127,11 +131,14 @@ def provenance_report(ep: Episode, allow_manual: bool) -> dict:
 
 
 def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[str] | None, style_at=(0.62,),
-          soft_gates: bool = False, allow_manual_copy: bool = False):
+          soft_gates: bool = False, allow_manual_copy: bool = False, style_override: str | None = None):
     t_start = time.time()
     ep = Episode(ep_dir)
     L = Ledger()
     gates: dict = {}
+    style, ep.variant = modeling_style.for_episode(ep.brief, style_override)   # V2 module 4
+    print(f"== modeling style {style['id']} ({style['name']}, {style['hash'][:10]})"
+          + (f"  -> test build, outputs in variants/{ep.variant}/" if ep.variant else ""))
     print(f"== lint")
     issues = lint_script(ep)
     for i in issues:
@@ -156,8 +163,7 @@ def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[
     for s in tl["shots"]:
         print(f"  {s['id']}: {s['t0']:6.2f} -> {s['t1']:6.2f}  ({s['frames']} f)  {s['lines']}")
     print(f"  duration {tl['duration']} s")
-    style = load_style(ep.brief.style_preset)
-    ov = OverlayRenderer(ep.root / ".cache" / "overlays", L)
+    ov = OverlayRenderer(ep.root / ".cache" / "overlays", L, style["typography_2d"])
     cams = resolve_cameras(ep.storyboard.shots)
     spans = {s["id"]: s for s in tl["shots"]}
     rroot = ep.root / "07_render"
@@ -233,7 +239,7 @@ def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[
             return
         from .qa import run_qa
         print("== qa")
-        rep = run_qa(ep, tl, out, quality)
+        rep = run_qa(ep, tl, out, quality, style)
         from .qa import MASTER_CHECKS
         failed = [k for k, v in rep["summary"]["checks"].items() if not v]
         rep["build"] = dict(cache=L.summary(), wall_s=round(time.time() - t_start, 1), draft_gates=draft, gates=gates)
@@ -285,6 +291,13 @@ def main(argv=None):
     b.add_argument("--style-at", default="0.62", help="G3 style frames: comma list of positions within each shot (0..1)")
     b.add_argument("--allow-manual-copy", action="store_true",
                    help="acknowledge copy files that were not written by the agy writer (recorded in the QA report)")
+    b.add_argument("--style", default=None, help="swap the modeling style for a test build (outputs in variants/<id>/)")
+    sb = sub.add_parser("style-board", help="render the same shots in every modeling style -> qa/modeling_style_board.jpg")
+    sb.add_argument("episode")
+    sb.add_argument("--styles", default="")
+    sb.add_argument("--shots", default="")
+    sb.add_argument("--at", type=float, default=0.62)
+    sub.add_parser("styles", help="list the modeling styles")
     for name, targets, help_ in (("draft", "facts,treatment,script", "first draft of facts, treatment and narration by agy"),
                                  ("polish", "script,onscreen", "revise copy by agy from the user's feedback")):
         w = sub.add_parser(name, help=help_)
@@ -300,10 +313,21 @@ def main(argv=None):
         if a.cmd == "polish" and not (a.feedback or a.feedback_file):
             ap.error("polish needs the user's feedback: --feedback or --feedback-file")
         sys.exit(run_writer(a))
+    if a.cmd == "styles":
+        for sid in modeling_style.available():
+            st = modeling_style.load(sid)
+            print(f"{sid:26s} {st.name}  -  {st.description}")
+        return
+    if a.cmd == "style-board":
+        from .style_board import build_board
+        build_board(Path(a.episode), [s for s in a.styles.split(",") if s] or None, [s for s in a.shots.split(",") if s] or None, a.at)
+        return
     if a.cmd == "build":
+        if a.style and a.style not in modeling_style.available() and a.style not in modeling_style.LEGACY:
+            ap.error(f"--style: unknown modeling style '{a.style}' (have {modeling_style.available()})")
         try:
             build(Path(a.episode), a.until, a.quality, a.allow_draft, [s for s in a.only.split(",") if s] or None,
-                  tuple(float(x) for x in a.style_at.split(",")), a.soft_gates, a.allow_manual_copy)
+                  tuple(float(x) for x in a.style_at.split(",")), a.soft_gates, a.allow_manual_copy, a.style)
         except GateFailure as e:
             print("BUILD BLOCKED " + str(e), file=sys.stderr)
             sys.exit(e.code)

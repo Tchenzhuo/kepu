@@ -227,8 +227,8 @@ def test_bundled_fonts_first():
         f = paths.font_file(role)
         assert f.parent == paths.FONTS_DIR and f.exists()
     assert (paths.FONTS_DIR / "OFL.txt").exists()
-    from kepu.overlays import FONT_FACES, TOK
-    assert "Kepu Sans SC" in TOK["sans_bold"] and "kepu.fonts" in FONT_FACES
+    from kepu.overlays import FONT_FACES, css_root
+    assert "--f-strong:'Kepu Sans SC'" in css_root() and "kepu.fonts" in FONT_FACES
 
 
 def test_no_machine_paths_in_code():

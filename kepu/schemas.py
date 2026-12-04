@@ -47,7 +47,9 @@ class Brief(BaseModel):
     slug: str
     title: str
     kicker: str = ""
-    style_preset: str = "dark_tabletop_v1"
+    style_preset: str = "dark_tabletop_v1"           # V1 name; mapped to a modeling style (modeling_style.LEGACY)
+    modeling_style: Optional[str] = None             # library/modeling_styles/<id>; wins over style_preset
+    style_overrides: dict = Field(default_factory=dict)   # secondary style parameters for this episode (not DNA)
     voice: Voice = Voice()
     brand: Brand = Brand()
     width: int = 1920
@@ -164,7 +166,7 @@ class Camera(BaseModel):
     start: Optional[CamPose] = None          # None + continuous transition -> previous shot end
     end: Optional[CamPose] = None            # None -> same as start (locked off with drift)
     ease: Literal["linear", "smooth", "in", "out"] = "smooth"
-    fstop: float = 2.8
+    fstop: Optional[float] = None            # None -> the modeling style's camera_post.fstop
     focus: Optional[str] = None              # object name or None -> look_at distance
     shake: float = 0.0                        # handheld amplitude (m)
     drift: float = 0.02                       # tiny idle drift so frames are never frozen

@@ -24,7 +24,7 @@ material:
   tint_amount: 0.0
   metallic_boost: 0.0
   emission_gain: 1.0
-  surface_imperfection: {noise_bump: 0.12, noise_scale: 220, edge_wear_ao: 0.18, sss_mult: 1.0}
+  surface_imperfection: {noise_bump: 0.07, noise_scale: 220, edge_wear_ao: 0.18, sss_mult: 1.0}
   palette:
     bg_deep: [0.010, 0.011, 0.014]
     surface_primary: [0.19, 0.095, 0.04]      # walnut
