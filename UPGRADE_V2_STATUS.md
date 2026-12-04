@@ -129,7 +129,7 @@
 ### 最终构建（完整代码，不加 `--soft-gates`，exit 0，`episodes/ice-slippery/qa/phaseE_final_build.log`）
 - 导演阐述门禁通过；ASR 用新代码对 18 句全部重听：18/18 通过、数字全部一致（10 句文字一致，8 句同音字经强制比对）；渲染全部命中缓存，整次构建 93 s；QA 22/22，指标与 Phase D 相同（见升级报告）。
 
-测试：`tests/test_phaseE.py` 21 项（edge key 不变、无词边界后端的回填与语速、商用后端报错、繁简、11 组数字等价、逐字对齐插值、真实 Whisper 词时间、setup-asr、导演阐述检查与构建门禁、分镜草拟）；全量 **120 项通过**。
+测试：`tests/test_phaseE.py` 21 项（edge key 不变、无词边界后端的回填与语速、商用后端报错、繁简、11 组数字等价、逐字对齐插值、真实 Whisper 词时间、setup-asr、导演阐述检查与构建门禁、分镜草拟）；全量 **120 项通过**。补充（2026-12-04，装 pypinyin 后）：多音字按任一读音匹配、回听缓存含 pypinyin 版本，新增 5 项，全量 **125 项通过**；18 句相似度全部 ≥ 0.92。
 
 ## 收尾
 全部五个阶段已完成并本地提交，升级报告见 [UPGRADE_V2_REPORT.md](UPGRADE_V2_REPORT.md)。

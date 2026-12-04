@@ -120,7 +120,7 @@ python -m kepu style-board episodes/ice-slippery                                
 
 ## 配音后端与回听增强（V2）
 - `00_brief.yaml` 的 `voice.provider`：`edge`（默认，免费，带词边界）/ `kokoro_local`（离线 Kokoro-82M，需 `pip install kokoro` 与模型）/ `gemini_tts` / `openai_compatible`（`voice.endpoint`、`voice.model`，密钥放在 `voice.api_key_env` 指定的环境变量里，不写进文件）。统一输出 48 kHz 单声道 WAV；没有词边界的后端用 Whisper 的词时间戳回填（逐字对齐到原稿，`words_from: whisper`），`word:` 锚点照常可用。edge 的缓存 key 与 V1 完全一致，已有配音不会重合成。
-- ASR：繁→简先用 `zhconv`（若已安装），否则用内置约 1,600 字的对照表；数字按值比较，覆盖时刻（3:50 = 三点五十 = 3点50分，三点半 = 3:30）、量级（1.9万 = 一万九千）与百分数（30% = 百分之三十）；装了 `pypinyin` 时，同音字可按无声调拼音相似度通过。
+- ASR：繁→简先用 `zhconv`（若已安装），否则用内置约 1,600 字的对照表；数字按值比较，覆盖时刻（3:50 = 三点五十 = 3点50分，三点半 = 3:30）、量级（1.9万 = 一万九千）与百分数（30% = 百分之三十）；装了 `pypinyin`（可选，`requirements.txt` 里有，MIT）时，同音字可按无声调拼音相似度通过：两个字只要有一个读音相同就算一致（多音字如“露”lù/lòu 不会被冤枉），“少/多”“冻/分”这类真读错仍判失败；字符相似度不够、拼音够了的句子记为 `method: pinyin`。数字仍单独按值比较，同音字把数字听岔（如“零下”听成“淋下”）时由强制比对裁决。回听缓存的 key 含 pypinyin 版本，装上或卸载后会自动重听。
 - `python -m kepu setup-asr`：检查回听模型是否可用；`--download` 才会下载（约 480 MB，`--mirror` 走 hf-mirror.com，`--model-dir` 指定目录；也可用 `KEPU_ASR_MODEL_DIR` 或 `kepu.local.yaml` 的 `asr_model_dir` 指向已有模型）。
 
 ## 导演前置与分镜草拟（V2）

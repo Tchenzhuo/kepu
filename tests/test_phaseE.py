@@ -93,6 +93,32 @@ def test_traditional_to_simplified():
     assert compare("冰面最外层的水分子", "冰面最外層的水分子")["similarity"] == 1.0
 
 
+@pytest.mark.parametrize("expected,heard,ok", [
+    ("你一脚踩上结冰的路面", "你一脚踩上结冰的露面。", True),      # polyphone: 露面 is lou mian as a word, 露 is also lu
+    ("法拉第把两块冰贴在一起", "法拉蒂把两块冰贴在一起", True),
+    ("少了邻居的牵绊", "多了邻居的牵绊", False),                   # 少 -> 多 is a misreading
+    ("两块冰冻成一块", "两块冰分成两块", False)])
+def test_pinyin_tolerates_homophones_only(expected, heard, ok):
+    pytest.importorskip("pypinyin")
+    from kepu.asr_check import compare
+    r = compare(expected, heard)
+    assert r["ok"] is ok and r["similarity"] < 0.92
+    assert (r["pinyin_similarity"] >= 0.92) is ok
+
+
+def test_asr_cache_key_tracks_pinyin_backend(monkeypatch):
+    import builtins
+    from kepu.asr_check import pinyin_backend, pinyin_similarity
+    real_import = builtins.__import__
+
+    def no_pypinyin(name, *a, **k):
+        if name.split(".")[0] == "pypinyin":
+            raise ImportError(name)
+        return real_import(name, *a, **k)
+    monkeypatch.setattr(builtins, "__import__", no_pypinyin)
+    assert pinyin_backend() == "none" and pinyin_similarity("路面", "露面") is None
+
+
 @pytest.mark.parametrize("a,b,ok", [
     ("3:50", "三点五十", True), ("3点50分", "三点五十分", True), ("三点半", "3:30", True),
     ("1.9万", "一万九千", True), ("30%", "百分之三十", True), ("约千分之三度", "约0.003度", True),

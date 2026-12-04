@@ -8,7 +8,8 @@ what the line should say.
 * Text: NFKC, punctuation and spaces removed, traditional->simplified (zhconv when installed, else the built-in
   table kepu/t2s_table.py; Whisper is also steered to simplified by its initial prompt); difflib character
   similarity must be >= 0.92 against Line.asr (if set: legitimate homophones) or the spoken text. With pypinyin
-  installed, a toneless pinyin similarity >= 0.92 also passes (homophones read correctly).
+  installed, a toneless pinyin similarity >= 0.92 also passes (homophones read correctly); two characters match
+  when they share any reading, so polyphones (露 lu/lou) are not held against the line.
 * Numbers are compared by value (kepu/cnnum.py), including clock times (3:50 = 三点五十), magnitudes
   (1.9万 = 一万九千 = 19000) and percentages (30% = 百分之三十): a misread or missing number fails the line even
   when the similarity passes.
@@ -26,7 +27,8 @@ what the line should say.
   ice-slippery clips (qa/asr_calibration.json): real lines 0 .. 6.9, synthetic misreadings (千->三, 零下->零上,
   两->三, 少->多, 冻成一块->分成两块) 12.4 .. 28.9.
 * Tail hallucinations: segments that start after the speech has ended with no_speech_prob > 0.5 are dropped.
-* Results are cached per (TTS clip key, expected text, model, code), like the TTS clips themselves.
+* Results are cached per (TTS clip key, expected text, model, code, pypinyin version or none), like the TTS
+  clips themselves.
 """
 from __future__ import annotations
 
@@ -83,14 +85,38 @@ def normalize(s: str, t2s: bool = True) -> str:
     return "".join(c for c in s if not (unicodedata.category(c).startswith(("P", "Z", "S")) or c.isspace()))
 
 
-def pinyin_similarity(a: str, b: str) -> float | None:
-    """Toneless pinyin similarity (homophones count as equal); None when pypinyin is not installed."""
+def pinyin_backend() -> str:
+    """'pypinyin <version>' or 'none': part of the ASR cache key, since installing pypinyin changes verdicts."""
     try:
-        from pypinyin import lazy_pinyin
+        import pypinyin
+    except ImportError:
+        return "none"
+    return f"pypinyin {pypinyin.__version__}"
+
+
+def _readings(text: str) -> list[frozenset]:
+    """Every toneless reading of each character, looked up one character at a time so a polyphone keeps all of
+    its readings (露 = lu / lou: in the word 露面 pypinyin would give only lou, but the TTS may have said lu)."""
+    from pypinyin import Style, pinyin
+    return [frozenset(pinyin(ch, style=Style.NORMAL, heteronym=True)[0]) for ch in text]
+
+
+def pinyin_similarity(a: str, b: str) -> float | None:
+    """Toneless pinyin similarity: 2 * LCS / (len a + len b), where two characters match when they share any
+    reading (homophones and polyphones count as equal). None when pypinyin is not installed."""
+    try:
+        ra, rb = _readings(a), _readings(b)
     except ImportError:
         return None
-    pa, pb = lazy_pinyin(a), lazy_pinyin(b)
-    return difflib.SequenceMatcher(None, pa, pb).ratio() if pa or pb else 1.0
+    if not ra and not rb:
+        return 1.0
+    prev = [0] * (len(rb) + 1)
+    for x in ra:
+        cur = [0]
+        for j, y in enumerate(rb):
+            cur.append(prev[j] + 1 if x & y else max(prev[j + 1], cur[j]))
+        prev = cur
+    return 2 * prev[-1] / (len(ra) + len(rb))
 
 
 def compare(expected: str, transcript: str, threshold: float = THRESHOLD) -> dict:
@@ -282,7 +308,7 @@ def check_lines(lines, tts: dict, cache_dir: Path, ledger: Ledger, transcriber: 
     out = []
     for ln in lines:
         exp = expected_text(ln)
-        key = h(tts[ln.id]["key"], exp, MODEL, COMPUTE, ver)
+        key = h(tts[ln.id]["key"], exp, MODEL, COMPUTE, ver, pinyin_backend())
         p = cache_dir / f"{ln.id}_{key}.json"
         if p.exists():
             ledger.log("asr", key, True, ln.id)

@@ -1,0 +1,317 @@
+== modeling style tabletop_miniature_v2 (精雕桌面微缩纪录片, 26ff8ea55e)
+== lint
+  info  copy: overlay 's07.keycard' dropped: the writer emptied its on-screen copy
+  info  -: 11 shots, 9 types: ['ARCH_HALL', 'CHAR_STAGE', 'DATA_PROP', 'DOC_ON_DESK', 'END_CARD', 'MICRO_VIEW', 'POV_CLOSE', 'PROP_METAPHOR', 'TITLE_CARD']
+== writer provenance
+  unsigned 01_facts.yaml
+  signed   01.5_treatment.md
+  unsigned 02_script.yaml
+  signed   02b_onscreen.yaml
+  signed   SOURCES.jsonl
+  !! WARNING copy not signed by the agy writer: 01_facts.yaml: unsigned; 02_script.yaml: unsigned -> revise through `python -m kepu polish`, or pass --allow-manual-copy to acknowledge
+== treatment ok
+  !! rendering with UNAPPROVED gates ['G1', 'G2', 'G3', 'G4'] (--allow-draft)
+== tts
+  [tts] HIT  l01 (17b5fa26f2e9d901)
+  [tts] HIT  l02 (dc15a35b7bcfb1bb)
+  [tts] HIT  l03 (7bfb37e24064abb6)
+  [tts] HIT  l04 (039c909704cf987f)
+  [tts] HIT  l05 (29ac87f949b4142c)
+  [tts] HIT  l06 (8dd3b233ce4e7d5a)
+  [tts] HIT  l07 (2ec96ed62f22f796)
+  [tts] HIT  l08 (fb9f041e804d0b5d)
+  [tts] HIT  l09 (090922debad8077c)
+  [tts] HIT  l10 (1d5f00d1d4a58ef9)
+  [tts] HIT  l11 (72dbaa303b1941ab)
+  [tts] HIT  l12 (7f134d74b2c3152e)
+  [tts] HIT  l13 (a8d5ba7ff92ffc09)
+  [tts] HIT  l14 (edd9cc6025b73156)
+  [tts] HIT  l15 (c0803e80a49691f8)
+  [tts] HIT  l16 (4f19ea0367f52861)
+  [tts] HIT  l17 (7b2822e1a96e7ca4)
+  [tts] HIT  l18 (87d2d120b8813ade)
+== asr
+  [asr] MISS l01 (d6e8bbf7c73afd14) 1.8s
+  [asr] MISS l02 (e92311ca494d6e87) 1.8s
+  [asr] MISS l03 (30cb41ba1c969e0b) 1.8s
+  [asr] MISS l04 (ee66952397555444) 2.0s
+  [asr] MISS l05 (ee5842a87b73149f) 1.7s
+  [asr] MISS l06 (1c1240cd586e83b0) 1.8s
+  [asr] MISS l07 (ad495361696eb9a6) 1.8s
+  [asr] MISS l08 (5e979ba1348b424d) 5.5s
+  [asr] MISS l09 (c6c52431a87f8ff3) 1.9s
+  [asr] MISS l10 (f8e1ec945ea44d6c) 2.0s
+  [asr] MISS l11 (6b062715f8a8a2fd) 1.8s
+  [asr] MISS l12 (3f82ec40a9adf54d) 1.8s
+  [asr] MISS l13 (14684f3c0635a939) 1.7s
+  [asr] MISS l14 (84961ddf1d63f5f0) 5.1s
+  [asr] MISS l15 (d41eae93c3f60fa4) 1.8s
+  [asr] MISS l16 (3c34979ba7cbe525) 1.9s
+  [asr] MISS l17 (c32adc64aa59fc3c) 1.7s
+  [asr] MISS l18 (eddf56781c2b862c) 2.0s
+  OK  l01 sim 0.900 
+  OK  l02 sim 1.000 
+  OK  l03 sim 1.000 
+  OK  l04 sim 0.966 
+  OK  l05 sim 1.000 
+  OK  l06 sim 1.000 
+  OK  l07 sim 0.889 
+  OK  l08 sim 0.769 
+  OK  l09 sim 1.000 
+  OK  l10 sim 0.900 
+  OK  l11 sim 0.778 
+  OK  l12 sim 0.882 
+  OK  l13 sim 0.909 
+  OK  l14 sim 0.903 
+  OK  l15 sim 1.000 
+  OK  l16 sim 1.000 
+  OK  l17 sim 1.000 
+  OK  l18 sim 1.000 
+== timeline
+  s01:   0.00 ->   4.27  (128 f)  ['l01', 'l02']
+  s02:   4.27 ->   6.37  (63 f)  ['l03']
+  s03:   6.37 ->  10.83  (134 f)  ['l04']
+  s04:  10.83 ->  16.77  (178 f)  ['l05', 'l06', 'l07']
+  s05:  16.77 ->  21.17  (132 f)  ['l08']
+  s06h:  21.17 ->  22.87  (51 f)  ['l09']
+  s06:  22.87 ->  31.00  (244 f)  ['l10', 'l11', 'l12']
+  s07:  31.00 ->  33.10  (63 f)  ['l13']
+  s08:  33.10 ->  44.10  (330 f)  ['l14', 'l15', 'l16']
+  s09:  44.10 ->  49.77  (170 f)  ['l17', 'l18']
+  s10:  49.77 ->  53.97  (126 f)  []
+  duration 53.966667 s
+== readcheck
+  OK   film:logo#0                visible 48.47s / needs  0.00s  小知识工坊
+  OK   s02:title#18               visible  1.60s / needs  0.00s  生活里的物理 · 第 1 期
+  OK   s03:stamp#19               visible  2.43s / needs  2.39s  流传说法
+  OK   s04:readout#20             visible  4.33s / needs  3.92s  估算：70 kg · 单脚 · 鞋底约 150 cm²
+  OK   s04:credit#21              visible  1.83s / needs  0.00s  按克劳修斯-克拉珀龙关系估算（约 −0.0074 ℃/atm）
+  OK   s05:readout#22             visible  2.77s / needs  2.39s  冰面温度
+  OK   s06:plate#23               visible  3.57s / needs  3.41s  复冰实验（示意重建）
+  OK   s06:person_label#24        visible  3.37s / needs  3.28s  英国科学家 · 1791–1867
+  OK   s06:credit#25              visible  3.00s / needs  0.00s  示意重建画面 · 非史料影像
+  OK   s07:credit#26              visible  1.57s / needs  0.00s  论文版面据原文重排 · Nagata Y. et al., Acc. C
+  OK   s08:person_label#27        visible 10.10s / needs  3.57s  氢键邻居少 · 可动性高
+  OK   s08:person_label#28        visible  7.37s / needs  3.34s  排列整齐 · 基本不动
+  OK   s08:keycard#29             visible  4.17s / needs  3.57s  准液态层 · 厚度纳米级
+  OK   s10:endcard#30             visible  3.20s / needs  3.12s  冰 为什么这么滑？
+== probe
+  [probe] HIT  s01 (d6f3fb10ae7f2074)
+  [probe] HIT  s02 (2e203c7b1fbe4223)
+  [probe] HIT  s03 (a5f0195fe3459e76)
+  [probe] HIT  s04 (15c86cd2f54544dc)
+  [probe] HIT  s05 (a6335586caf59dc1)
+  [probe] HIT  s06h (a8a8f18c7a6c369f)
+  [probe] HIT  s06 (ff3296a08c540217)
+  [probe] HIT  s07 (5c312b953df11e04)
+  [probe] HIT  s08 (6f36736cd5dde27a)
+  [probe] HIT  s09 (1e515d2a38bd6e97)
+  40 protected objects in 10 shots, 0 hit(s)
+  collision: 737 frames checked, 14 prop(s) placed, 0 clipping pair(s)
+== render (final; blender x2, web x3): s01=blender, s02=blender, s03=blender, s04=blender, s05=blender, s06h=blender, s06=blender, s07=blender, s08=blender, s09=blender, s10=web
+  [render.final] HIT  s01 (3fafa5da98b04370)
+  [render.final] HIT  s02 (eac9071408535acd)
+  [render.final] HIT  s03 (6b5d1f863937de47)
+  [render.final] HIT  s04 (99795b002cac03e4)
+  [render.final] HIT  s05 (113a6f6c0740612a)
+  [render.final] HIT  s06h (f2bad57d10d79458)
+  [render.final] HIT  s06 (520e88ba1164b84c)
+  [render.final] HIT  s07 (3739c67ff0f70377)
+  [render.final] HIT  s08 (5b45adbf6f163b82)
+  [render.final] HIT  s09 (f53c1a2380acb66d)
+  [render.final] HIT  s10 (f8469a11e3af9c55)
+== compose
+  [compose.segment.final] HIT  s01 (10e49203b7b84d78)
+  [compose.segment.final] HIT  s02 (efd0ee21231b1b80)
+  [compose.segment.final] HIT  s03 (c9a843b310d19a88)
+  [compose.segment.final] HIT  s04 (99173b0e021f3cca)
+  [compose.segment.final] HIT  s05 (0e05cfe431e6d643)
+  [compose.segment.final] HIT  s06h (fd4d3ffc9d523e95)
+  [compose.segment.final] HIT  s06 (0af99cb898c070f8)
+  [compose.segment.final] HIT  s07 (06ff9537275e6c1e)
+  [compose.segment.final] HIT  s08 (fe2fafdfada0c39a)
+  [compose.segment.final] HIT  s09 (4fc08c6344d71e99)
+  [compose.segment.final] HIT  s10 (3e9e35b5f3df2a21)
+  [compose.video] MISS 0/11 segments rendered + concat (final) 0.2s
+  [compose.audio] MISS voice+music+sfx premaster (final) 2.7s
+  [compose.master] MISS 1 pass(es), TP -1.6 dBTP (final) 4.1s
+== qa
+{
+ "video": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\final.mp4",
+ "duration": 53.97,
+ "scale_tiers": {
+  "s01": "close",
+  "s02": "medium",
+  "s03": "close",
+  "s04": "close",
+  "s05": "medium",
+  "s06h": "macro",
+  "s06": "medium",
+  "s07": "close",
+  "s08": "micro",
+  "s09": "close",
+  "s10": "medium"
+ },
+ "advisories": {
+  "macro_establishing_shot": true
+ },
+ "size": "1920x1080",
+ "fps": "30/1",
+ "audio": "48000Hz/2ch",
+ "loudness": {
+  "I_LUFS": -13.9,
+  "LRA_LU": 3.2,
+  "true_peak_dBFS": -1.6
+ },
+ "n_shots": 11,
+ "shot_types": [
+  "ARCH_HALL",
+  "CHAR_STAGE",
+  "DATA_PROP",
+  "DOC_ON_DESK",
+  "END_CARD",
+  "MICRO_VIEW",
+  "POV_CLOSE",
+  "PROP_METAPHOR",
+  "TITLE_CARD"
+ ],
+ "mean_shot_s": 4.91,
+ "speech_cps": 5.12,
+ "line_gap_median": 0.47,
+ "subtitle_coverage": 0.91,
+ "subtitle_coverage_detail": {
+  "measured": 0.91,
+  "plan": 0.981,
+  "span": [
+   0.33,
+   49.77
+  ],
+  "excluded_s": 5.9
+ },
+ "subtitle_coverage_film": 0.704,
+ "target_duration": {
+  "min": 40.3,
+  "max": 67.1,
+  "source": "script estimate 53.7 s +-25%"
+ },
+ "subtitle_onset_err_max": 0.1,
+ "subtitle_onset_err_mean": 0.073,
+ "silences": [
+  [
+   45.91,
+   0.61
+  ]
+ ],
+ "image": {
+  "luma_mean": 32.4,
+  "contrast_std": 22.6,
+  "lab_b_mean": 5.1,
+  "frac_px_L_lt15": 0.362,
+  "frac_px_L_gt95": 0.0046
+ },
+ "beats_per_min": 13.33,
+ "checks": {
+  "spec_1080p30": true,
+  "duration_in_target": true,
+  "subtitle_coverage_ge_85pct": true,
+  "shot_types_ge5": true,
+  "loudness_-14±0.4": true,
+  "true_peak_le_-1.5": true,
+  "lra_in_2.5_to_6.5": true,
+  "no_unplanned_silence_ge1.5s": true,
+  "subtitle_onset_err_le_0.15s": true,
+  "no_overlay_collisions": true,
+  "overlays_in_safe_area": true,
+  "overlays_clear_of_keepout": true,
+  "no_double_sfx": true,
+  "no_unexpected_black": true,
+  "action_strips_generated": true,
+  "external_srt_not_named_like_video": true,
+  "line_len_le_max": true,
+  "luma_mean_in_style_band": true,
+  "clip_frac_in_style_limit": true,
+  "per_shot_luma_consistent": true,
+  "subtitle_bg_contrast_ok": true,
+  "sources_credited": true
+ },
+ "passed": 22,
+ "total": 22,
+ "luma_consistency": {
+  "per_shot": {
+   "s01": 18.4,
+   "s02": 30.1,
+   "s03": 38.3,
+   "s04": 45.4,
+   "s05": 48.4,
+   "s06h": 32.7,
+   "s06": 35.2,
+   "s07": 50.9,
+   "s08": 31.5,
+   "s09": 22.1,
+   "s10": 16.6
+  },
+  "range": [
+   16.6,
+   50.9
+  ],
+  "problems": []
+ },
+ "subtitle_contrast": {
+  "ok": true,
+  "min_ratio": 5.71,
+  "need": 4.5,
+  "failing": [],
+  "n": 17
+ },
+ "sources": {
+  "problems": []
+ },
+ "style": {
+  "id": "tabletop_miniature_v2",
+  "hash": "26ff8ea55e46",
+  "luma_mean_range": [
+   26.0,
+   42.0
+  ],
+  "clip_frac_max": 0.01,
+  "lens_outside_band": [
+   {
+    "shot": "s01",
+    "tier": "close",
+    "lens": 30.0,
+    "band": [
+     75.0,
+     105.0
+    ]
+   },
+   {
+    "shot": "s03",
+    "tier": "close",
+    "lens": 50.0,
+    "band": [
+     75.0,
+     105.0
+    ]
+   },
+   {
+    "shot": "s07",
+    "tier": "close",
+    "lens": 50.0,
+    "band": [
+     75.0,
+     105.0
+    ]
+   },
+   {
+    "shot": "s09",
+    "tier": "close",
+    "lens": 28.0,
+    "band": [
+     75.0,
+     105.0
+    ]
+   }
+  ]
+ }
+}
+build exit 0

@@ -806,15 +806,13 @@
      "id": "l01",
      "ok": true,
      "similarity": 0.9,
-     "pinyin_similarity": null,
+     "pinyin_similarity": 1.0,
      "numbers_expected": [],
      "numbers_heard": [],
      "reasons": [],
      "expected": "你一脚踩上结冰的路面",
      "heard": "你一脚踩上结冰的露面。",
-     "method": "forced_choice",
-     "forced_delta": 0.13,
-     "note": "transcript differs, but the audio fits the script (delta 0.13 <= 9.0): similarity 0.900 < 0.92"
+     "method": "pinyin"
     },
     {
      "id": "l02",
@@ -880,7 +878,7 @@
      "id": "l07",
      "ok": true,
      "similarity": 0.889,
-     "pinyin_similarity": null,
+     "pinyin_similarity": 1.0,
      "numbers_expected": [
       "0.003"
      ],
@@ -890,15 +888,13 @@
      "reasons": [],
      "expected": "熔点只会降低大约千分之三度",
      "heard": "溶点只会降低大约千分之三度。",
-     "method": "forced_choice",
-     "forced_delta": 2.32,
-     "note": "transcript differs, but the audio fits the script (delta 2.32 <= 9.0): similarity 0.889 < 0.92"
+     "method": "pinyin"
     },
     {
      "id": "l08",
      "ok": true,
      "similarity": 0.769,
-     "pinyin_similarity": null,
+     "pinyin_similarity": 0.923,
      "numbers_expected": [
       "('~', -10.0, '几')"
      ],
@@ -910,7 +906,7 @@
      "heard": "可淋下十几度的冰面照样能让人衰焦。",
      "method": "forced_choice",
      "forced_delta": 3.09,
-     "note": "transcript differs, but the audio fits the script (delta 3.09 <= 9.0): similarity 0.769 < 0.92; numbers differ: expected [('~', -10.0, '几')], heard [('~', 10.0, '几')]"
+     "note": "transcript differs, but the audio fits the script (delta 3.09 <= 9.0): numbers differ: expected [('~', -10.0, '几')], heard [('~', 10.0, '几')]"
     },
     {
      "id": "l09",
@@ -932,7 +928,7 @@
      "id": "l10",
      "ok": true,
      "similarity": 0.9,
-     "pinyin_similarity": null,
+     "pinyin_similarity": 1.0,
      "numbers_expected": [
       "2.0"
      ],
@@ -942,57 +938,49 @@
      "reasons": [],
      "expected": "法拉第把两块冰贴在一起",
      "heard": "法拉蒂把两块冰贴在一起。",
-     "method": "forced_choice",
-     "forced_delta": 4.03,
-     "note": "transcript differs, but the audio fits the script (delta 4.03 <= 9.0): similarity 0.900 < 0.92"
+     "method": "pinyin"
     },
     {
      "id": "l11",
      "ok": true,
      "similarity": 0.778,
-     "pinyin_similarity": null,
+     "pinyin_similarity": 1.0,
      "numbers_expected": [],
      "numbers_heard": [],
      "reasons": [],
      "expected": "它们竟然冻成了一块",
      "heard": "他们竟然动成了一块。",
-     "method": "forced_choice",
-     "forced_delta": 7.08,
-     "note": "transcript differs, but the audio fits the script (delta 7.08 <= 9.0): similarity 0.778 < 0.92"
+     "method": "pinyin"
     },
     {
      "id": "l12",
      "ok": true,
      "similarity": 0.882,
-     "pinyin_similarity": null,
+     "pinyin_similarity": 1.0,
      "numbers_expected": [],
      "numbers_heard": [],
      "reasons": [],
      "expected": "他猜冰的表面 本来就裹着一层像水的膜",
      "heard": "他猜兵的表面本来就裹着一层象水的膜。",
-     "method": "forced_choice",
-     "forced_delta": 1.46,
-     "note": "transcript differs, but the audio fits the script (delta 1.46 <= 9.0): similarity 0.882 < 0.92"
+     "method": "pinyin"
     },
     {
      "id": "l13",
      "ok": true,
      "similarity": 0.909,
-     "pinyin_similarity": null,
+     "pinyin_similarity": 1.0,
      "numbers_expected": [],
      "numbers_heard": [],
      "reasons": [],
      "expected": "今天的研究大体支持了他",
      "heard": "今天的研究大体支持了它。",
-     "method": "forced_choice",
-     "forced_delta": -0.44,
-     "note": "transcript differs, but the audio fits the script (delta -0.44 <= 9.0): similarity 0.909 < 0.92"
+     "method": "pinyin"
     },
     {
      "id": "l14",
      "ok": true,
      "similarity": 0.903,
-     "pinyin_similarity": null,
+     "pinyin_similarity": 0.968,
      "numbers_expected": [],
      "numbers_heard": [
       "1000.0"
@@ -1002,7 +990,7 @@
      "heard": "冰面最外层的水分子 少了邻居的千半。",
      "method": "forced_choice",
      "forced_delta": 1.22,
-     "note": "transcript differs, but the audio fits the script (delta 1.22 <= 9.0): similarity 0.903 < 0.92; numbers differ: expected [], heard [1000.0]"
+     "note": "transcript differs, but the audio fits the script (delta 1.22 <= 9.0): numbers differ: expected [], heard [1000.0]"
     },
     {
      "id": "l15",
@@ -1157,7 +1145,7 @@
     ]
    }
   },
-  "wall_s": 92.9,
+  "wall_s": 86.4,
   "draft_gates": [
    "G1",
    "G2",

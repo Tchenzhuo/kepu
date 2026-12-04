@@ -11,4 +11,5 @@ soxr==1.2.0
 edge-tts==7.4.2
 playwright==1.64.1
 faster-whisper==1.2.1
+pypinyin==0.55.0  # optional: lets the ASR check pass homophones by pinyin (MIT). zhconv is picked up if present but not listed: GPLv2+
 pytest==9.2.0
