@@ -35,7 +35,7 @@ blender: 'D:\blender.exe'
 | 2 | lint：词锚子串必须在所指台词里（不再静默回退到行首）；含数字的行必须有 `fact_refs`；估算/推断类事实，同镜头画面必须出现 ≈ 或“估算” | 渲染前 |
 | 3 | asr：faster-whisper 回听每句配音，字符相似度 ≥ 0.92，数字按数值比对；文字不一致时做**强制比对**（同一段音频下“听到的”比“原稿”的对数概率高出不超过 9 即判为同音字差异，通过）；失败的句子自动放慢 4% 重配一次 | 渲染前 |
 | 4 | readcheck：设计叠层的文字必须完整在屏 ≥ 中文字数/4.5 + 其他字符数/15 + 1.5 s（且 ≥ 1.8 s）；字幕、与正在念的台词同句的文字、`pass: true` 豁免；角标 credit、台标 logo、标题卡系列名只查不出界；片尾卡只查主标题。读不完时精简屏显文字（交 agy），不加无声停留 | 渲染前 |
-| 5 | master：I = −14 ± 0.4 LUFS、TP ≤ −1.5 dBTP、LRA ≤ 3 LU（在 AAC 封装后的成片上测） | 合成后 |
+| 5 | master：I = −14 ± 0.4 LUFS、TP ≤ −1.5 dBTP、LRA 2.5–6.5 LU（在 AAC 封装后的成片上测） | 合成后 |
 | 6 | keepout（渲染前）+ 其余 QA：**字幕覆盖率 ≥ 85%**（首句口播到片尾卡，扣除章节呼吸与刻意静音，像素实测）、片长在目标区间（`00_brief.yaml` 的 `target_duration`，缺省为脚本估算 ±25%）、意外黑帧、同一音效 0.08 s 内重复、动作条、外挂字幕命名等 | 渲染前 / 合成后 |
 | 7 | 无法检查（例如本机没有 Whisper 模型）——**不算通过** | — |
 | 8 | collision（V2）：探针阶段逐帧 BVH 精确求交（网格先内缩 2 mm，贴合不算），道具两两之间、道具与支撑面（桌面/地面/舞台/桌子）之间；晶格分子按球体精确判定；`Shot.allow_intersect` 豁免设计上的嵌套；报告 `qa/collision.json`（物体对、帧、时间、穿入深度、修复建议） | 渲染前 |
@@ -95,6 +95,27 @@ python -m kepu build episodes/ice-slippery --style stylized_lowpoly_craft --unti
 python -m kepu style-board episodes/ice-slippery                                 # 4 套风格对比图 qa/modeling_style_board.jpg
 ```
 `--style` 换的是整套风格（本集微调只属于本集自己的风格，不带过去），试片的报告和视频写到 `episodes/<slug>/variants/<风格>/`，不会覆盖正片。
+
+## 双引擎渲染与并发（V2）
+- 镜头字段 `engine: auto|blender|web`。`auto`：标题卡、片尾卡、档案画面、地图、社交卡（以及带 `web:` 模板、没有 3D 道具的文献/数据镜头）走 **web 引擎**（`kepu/render_web.py`），其余走 Blender。web 模板是确定性的 HTML/Canvas 页面，暴露 `window.render(t)`，逐帧截图成与 Blender 相同格式的帧目录（`07_render/<质量>/<镜头>_<key>/f_00001.jpg`），合成环节两种引擎一视同仁；颜色与字体跟随建模风格。内置模板：`backdrop`（风格色渐变 + 漂浮光点，片尾/标题背景）、`doc_scan`（真实文献页推近 + 荧光笔扫过）。
+- `--web-workers N`（默认 3，最多 6）：一个 web 镜头的帧分段交给 N 个浏览器进程并行；`--render-workers N`（默认 2）：Blender 镜头 N 个进程并行渲染。
+- 锁：每期构建持有 `episodes/<slug>/.build.lock`（写入 PID），每个渲染目录持有 `<目录>.lock`；进程已退出的锁自动接管，正在运行的锁让第二个构建直接报错退出，不会互相覆盖。
+
+## 画质与字幕可读（V2）
+- QA 新增 `per_shot_luma_consistent`：除 `BLACKOUT` 外每个镜头平均 L* 在风格的单镜区间内（默认 ≥ 16，不许黑死），相邻镜头跳变 ≤ 22；统计时去掉黑场转场与 blackout 段。修正手段：Blender 侧 `set_params.exposure`（EV），合成侧 `post.exposure`（EV，线性光里轻微增减，不重渲 3D）。
+- QA 新增 `subtitle_bg_contrast_ok`：在成片上取每条字幕的两个时刻，量字幕框内字形与描边之外的背景亮度（p90），字色对比度须 ≥ 风格的 `min_subtitle_contrast_ratio`（WCAG 4.5:1）。
+- 字幕托底：合成时先在渲染帧上量每组字幕背后的亮度，只在不够对比度时加一条柔和的椭圆暗带（不透明度按需要算，0.05 一档，上限 0.7），随字幕淡入淡出；相邻字幕间隔 < 0.6 s 共用一条，避免一闪一闪。托底层不参与叠层碰撞、安全区与 keepout 检查。
+
+## 真实文献页与版权台账（V2）
+- 文献页（`panel` 道具的 `doc_page` 贴图）的文字同屏显文字一样由 agy 写在 `02b_onscreen.yaml`（如 `s07.doc_page`：journal / title / author / meta / abstract / highlight / source_id / license），分镜里只写 `image: {tex: doc_page, copy: s07.doc_page}`。模板按真实首页排版，摘要逐字来自开放许可的原文，引用句用荧光笔标出；没有任何灰条占位。
+- `SOURCES.jsonl`（agy 维护）：每行 `{id, type, title, author, year, url, license, credit_line}`。片尾卡的 credits 一行在构建时由台账生成：配音 → 本片配乐实际用到的采样库 → 音效 → 画面 → 字体。QA `sources_credited`：`audio_report` 里每个采样库都要在台账里，文献页的 `source_id` 必须存在。
+- 写台账与文献页：`python -m kepu draft episodes/<slug> --targets onscreen,sources`（检索量大时设 `KEPU_AGY_TIMEOUT_MIN=35`）。
+
+## 剪辑语法与声音动态（V2）
+- `Shot.audio_lead`（秒，±1.5）：默认切点在首句前 0.2 s（画先声后）；正值把切点往后挪，声音先进、画面后到（J-cut），负值往前挪。只移动画面切点，台词时间不变。
+- `Line.hush_before`（秒，≤ 3）：该句前插入一段刻意静音，配乐在 0.25 s 内滑到 −36 dB 并保持，下一句（配一个和弦落点）把音乐带回来；字幕覆盖率统计扣除这段静音。
+- 总混不再做二次慢速电平拉平；章节呼吸处配乐抬升 3 dB；QA 的 LRA 门禁改为 2.5–6.5 LU（响度 −14 ± 0.4 LUFS、TP ≤ −1.5 dBTP 不变）。
+- 配乐：每章以本织体的解决和弦收尾并延音进入呼吸段（不再机械截断循环），节奏声部提前一拍停；`turn` 章节开头和静音后的那句各有一个重音落点。配乐按章节缓存（`.cache/music/`），改一章或改一个音效不会重渲其他章节的乐器。
 
 ## 场景与道具词汇（`blender/kit.py`，可扩充）
 场景 `dark_desk / night_street / stage / room / void_micro`；

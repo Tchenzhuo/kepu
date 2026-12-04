@@ -27,7 +27,18 @@ items:
     text: 示意重建画面 · 非史料影像
   s07.keycard: {}
   s07.credit:
-    text: 论文版面为示意重排 · Rosenberg R., Physics Today 58(12), 2005
+    text: 论文版面据原文重排 · Nagata Y. et al., Acc. Chem. Res. 52(4):1006, 2019 (CC BY)
+  s07.doc_page:
+    source_id: src-nagata2019
+    journal: ACCOUNTS OF CHEMICAL RESEARCH · APRIL 2019
+    title: The Surface of Ice under Equilibrium and Nonequilibrium Conditions
+    author: Yuki Nagata, Tetsuya Hama, Ellen H. G. Backus, Markus Mezger, Daniel Bonn, Mischa Bonn, Gen Sazaki
+    meta: 'Acc. Chem. Res. 52(4):1006–1015 (2019) · DOI: 10.1021/acs.accounts.8b00615'
+    abstract: |-
+      The ice premelt, often called the quasi-liquid layer (QLL), is key for the lubrication of ice, gas uptake by ice, and growth of aerosols. Despite its apparent importance, in-depth understanding of the ice premelt from the microscopic to the macroscopic scale has not been gained. By reviewing data obtained using molecular dynamics (MD) simulations, sum-frequency generation (SFG) spectroscopy, and laser confocal differential interference contrast microscopy (LCM-DIM), we provide a unified view of the experimentally observed variation in quasi-liquid (QL) states. In particular, we disentangle three distinct types of QL states of disordered layers, QL-droplet, and QL-film and discuss their nature.
+      The topmost ice layer is energetically unstable, as the topmost interfacial H2O molecules lose a hydrogen bonding partner, generating a disordered layer at the ice–air interface.
+    highlight: The ice premelt, often called the quasi-liquid layer (QLL), is key for the lubrication of ice, gas uptake by ice, and growth of aerosols.
+    license: © 2019 American Chemical Society · CC BY · 版面据原文重排
   s08.person_label:
     name: 表层水分子
     role: 氢键邻居少 · 可动性高
@@ -45,5 +56,6 @@ items:
     title: 冰 为什么这么滑？
     refs:
     - 参考：Rosenberg R., Physics Today 58(12):50, 2005 · Slater B. & Michaelides A., Nat. Rev. Chem. 3:172, 2019
-    - Weber B. et al., J. Phys. Chem. Lett. 9:2838, 2018 · Faraday M., Proc. R. Soc. Lond. 10, 1860
+    - Nagata Y. et al., Acc. Chem. Res. 52:1006, 2019 · Weber B. et al., J. Phys. Chem. Lett. 9:2838, 2018
+    - Faraday M., Proc. R. Soc. Lond. 10:440, 1860
     credits: 旁白：Edge-TTS 合成语音 · 音乐与音效：程序生成 · 示意画面均为 3D 重建

@@ -56,14 +56,16 @@ AGY_EXE = find_agy()
 MODEL = "gemini-4-carbon-high"          # Gemini 4 Carbon (High): the highest Carbon tier
 EFFORT = "high"
 MODE = "accept-edits"
-PRINT_TIMEOUT = "15m"
+TIMEOUT_MIN = int(os.environ.get("KEPU_AGY_TIMEOUT_MIN", "15"))   # research-heavy tasks (sources) need longer
+PRINT_TIMEOUT = f"{TIMEOUT_MIN}m"
 MAX_FIX_ROUNDS = 2
-CALL_TIMEOUT_S = 16 * 60
+CALL_TIMEOUT_S = (TIMEOUT_MIN + 1) * 60
 EXIT = dict(ok=0, lint=2, agy=3, policy=4, nothing=5)
 
 TARGET_FILES = {"facts": "01_facts.yaml", "treatment": "01.5_treatment.md", "script": "02_script.yaml",
-                "onscreen": "02b_onscreen.yaml"}
-CONTEXT_FILES = ["00_brief.yaml", "01_facts.yaml", "01.5_treatment.md", "02_script.yaml", "02b_onscreen.yaml"]
+                "onscreen": "02b_onscreen.yaml", "sources": "SOURCES.jsonl"}
+CONTEXT_FILES = ["00_brief.yaml", "01_facts.yaml", "01.5_treatment.md", "02_script.yaml", "02b_onscreen.yaml", "SOURCES.jsonl"]
+OPEN_LICENSES = ("CC-BY", "CC BY", "CC0", "PUBLIC DOMAIN", "PD", "CC-BY-SA", "CC BY-SA")   # verbatim excerpts allowed
 BANNED_PUNCT = "，。；：！"
 COVERAGE_MIN = 0.85
 TREATMENT_REQUIRED = {   # heading keyword -> what it is (the four the writer must always deliver)
@@ -148,13 +150,38 @@ def onscreen_section(ep_dir: Path) -> str:
         rows.append(f"| {k} | {v['tpl']} | {vis:.2f} | {'通过' if v['status'] in ('ok', 'pass') else '读不完'} | {hint} |")
     table = "\n".join(["| key | 模板 | 可见秒数 | 当前 | 预算 |", "|---|---|---|---|---|"] + rows) if rows else "（暂无预算数据）"
     return f"""## 屏显文字（02b_onscreen.yaml）规则
-1. 只改文字字段（{", ".join(("text", "kicker", "src", "label", "value", "note", "name", "role", "title", "sub", "brand", "refs", "credits", "hl"))}）；**保留全部 key，不得新增 key**（分镜按 key 引用这些条目，版式坐标在分镜里，不在本文件）。
+1. 只改文字字段（{", ".join(("text", "kicker", "src", "label", "value", "note", "name", "role", "title", "sub", "brand", "refs", "credits", "hl"))}；文献页条目 `*.doc_page` 另有 journal、author、meta、abstract、highlight、source_id、license）；**保留全部 key，不得新增 key**（分镜按 key 引用这些条目，版式坐标在分镜里，不在本文件）。
 2. 阅读时长：同一条目里每个字段各算一块，所需秒数 = 汉字数/{CJK_CPS:g} + 其他非空白字符数/15 + {PAD:g}（至少 {MIN_S:g} 秒），必须 ≤ 下表的可见秒数。读不完时**优先精简文字**；确实放不下时把该条设为 `{{}}`（该叠层随之删除），并在变更摘要里说明。credit（角标出处）与 logo 不计阅读时长，但仍需简短。
 3. 数字、单位与出处必须与 01_facts.yaml 一致；依赖估算的读数必须保留“估算”或“≈”。`hl`（高亮词）必须是同条 `text` 的子串。
 4. 屏显文字与口播互补，不要整句复述口播（标题卡除外）。
+5. **文献页（`*.doc_page`，贴在 3D 桌面上的论文首页）必须是真实文献**：title / author / journal（期刊名 · 年月）/ meta（卷期页码 · DOI）逐字取自原文；`abstract` 逐字摘录原文摘要（可截取连续的一段，≤ 900 字符，保持原文语言，不翻译、不改写）；`highlight` 是 abstract 里与本镜口播最相关的一句（必须是 abstract 的子串）；`source_id` 指向 SOURCES.jsonl 的条目；`license` 写一行版权说明（如 “© 作者 2018 · CC BY 4.0 · 版面据原文重排”）。因为要逐字展示摘要，**只能选开放许可（CC BY / CC BY-SA / CC0 / 公有领域）的文献**；若口播所指的文献不是开放许可，改选能支持同一论断的开放获取文献，并同步修改本镜 credit 角标与片尾 refs。
 
 ### 阅读预算（由主控按当前时间轴计算）
 {table}
+"""
+
+
+def sources_section(ep_dir: Path) -> str:
+    music = []
+    tlp = ep_dir / "04_timeline.json"
+    if tlp.exists():
+        try:
+            from kepu.compose import music_textures
+            from kepu.episode import Episode
+            from kepu.sources import music_used
+            music = music_used(json.loads(tlp.read_text(encoding="utf-8")), music_textures(Episode(ep_dir)))
+        except Exception:
+            music = []
+    libs = sorted({(m["source"], m["license"], m["url"]) for m in music})
+    lib_rows = chr(10).join(f"- {s}（{l}）{u}" for s, l, u in libs) or "（未能读取，按 library/instruments.yaml 的 VSCO 2 Community Edition 处理）"
+    return f"""## 版权台账（SOURCES.jsonl）规则
+每行一个 JSON 对象（UTF-8，不要写成数组，不要加注释）：
+`{{"id": "src-xxx", "type": "literature|voice|music|sfx|visual|font|data", "title": "...", "author": "...", "year": 2018, "url": "https://...", "license": "CC-BY-4.0", "credit_line": "片尾署名的一句中文"}}`
+1. 01_facts.yaml 引用的每篇文献各一条（type: literature），作者、年份、url 必须核实；license 如实填写（未开放就写 "All rights reserved"）。
+2. 文献页（02b 的 `*.doc_page`）展示的那篇必须在这里，`id` 与其 `source_id` 一致，license 必须是开放许可。
+3. 非文献条目各一条：配音（type: voice，本片为 Edge-TTS zh-CN-YunxiNeural 合成语音）、音效（type: sfx，程序合成）、示意画面（type: visual，Blender 程序化 3D 重建）、字体（type: font，Noto Sans SC / Noto Serif SC，SIL OFL 1.1），以及本片配乐实际用到的采样库（type: music，url 写库的地址）：
+{lib_rows}
+4. 片尾卡的 credits 一行由管线按 voice → music → sfx → visual → font 的顺序把 credit_line 拼起来（只拼本片用到的音乐库），所以 credit_line 要短（每条 ≤ 24 个字），不要再写进 02b 的 `s10.endcard.credits`（那一项保留原样即可，构建时会被台账生成的内容替换）。
 """
 
 
@@ -221,6 +248,7 @@ chapters:
 ```
 
 {onscreen_section(ep_dir) if "onscreen" in targets else ""}
+{sources_section(ep_dir) if "sources" in targets else ""}
 ## 分镜信息（由主控提供，仅供参考，不要修改分镜文件）
 {storyboard_notes(ep_dir)}
 
@@ -423,6 +451,8 @@ def writer_lint(ep_dir: Path, targets: list[str], before: dict[str, str | None] 
                                    msg=f"{fid} 缺少出处 source"))
     if "onscreen" in targets and raw["onscreen"] is not None:
         issues += onscreen_lint(ep_dir, raw["onscreen"], (before or {}).get("onscreen"), script)
+    if "sources" in targets and raw["sources"] is not None:
+        issues += sources_lint(ep_dir, raw["sources"], raw.get("onscreen"))
     if "treatment" in targets and raw["treatment"] is not None:
         heads = "\n".join(l for l in raw["treatment"].splitlines() if l.lstrip().startswith("#"))
         for kw, what in TREATMENT_REQUIRED.items():
@@ -481,6 +511,64 @@ def onscreen_lint(ep_dir: Path, txt: str, before_txt: str | None, script=None) -
             if need > b["visible_s"] + 0.01:
                 out.append(dict(level="error", file=name, line=ln,
                                 msg=f"{k} 的「{blk}」需 {need:.2f} 秒读完，可见只有 {b['visible_s']:.2f} 秒：请精简，放不下就把该条设为 {{}}"))
+    return out
+
+
+def sources_lint(ep_dir: Path, txt: str, onscreen_txt: str | None) -> list[dict]:
+    """SOURCES.jsonl rules: one valid object per line, unique ids, every music library in use credited, document
+    pages point at an openly licensed entry and quote it verbatim (highlight inside the abstract)."""
+    from kepu.sources import Source, check
+    name = TARGET_FILES["sources"]
+    out, srcs = [], []
+    for k, line in enumerate(txt.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            srcs.append(Source(**json.loads(line)))
+        except Exception as e:
+            out.append(dict(level="error", file=name, line=k, msg=f"第 {k} 行不是合法条目：{e}"))
+    ids = [s.id for s in srcs]
+    for d in sorted({i for i in ids if ids.count(i) > 1}):
+        out.append(dict(level="error", file=name, line=None, msg=f"id 重复：{d}"))
+    for s in srcs:
+        if len(s.credit_line) > 40:
+            out.append(dict(level="warn", file=name, line=None, msg=f"{s.id} 的 credit_line 太长（{len(s.credit_line)} 字）"))
+    music = []
+    tlp = ep_dir / "04_timeline.json"
+    if tlp.exists():
+        try:
+            from kepu.compose import music_textures
+            from kepu.episode import Episode
+            from kepu.sources import music_used
+            music = music_used(json.loads(tlp.read_text(encoding="utf-8")), music_textures(Episode(ep_dir)))
+        except Exception:
+            music = []
+    for p in check(srcs, dict(music=dict(instruments=music)), []):
+        out.append(dict(level="error", file=name, line=None, msg=p))
+    items = {}
+    if onscreen_txt:
+        try:
+            items = (yaml.safe_load(onscreen_txt) or {}).get("items", {}) or {}
+        except Exception:
+            items = {}
+    by_id = {s.id: s for s in srcs}
+    for k, it in items.items():
+        if not k.endswith(".doc_page") or not it:
+            continue
+        sid = it.get("source_id")
+        src = by_id.get(sid)
+        if src is None:
+            out.append(dict(level="error", file=name, line=None, msg=f"{k}.source_id={sid!r} 不在 {name}"))
+        elif src.type != "literature" or not any(src.license.upper().startswith(x) for x in OPEN_LICENSES):
+            out.append(dict(level="error", file=name, line=None,
+                            msg=f"{k} 逐字展示 {sid} 的摘要，但它的 license 是 {src.license!r}（只能用开放许可：CC BY / CC BY-SA / CC0 / 公有领域）"))
+        ab, hl = str(it.get("abstract", "")), str(it.get("highlight", ""))
+        if not ab.strip():
+            out.append(dict(level="error", file=TARGET_FILES["onscreen"], line=None, msg=f"{k} 缺少 abstract（真实摘要原文）"))
+        if len(ab) > 900:
+            out.append(dict(level="error", file=TARGET_FILES["onscreen"], line=None, msg=f"{k}.abstract 超过 900 字符（{len(ab)}）"))
+        if hl and hl not in ab:
+            out.append(dict(level="error", file=TARGET_FILES["onscreen"], line=None, msg=f"{k}.highlight 不是 abstract 的子串"))
     return out
 
 
@@ -559,7 +647,7 @@ def reset_gates(ep_dir: Path, changed: set[str]) -> list[str]:
     if not p.exists():
         return []
     txt, reset = p.read_text(encoding="utf-8"), []
-    for g, ts in (("G1", ("facts",)), ("G2", ("script", "onscreen"))):
+    for g, ts in (("G1", ("facts", "sources")), ("G2", ("script", "onscreen"))):
         if set(ts) & changed:
             txt = re.sub(rf"^({g}:\s*\{{\s*status:\s*)\w+", r"\1pending", txt, count=1, flags=re.M)
             reset.append(g)

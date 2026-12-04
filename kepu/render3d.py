@@ -172,6 +172,12 @@ def probe_job(sh: Shot, cam: dict, span: dict, tl: dict, style: dict, ov: Overla
 
 
 def _run_blender(job: dict, out: Path, sid: str, what: str):
+    from .locks import PidLock
+    with PidLock(out.with_name(out.name + ".lock"), f"{what} of {sid}"):    # two builds never write one directory
+        return _run_blender_locked(job, out, sid, what)
+
+
+def _run_blender_locked(job: dict, out: Path, sid: str, what: str):
     out.mkdir(parents=True, exist_ok=True)
     job["out_dir"] = str(out)
     jp = out / "job.json"
@@ -197,12 +203,38 @@ def render_shot(sh: Shot, cam: dict, span: dict, tl: dict, style: dict, quality:
     return out
 
 
-def run_probes(shots: list[Shot], cams: list[dict], spans: dict, tl: dict, style: dict, root: Path,
-               ov: OverlayRenderer, ledger: Ledger, workers: int = 4) -> dict[str, Path]:
-    """Probe every shot (cached; missing ones in parallel Blender processes). -> {shot_id: probe dir}."""
+def render_shots(items: list[tuple], tl: dict, style: dict, quality: str, root: Path, ov: OverlayRenderer,
+                 ledger: Ledger, workers: int = 2, base_w=1920, base_h=1080) -> dict[str, Path]:
+    """Blender renders of several shots, `workers` Blender processes at a time (V2 5.1 --render-workers).
+    items = [(shot, camera, span, only_frames)]. Jobs are built here in the calling thread (prop textures need the
+    one Playwright page), then only the Blender subprocesses run in parallel; each output dir is PID-locked."""
     from concurrent.futures import ThreadPoolExecutor
     todo, out = [], {}
+    for sh, cam, span, only in items:
+        job, key = shot_job(sh, cam, span, tl, style, quality, ov, base_w, base_h, only)
+        d = Path(root) / quality / f"{sh.id}_{key}"
+        out[sh.id] = d
+        if (d / "DONE").exists():
+            ledger.log(f"render.{quality}", key, True, sh.id)
+        else:
+            todo.append((sh.id, job, key, d))
+    with ThreadPoolExecutor(max_workers=max(1, min(int(workers), len(todo) or 1))) as ex:
+        secs = list(ex.map(lambda x: _run_blender(x[1], x[3], x[0], "render"), todo))
+    for (sid, _, key, _), s_ in zip(todo, secs):
+        ledger.log(f"render.{quality}", key, False, sid, s_)
+    return out
+
+
+def run_probes(shots: list[Shot], cams: list[dict], spans: dict, tl: dict, style: dict, root: Path,
+               ov: OverlayRenderer, ledger: Ledger, workers: int = 4) -> dict[str, Path]:
+    """Probe every Blender shot (cached; missing ones in parallel Blender processes). Web-engine shots have no
+    3D scene and are not probed. -> {shot_id: probe dir}."""
+    from concurrent.futures import ThreadPoolExecutor
+    from .schemas import shot_engine
+    todo, out = [], {}
     for sh, cam in zip(shots, cams):
+        if shot_engine(sh) == "web":
+            continue
         job, key = probe_job(sh, cam, spans[sh.id], tl, style, ov)
         d = Path(root) / f"{sh.id}_{key}"
         out[sh.id] = d

@@ -331,17 +331,19 @@ def voice_bus(tl: dict, n: int) -> np.ndarray:
 DUCK_RANGE_DB = (-13.0, -10.0)    # adaptive depth window
 DUCK_MEDIAN_DB = -10.5            # the global music gain puts the median line depth here (gaps ~ speech loudness)
 VOICE_OVER_MUSIC_DB = 10.0        # target speech-to-music level during lines (K-weighted, as loudness meters see it)
-BREATH_SWELL_DB = 0.5             # music lifts a little in chapter breaths (kept small: LRA <= 3 LU)
+BREATH_SWELL_DB = 3.0             # music lifts audibly in chapter breaths (V2 6.2: documentary breathing, LRA 2.5-6.5 LU)
+HUSH_DB = -36.0                   # Line.hush_before: the music dips this far below its bed level before the line
+HUSH_FADE_S = 0.25                # smooth fade into the hush
 VOICE_PLR_DB = 12.0               # voice bus peaks limited to speech RMS + 12 dB
 MUSIC_PLR_DB = 11.0               # music bus peaks limited to its RMS + 11 dB
 SFX_BUS_DB = -1.5                 # foley sits a little under the voice
-MIX_LEVELER_DB = 2.5              # final slow loudness rider on the whole mix (broadcast-style), keeps LRA <= 3 LU
 
 
 def duck_adaptive(voice: np.ndarray, music: np.ndarray, lines: list[dict], breaths: list[list[float]],
-                  attack: float = 0.12, release: float = 0.45) -> tuple[np.ndarray, float, list[float]]:
-    """Global music gain + per-line duck depth (within DUCK_RANGE_DB) so speech sits ~10 dB above music.
-    Returns (gain curve per sample, music gain dB, depths)."""
+                  attack: float = 0.12, release: float = 0.45, hush: list[list[float]] = ()) -> tuple[np.ndarray, float, list[float]]:
+    """Global music gain + per-line duck depth (within DUCK_RANGE_DB) so speech sits ~10 dB above music; chapter
+    breaths swell by BREATH_SWELL_DB; hush windows [t0, t1] (Line.hush_before) fade the music to HUSH_DB and the
+    next line brings it back under the voice. Returns (gain curve per sample, music gain dB, depths)."""
     n = len(voice)
     V = np.array([_k_db(voice[int(l["t0"] * SR):int(l["t1"] * SR)]) for l in lines])
     M = np.array([_k_db(music[int(l["t0"] * SR):int(l["t1"] * SR)]) for l in lines])     # music: (n, 2)
@@ -354,10 +356,16 @@ def duck_adaptive(voice: np.ndarray, music: np.ndarray, lines: list[dict], breat
         tgt[int(a * fr):int(b * fr)] = BREATH_SWELL_DB
     for l, d in zip(lines, depths):
         tgt[int(max(0, l["t0"] - attack) * fr):int(l["t1"] * fr) + 5] = d
+    hush_at = np.zeros(nf, bool)
+    for a, b in hush:
+        tgt[int(a * fr):int(max(a, b - attack) * fr)] = HUSH_DB
+        hush_at[int(a * fr):int(b * fr)] = True
     ka, kr = 1 - np.exp(-1 / (attack * fr)), 1 - np.exp(-1 / (release * fr))
+    kh = 1 - np.exp(-1 / (HUSH_FADE_S / 3 * fr))            # ~95 % of the way down within HUSH_FADE_S
     out, cur = np.zeros(nf), tgt[0]
     for i in range(nf):
-        cur += (tgt[i] - cur) * (ka if tgt[i] < cur else kr)
+        k = kh if hush_at[i] and tgt[i] < cur else (ka if tgt[i] < cur else kr)
+        cur += (tgt[i] - cur) * k
         out[i] = cur
     g = 10 ** ((np.interp(np.arange(n) / SR, np.arange(nf) / fr, out) + G) / 20)
     return g.astype(np.float32), G, depths
@@ -388,13 +396,14 @@ def gap_rider(voice: np.ndarray, music: np.ndarray, lines: list[dict], max_cut_d
     return (music * g[:, None]).astype(np.float32), dict(target_lufs_k=round(target, 2), max_cut_db=round(float(out.min()), 2))
 
 
-def music_bus(tl: dict, textures: dict, dur: float, out_dir: Path) -> tuple[np.ndarray, dict]:
-    """Sampled score (kepu/music); falls back to the old synthetic pad (with a warning) if samples are missing."""
+def music_bus(tl: dict, textures: dict, dur: float, out_dir: Path, cache_dir: Path | None = None) -> tuple[np.ndarray, dict]:
+    """Sampled score (kepu/music, cached per chapter in cache_dir); falls back to the old synthetic pad (with a
+    warning) if samples are missing."""
     try:
         from .music.arrange import arrange, render
         events = arrange(tl, textures, dur)
         (out_dir / "music_events.json").write_text(json.dumps(events, ensure_ascii=False, indent=0), encoding="utf-8")
-        bus, rep = render(events, dur)
+        bus, rep = render(events, dur, cache_dir=cache_dir)
         rep["engine"] = "sampled"
     except Exception as e:                                     # no sample library on this machine
         print(f"  [audio] WARNING sampled music unavailable ({e}); using the synthetic pad")
@@ -411,14 +420,15 @@ def music_bus(tl: dict, textures: dict, dur: float, out_dir: Path) -> tuple[np.n
     return bus[: int(dur * SR)], rep
 
 
-def mix(tl: dict, sfx_events: list[dict], textures: dict, out_dir: Path, blackouts: list[list[float]]) -> dict:
+def mix(tl: dict, sfx_events: list[dict], textures: dict, out_dir: Path, blackouts: list[list[float]],
+        cache_dir: Path | None = None) -> dict:
     """Voice bus + sampled music (adaptive ducking) + SFX -> float32 premaster WAV (mastering is in master.py)."""
     dur = tl["duration"]
     n = int(dur * SR)
     voice = voice_bus(tl, n)
-    music, mrep = music_bus(tl, textures, dur, out_dir)
+    music, mrep = music_bus(tl, textures, dur, out_dir, cache_dir)
     music = np.pad(music, ((0, max(0, n - len(music))), (0, 0)))[:n]
-    g, G, depths = duck_adaptive(voice, music, tl["lines"], [c["breath"] for c in tl["chapters"]])
+    g, G, depths = duck_adaptive(voice, music, tl["lines"], [c["breath"] for c in tl["chapters"]], hush=tl.get("hush", []))
     music = music * g[:, None]
     music, rider = gap_rider(voice, music, tl["lines"])
     fx = np.zeros((n, 2), np.float32)
@@ -442,7 +452,8 @@ def mix(tl: dict, sfx_events: list[dict], textures: dict, out_dir: Path, blackou
         ia, ib = int(a * SR), int(b * SR)
         ramp = np.linspace(1, 0.15, max(1, ib - ia))[:, None]
         out[ia:ib] = voice[ia:ib, None] * 0.707 + (out[ia:ib] - voice[ia:ib, None] * 0.707) * ramp
-    out = leveler(out, window=3.0, smooth=1.5, max_db=MIX_LEVELER_DB)
+    # V2 6.2: no slow leveler on the whole mix any more (it flattened voice/music layering); master.py's linear
+    # two-pass loudnorm sets the level, the music bus keeps its own rider.
     peak = float(np.abs(out).max())
     if peak > 0.9:
         out = out * (0.9 / peak)

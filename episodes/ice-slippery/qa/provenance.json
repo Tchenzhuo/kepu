@@ -3,6 +3,12 @@
   "01_facts.yaml": {
    "status": "unsigned"
   },
+  "01.5_treatment.md": {
+   "status": "signed",
+   "writer": "agy",
+   "model": "gemini-4-carbon-high",
+   "time": "2026-12-04T10:38:37"
+  },
   "02_script.yaml": {
    "status": "unsigned"
   },
@@ -10,7 +16,13 @@
    "status": "signed",
    "writer": "agy",
    "model": "gemini-4-carbon-high",
-   "time": "2026-12-03T21:25:31"
+   "time": "2026-12-04T10:28:19"
+  },
+  "SOURCES.jsonl": {
+   "status": "signed",
+   "writer": "agy",
+   "model": "gemini-4-carbon-high",
+   "time": "2026-12-04T10:28:19"
   }
  },
  "problems": [

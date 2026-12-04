@@ -28,10 +28,11 @@ def test_timeline_contiguous_and_ordered():
     assert sum(s["frames"] for s in shots) == round(tl["duration"] * 30)
     lines = tl["lines"]
     assert all(a["t1"] <= b["t0"] for a, b in zip(lines, lines[1:]))
-    for sh in shots:                                   # every anchored line starts inside its shot
-        for lid in sh["lines"]:
+    lead = {s.id: max(0.0, s.audio_lead) for s in ep.storyboard.shots}
+    for sh in shots:                                   # every anchored line starts inside its shot (a J-cut lets the
+        for lid in sh["lines"]:                        # first line start up to audio_lead before the picture cut)
             l = next(x for x in lines if x["id"] == lid)
-            assert sh["t0"] <= l["t0"] < sh["t1"]
+            assert sh["t0"] - lead[sh["id"]] - 1e-6 <= l["t0"] < sh["t1"]
 
 
 def test_min_dur_enforced():

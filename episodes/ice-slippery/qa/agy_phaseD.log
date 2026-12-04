@@ -1,0 +1,18 @@
+== task file: E:\claude code\video\kepu\episodes\ice-slippery\.cache\agy_script_task.md
+== backup: E:\claude code\video\kepu\episodes\ice-slippery\.cache\writer_backup\20261204-095348
+== agy writing (gemini-4-carbon-high, effort high)
+  agy exit 0 in 2070s (log: E:\claude code\video\kepu\episodes\ice-slippery\qa\writer_agy.log)
+# 文案变更摘要（agy · gemini-4-carbon-high）
+时间：2026-12-04T10:28:19
+改动的文件：02b_onscreen.yaml, SOURCES.jsonl
+
+**02b_onscreen.yaml**：新增 0，删除 0，改动 3
+- 改动 s07.credit：论文版面为示意重排 · Rosenberg R., Physics Today 58(12), 2005 → 论文版面据原文重排 · Nagata Y. et al., Acc. Chem. Res. 52(4):1006, 2019 (CC BY)
+- 改动 s07.doc_page：Why Is Ice Slippery? / Robert Rosenberg / PHYSICS TODAY · DECEMBER 2005 → src-nagata2019 / ACCOUNTS OF CHEMICAL RESEARCH · APRIL 2019 / The Surface of Ice under Equilibrium and Nonequilibrium Conditions / Yuki Nagata, Tetsuya Hama, Ellen H. G. Backus, Markus Mezger, Daniel Bonn, Mischa Bonn, Gen Sazaki / Acc. Chem. Res. 52(4):1006–1015 (2019) · DOI: 10.1021/acs.accounts.8b00615 / The ice premelt, often called the quasi-liquid layer (QLL), is key for the lubrication of ice, gas uptake by ice, and growth of aerosols. Despite its apparent importance, in-depth understanding of the ice premelt from the microscopic to the macroscopic scale has not been gained. By reviewing data obtained using molecular dynamics (MD) simulations, sum-frequency generation (SFG) spectroscopy, and laser confocal differential interference contrast microscopy (LCM-DIM), we provide a unified view of the experimentally observed variation in quasi-liquid (QL) states. In particular, we disentangle three distinct types of QL states of disordered layers, QL-droplet, and QL-film and discuss their nature.
+The topmost ice layer is energetically unstable, as the topmost interfacial H2O molecules lose a hydrogen bonding partner, generating a disordered layer at the ice–air interface. / The ice premelt, often called the quasi-liquid layer (QLL), is key for the lubrication of ice, gas uptake by ice, and growth of aerosols. / © 2019 American Chemical Society · CC BY · 版面据原文重排
+- 改动 s10.endcard：小知识工坊 / 冰 为什么这么滑？ / ['参考：Rosenberg R., Physics Today 58(12):50, 2005 · Slater B. & Michaelides A., Nat. Rev. Chem. 3:172, 2019', 'Weber B. et al., J. Phys. Chem. Lett. 9:2838, 2018 · Faraday M., Proc. R. Soc. Lond. 10, 1860'] / 旁白：Edge-TTS 合成语音 · 音乐与音效：程序生成 · 示意画面均为 3D 重建 → 小知识工坊 / 冰 为什么这么滑？ / ['参考：Rosenberg R., Physics Today 58(12):50, 2005 · Slater B. & Michaelides A., Nat. Rev. Chem. 3:172, 2019', 'Nagata Y. et al., Acc. Chem. Res. 52:1006, 2019 · Weber B. et al., J. Phys. Chem. Lett. 9:2838, 2018', 'Faraday M., Proc. R. Soc. Lond. 10:440, 1860'] / 旁白：Edge-TTS 合成语音 · 音乐与音效：程序生成 · 示意画面均为 3D 重建
+
+
+estimated subtitle coverage 87% (timeline)
+gates reset to pending: ['G1', 'G2'] -> show E:\claude code\video\kepu\episodes\ice-slippery\qa\writer_changes.md to the user and wait for review
+exit=0

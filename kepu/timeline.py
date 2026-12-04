@@ -13,7 +13,8 @@ from .schemas import Script, Storyboard
 
 PAUSE = {"line": 0.14, "group": 0.45}
 LEAD_IN = 0.35        # silence before the first word
-VISUAL_LEAD = 0.20    # a shot starts this long before its first line (picture leads sound)
+VISUAL_LEAD = 0.20    # default cut: a shot starts this long before its first line (picture leads sound);
+                      # Shot.audio_lead moves the cut per shot (J/L-cut, V2 6.2)
 
 
 def build_timeline(script: Script, sb: Storyboard, tts: dict[str, dict], fps: int) -> dict:
@@ -28,6 +29,7 @@ def build_timeline(script: Script, sb: Storyboard, tts: dict[str, dict], fps: in
     def place():
         f, out = F(LEAD_IN), {}
         for ln in lines:
+            f += F(ln.hush_before)              # deliberate silence before the line (music dips, V2 6.2)
             d = math.ceil(tts[ln.id]["dur"] * fps - 1e-6)
             out[ln.id] = (f, f + d)
             gap = F(chap_of[ln.id].breath_after) if ln.id in last_of_chapter else F(PAUSE[ln.pause_after])
@@ -52,8 +54,9 @@ def build_timeline(script: Script, sb: Storyboard, tts: dict[str, dict], fps: in
     chapters = []
     for ch in script.chapters:
         a, b = lt[ch.lines[0].id][0], lt[ch.lines[-1].id][1]
-        chapters.append(dict(id=ch.id, t0=S(a), t1=S(b), breath=[S(b), S(b + F(ch.breath_after))]))
-    return dict(fps=fps, duration=S(spans[-1][1]),
+        chapters.append(dict(id=ch.id, role=ch.role, t0=S(a), t1=S(b), breath=[S(b), S(b + F(ch.breath_after))]))
+    hush = [[S(lt[l.id][0] - F(l.hush_before)), S(lt[l.id][0])] for l in lines if F(l.hush_before) > 0]
+    return dict(fps=fps, duration=S(spans[-1][1]), hush=hush,
                 lines=[dict(id=l.id, text=l.text, t0=S(lt[l.id][0]), t1=S(lt[l.id][1]), f0=lt[l.id][0], f1=lt[l.id][1],
                             wav=tts[l.id]["wav"],
                             key=tts[l.id]["key"]) for l in lines],
@@ -66,7 +69,7 @@ def _shot_spans(sb: Storyboard, lt: dict, F) -> list[tuple[int, int]]:
         if i == 0:
             starts.append(0)
         elif sh.lines:
-            starts.append(max(0, lt[sh.lines[0]][0] - F(VISUAL_LEAD)))
+            starts.append(max(0, lt[sh.lines[0]][0] - F(VISUAL_LEAD) + F(sh.audio_lead)))
         else:
             prev = sb.shots[i - 1]
             starts.append(lt[prev.lines[-1]][1] + F(prev.tail) if prev.lines else starts[-1] + F(prev.min_dur))

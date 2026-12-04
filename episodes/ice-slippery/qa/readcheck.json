@@ -5,13 +5,13 @@
   "shot": null,
   "copy": null,
   "status": "ok",
-  "visible_s": 47.77,
+  "visible_s": 48.47,
   "required_s": 0.0,
   "short_by": 0.0,
   "binding_text": "小知识工坊",
   "cropped": false,
   "t0": 0.5,
-  "t1": 49.07
+  "t1": 49.77
  },
  {
   "id": "s02:title#18",
@@ -75,13 +75,13 @@
   "shot": "s05",
   "copy": "s05.readout",
   "status": "ok",
-  "visible_s": 2.47,
+  "visible_s": 2.77,
   "required_s": 2.389,
   "short_by": 0.0,
   "binding_text": "冰面温度",
   "cropped": false,
   "t0": 18.07,
-  "t1": 20.87
+  "t1": 21.17
  },
  {
   "id": "s06:plate#23",
@@ -134,7 +134,7 @@
   "visible_s": 1.57,
   "required_s": 0.0,
   "short_by": 0.0,
-  "binding_text": "论文版面为示意重排 · Rosenberg R., Physics Today 58(12), 2005",
+  "binding_text": "论文版面据原文重排 · Nagata Y. et al., Acc. Chem. Res. 52(4):1006, 2019 (CC BY)",
   "cropped": false,
   "t0": 31.2,
   "t1": 33.1
@@ -192,7 +192,7 @@
   "short_by": 0.0,
   "binding_text": "冰 为什么这么滑？",
   "cropped": false,
-  "t0": 49.37,
-  "t1": 53.27
+  "t0": 50.07,
+  "t1": 53.97
  }
 ]

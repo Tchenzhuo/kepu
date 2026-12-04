@@ -22,7 +22,7 @@ import re
 
 CJK_CPS, LATIN_CPS, PAD, MIN_S = 4.5, 15.0, 1.5, 1.8
 VISIBLE_ALPHA = 0.9
-EXEMPT_TPL = {"subtitle"}
+EXEMPT_TPL = {"subtitle", "scrim"}
 CROP_ONLY_TPL = {"credit", "logo"}     # must be fully inside the frame; no reading time required
 CHROME_FIELDS = {"title": {"kicker"}}  # series tag on the title card: branding like the logo, not read in full
 READABLE = {   # template -> data fields that are separate text blocks for the reader

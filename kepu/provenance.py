@@ -21,7 +21,7 @@ from pathlib import Path
 import yaml
 
 COPY_FILES = {"facts": "01_facts.yaml", "treatment": "01.5_treatment.md", "script": "02_script.yaml",
-              "onscreen": "02b_onscreen.yaml"}
+              "onscreen": "02b_onscreen.yaml", "sources": "SOURCES.jsonl"}
 LINE_COPY = ("id", "text", "say", "asr", "fact_refs", "emphasis", "claim")
 FACT_COPY = ("id", "claim", "source", "url", "basis", "kind", "note")
 RECORD = Path(".cache") / "writer_provenance.json"

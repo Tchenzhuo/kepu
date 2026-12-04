@@ -202,7 +202,9 @@ class Prop(BaseModel):
 # Overlay data fields that are on-screen COPY (writer-owned, live in 02b_onscreen.yaml); everything else in
 # `data` (x, y, w, size, ...) is layout and stays in the storyboard.
 COPY_FIELDS = ("text", "kicker", "hl", "src", "label", "value", "note", "name", "role", "title", "sub", "brand",
-               "refs", "credits")
+               "refs", "credits",
+               # prop textures (V2 6.1 literature page): bibliographic data and a verbatim excerpt of the source
+               "journal", "author", "meta", "abstract", "highlight", "source_id", "license")
 
 
 class OnscreenCopy(BaseModel):
@@ -260,7 +262,14 @@ class Shot(BaseModel):
     strips: list[dict[str, Any]] = Field(default_factory=list)   # action strips [{at, dur}] (0.2 s frames, QA review)
     scale_tier: Optional[Literal["macro", "medium", "close", "micro"]] = None   # None: from the shot type
     allow_intersect: list[str | list[str]] = Field(default_factory=list)   # legal overlaps: "a" (all of a) or [a, b]
-    post: dict[str, Any] = Field(default_factory=dict) # vignette, blur, blackout etc.
+    post: dict[str, Any] = Field(default_factory=dict) # vignette, blur, blackout, exposure (EV) etc.
+    # V2 5.1: render engine. auto = web for 2D-only types (TITLE_CARD, END_CARD, ARCHIVE_FRAME, MAP_PLATE, SOCIAL_CARD,
+    # and DOC_ON_DESK / DATA_PROP shots without 3D props), Blender otherwise. `web` = {tpl, data} for render_web.
+    engine: Literal["auto", "blender", "web"] = "auto"
+    web: dict[str, Any] = Field(default_factory=dict)
+    # V2 6.2: J/L-cut. The picture cut sits VISUAL_LEAD (0.2 s) before the first line by default; audio_lead moves it
+    # later (> 0: the line's sound starts before its picture, J-cut) or earlier (< 0: picture first, L-cut feel).
+    audio_lead: float = Field(0.0, ge=-1.5, le=1.5)
 
     @field_validator("type")
     @classmethod
@@ -268,6 +277,22 @@ class Shot(BaseModel):
         if v not in SHOT_TYPES:
             raise ValueError(f"unknown shot type {v}")
         return v
+
+
+WEB_TYPES = ("TITLE_CARD", "END_CARD", "ARCHIVE_FRAME", "MAP_PLATE", "SOCIAL_CARD")
+WEB_IF_FLAT = ("DOC_ON_DESK", "DATA_PROP")          # pure 2D versions (no 3D props) of these go to the web engine
+
+
+def shot_engine(sh) -> str:
+    """blender | web for a shot (V2 5.1 routing)."""
+    if sh.engine != "auto":
+        return sh.engine
+    has_3d = any(p.kind != "empty" for p in sh.props)
+    if sh.type in WEB_TYPES and not has_3d:
+        return "web"
+    if sh.type in WEB_IF_FLAT and not has_3d and sh.web:
+        return "web"
+    return "blender"
 
 
 def scale_tier(sh) -> str:

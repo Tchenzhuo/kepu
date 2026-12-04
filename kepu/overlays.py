@@ -95,6 +95,21 @@ def t_subtitle(d):
       text-shadow:0 0 10px rgba(0,0,0,.85),0 0 22px rgba(0,0,0,.6),0 2px 3px rgba(0,0,0,.8)">{E(d['text'])}</div>""")
 
 
+def t_scrim(d):
+    """Soft dark band under the subtitles (V2 6.1): opacity `a` is chosen per subtitle group by compose from the
+    rendered frame behind the text, so bright backgrounds get just enough darkening and dark ones none."""
+    w, a = d["w"], d["a"]
+    # a flat band at full opacity across the whole text box, feathered over SCRIM_FEATHER px on every side
+    f = SCRIM_FEATHER
+    return _page(f"""<div style="position:absolute;left:{960 - w // 2}px;top:calc(var(--sub-top) - 41px);width:{w}px;height:150px;
+      background:linear-gradient(to right, rgba(0,0,0,0) 0px, rgba(0,0,0,{a}) {f}px, rgba(0,0,0,{a}) calc(100% - {f}px), rgba(0,0,0,0) 100%);
+      -webkit-mask-image:linear-gradient(to bottom, transparent 0px, #000 28px, #000 122px, transparent 150px);
+      mask-image:linear-gradient(to bottom, transparent 0px, #000 28px, #000 122px, transparent 150px)"></div>""")
+
+
+SCRIM_FEATHER = 140          # px of horizontal fade; compose makes the band 2 x (feather + 20) wider than the text
+
+
 def t_plate(d):
     box = "background:rgba(10,12,16,.55);border-radius:6px;padding:14px 22px 14px 22px;" if d.get("box") else ""
     return _page(f"""<div style="position:absolute;left:{LAYOUT['plate_x'] - (22 if d.get('box') else 0)}px;bottom:{d.get('bottom', 214)}px;{box}">
@@ -162,7 +177,7 @@ def t_logo(d):
 
 def t_endcard(d):
     refs = "".join(f"<div>{E(r)}</div>" for r in d.get("refs", []))
-    return _page(f"""<div style="position:absolute;inset:0;background:rgba(4,6,9,.72)"></div>
+    return _page(f"""<div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%, rgba(4,6,9,.42), rgba(4,6,9,.18))"></div>
       <div style="position:absolute;left:0;width:1920px;top:300px;text-align:center">
         <div style="{F('title')};font-size:84px;color:var(--ink)">{E(d['brand'])}</div>
         <div style="{F('strong')};font-size:32px;color:var(--gold);margin-top:14px;letter-spacing:3px">{E(d['title'])}</div>
@@ -170,31 +185,36 @@ def t_endcard(d):
         <div style="{F('body')};font-size:17px;color:var(--grey);margin-top:26px">{E(d.get('credits', ''))}</div></div>""")
 
 
-SCREEN = dict(subtitle=t_subtitle, plate=t_plate, person_label=t_person_label, credit=t_credit, keycard=t_keycard,
+SCREEN = dict(subtitle=t_subtitle, scrim=t_scrim, plate=t_plate, person_label=t_person_label, credit=t_credit, keycard=t_keycard,
               readout=t_readout, title=t_title, stamp=t_stamp, logo=t_logo, endcard=t_endcard)
 
 
 # ----------------------------------------------------------------------------- prop textures (opaque)
 def x_doc_page(d, w, hgt):
-    rng = np.random.default_rng(len(d.get("title", "")))
-    rows = []
-    for i in range(d.get("n_lines", 46)):
-        segs = []
-        left = 100 if (i + 1) % 9 else rng.integers(35, 70)
-        while left > 6:
-            ww = int(min(left, rng.integers(4, 16)))
-            segs.append(f"<span style='display:inline-block;width:{ww - 1.2}%;height:9px;margin-right:1.2%;background:rgba(40,34,26,.5);border-radius:2px'></span>")
-            left -= ww
-        hl = "background:rgba(255,206,64,.72);" if i in d.get("hl_lines", []) else ""
-        rows.append(f"<div style='height:25px;padding-top:8px;{hl}'>{''.join(segs)}</div>")
-        if (i + 1) % 12 == 0:
-            rows.append("<div style='height:16px'></div>")
-    return _page(f"""<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 40% 30%, #f3ead6, #e2d4b6 70%, #cdbb97);
-      padding:80px 84px;font-family:Georgia,serif;color:#2a241c">
-      <div style="font-size:22px;letter-spacing:3px;color:#6b5f4c">{E(d.get('journal', ''))}</div>
-      <div style="font-size:72px;font-weight:bold;margin:30px 0 14px 0;line-height:1.1">{E(d['title'])}</div>
-      <div style="font-size:30px;font-style:italic;color:#4a4034;margin-bottom:34px">{E(d.get('author', ''))}</div>
-      <div style="height:3px;background:#8a7a60;margin-bottom:26px"></div>{''.join(rows)}</div>""", w, hgt, bg="#e8dcc0")
+    """First page of a real paper (V2 6.1), typeset from writer-supplied bibliographic data and a verbatim excerpt
+    of an openly licensed source (SOURCES.jsonl `source_id`): journal line, title, authors, citation/DOI line,
+    abstract with the cited sentence marked in highlighter, licence footer. No placeholder text: fields that are
+    missing are simply not drawn."""
+    abstract = E(d.get("abstract", ""))
+    hl = d.get("highlight", "")
+    if hl and E(hl) in abstract:
+        abstract = abstract.replace(E(hl), "<span style='background:linear-gradient(transparent 12%,rgba(255,214,64,.78) 12%,"
+                                    f"rgba(255,206,64,.72) 88%,transparent 88%);padding:0 2px'>{E(hl)}</span>", 1)
+    paras = "".join(f"<p style='margin:0 0 22px 0'>{x}</p>" for x in abstract.splitlines() if x.strip())
+    abstract_html = (f"""<div style="font-size:21px;letter-spacing:4px;color:#6b5f4c;margin:6px 0 14px 0">ABSTRACT</div>
+      <div style="font-size:31px;line-height:1.52;text-align:justify;hyphens:auto;color:#2a241c">{paras}</div>""" if paras else "")
+    meta = f"<div style='font-size:24px;color:#5b5040;margin-bottom:30px'>{E(d['meta'])}</div>" if d.get("meta") else ""
+    lic = (f"<div style='position:absolute;left:84px;right:84px;bottom:64px;border-top:1.5px solid #b3a281;padding-top:14px;"
+           f"font-size:19px;color:#7a6c55'>{E(d['license'])}</div>") if d.get("license") else ""
+    return _page(f"""<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 40% 30%, #f6eedb, #e6d9bc 72%, #d3c29f);
+      padding:76px 84px;font-family:Georgia,'Times New Roman',var(--f-serif),serif;color:#2a241c">
+      <div style="display:flex;justify-content:space-between;font-size:22px;letter-spacing:3px;color:#6b5f4c;border-bottom:3px solid #8a7a60;padding-bottom:14px">
+        <span>{E(d.get('journal', ''))}</span></div>
+      <div style="font-size:66px;font-weight:bold;margin:40px 0 18px 0;line-height:1.12">{E(d.get('title', ''))}</div>
+      <div style="font-size:30px;font-style:italic;color:#4a4034;margin-bottom:12px">{E(d.get('author', ''))}</div>
+      {meta}
+      <div style="height:2px;background:#8a7a60;margin-bottom:26px"></div>
+      {abstract_html}{lic}</div>""", w, hgt, bg="#e8dcc0")
 
 
 def x_dial_face(d, w, hgt):

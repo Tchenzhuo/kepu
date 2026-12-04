@@ -1,7 +1,7 @@
 {
  "summary": {
   "video": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\10_out\\final.mp4",
-  "duration": 53.27,
+  "duration": 53.97,
   "scale_tiers": {
    "s01": "close",
    "s02": "medium",
@@ -22,8 +22,8 @@
   "fps": "30/1",
   "audio": "48000Hz/2ch",
   "loudness": {
-   "I_LUFS": -14.0,
-   "LRA_LU": 2.2,
+   "I_LUFS": -13.9,
+   "LRA_LU": 3.2,
    "true_peak_dBFS": -1.6
   },
   "n_shots": 11,
@@ -38,34 +38,39 @@
    "PROP_METAPHOR",
    "TITLE_CARD"
   ],
-  "mean_shot_s": 4.84,
+  "mean_shot_s": 4.91,
   "speech_cps": 5.12,
-  "line_gap_median": 0.13,
-  "subtitle_coverage": 0.915,
+  "line_gap_median": 0.47,
+  "subtitle_coverage": 0.91,
   "subtitle_coverage_detail": {
-   "measured": 0.915,
+   "measured": 0.91,
    "plan": 0.981,
    "span": [
     0.33,
-    49.07
+    49.77
    ],
-   "excluded_s": 5.2
+   "excluded_s": 5.9
   },
-  "subtitle_coverage_film": 0.72,
+  "subtitle_coverage_film": 0.704,
   "target_duration": {
-   "min": 39.8,
-   "max": 66.3,
-   "source": "script estimate 53.0 s +-25%"
+   "min": 40.3,
+   "max": 67.1,
+   "source": "script estimate 53.7 s +-25%"
   },
   "subtitle_onset_err_max": 0.1,
-  "subtitle_onset_err_mean": 0.061,
-  "silences": [],
+  "subtitle_onset_err_mean": 0.073,
+  "silences": [
+   [
+    45.91,
+    0.61
+   ]
+  ],
   "image": {
-   "luma_mean": 31.7,
-   "contrast_std": 22.8,
-   "lab_b_mean": 5.0,
-   "frac_px_L_lt15": 0.422,
-   "frac_px_L_gt95": 0.0044
+   "luma_mean": 32.4,
+   "contrast_std": 22.6,
+   "lab_b_mean": 5.1,
+   "frac_px_L_lt15": 0.362,
+   "frac_px_L_gt95": 0.0046
   },
   "beats_per_min": 13.33,
   "checks": {
@@ -75,7 +80,7 @@
    "shot_types_ge5": true,
    "loudness_-14±0.4": true,
    "true_peak_le_-1.5": true,
-   "lra_le_3": true,
+   "lra_in_2.5_to_6.5": true,
    "no_unplanned_silence_ge1.5s": true,
    "subtitle_onset_err_le_0.15s": true,
    "no_overlay_collisions": true,
@@ -87,10 +92,43 @@
    "external_srt_not_named_like_video": true,
    "line_len_le_max": true,
    "luma_mean_in_style_band": true,
-   "clip_frac_in_style_limit": true
+   "clip_frac_in_style_limit": true,
+   "per_shot_luma_consistent": true,
+   "subtitle_bg_contrast_ok": true,
+   "sources_credited": true
   },
-  "passed": 19,
-  "total": 19,
+  "passed": 22,
+  "total": 22,
+  "luma_consistency": {
+   "per_shot": {
+    "s01": 18.4,
+    "s02": 30.1,
+    "s03": 38.3,
+    "s04": 45.4,
+    "s05": 48.4,
+    "s06h": 32.7,
+    "s06": 35.2,
+    "s07": 50.9,
+    "s08": 31.5,
+    "s09": 22.1,
+    "s10": 16.6
+   },
+   "range": [
+    16.6,
+    50.9
+   ],
+   "problems": []
+  },
+  "subtitle_contrast": {
+   "ok": true,
+   "min_ratio": 5.71,
+   "need": 4.5,
+   "failing": [],
+   "n": 17
+  },
+  "sources": {
+   "problems": []
+  },
   "style": {
    "id": "tabletop_miniature_v2",
    "hash": "26ff8ea55e46",
@@ -143,101 +181,101 @@
   "s01": {
    "type": "POV_CLOSE",
    "dur": 4.27,
-   "luma_mean": 18.1,
+   "luma_mean": 18.0,
    "contrast_std": 13.0,
    "lab_b_mean": 0.6,
-   "frac_px_L_lt15": 0.547,
+   "frac_px_L_lt15": 0.555,
    "frac_px_L_gt95": 0.0004
   },
   "s02": {
    "type": "TITLE_CARD",
    "dur": 2.1,
-   "luma_mean": 12.0,
-   "contrast_std": 16.2,
-   "lab_b_mean": -5.0,
-   "frac_px_L_lt15": 0.747,
-   "frac_px_L_gt95": 0.0051
+   "luma_mean": 22.6,
+   "contrast_std": 17.3,
+   "lab_b_mean": -8.6,
+   "frac_px_L_lt15": 0.438,
+   "frac_px_L_gt95": 0.006
   },
   "s03": {
    "type": "PROP_METAPHOR",
    "dur": 4.47,
-   "luma_mean": 43.0,
-   "contrast_std": 18.7,
-   "lab_b_mean": 19.4,
-   "frac_px_L_lt15": 0.132,
-   "frac_px_L_gt95": 0.0008
+   "luma_mean": 37.1,
+   "contrast_std": 16.2,
+   "lab_b_mean": 15.5,
+   "frac_px_L_lt15": 0.103,
+   "frac_px_L_gt95": 0.0007
   },
   "s04": {
    "type": "DATA_PROP",
    "dur": 5.93,
-   "luma_mean": 46.8,
-   "contrast_std": 30.4,
-   "lab_b_mean": 13.4,
-   "frac_px_L_lt15": 0.256,
+   "luma_mean": 45.4,
+   "contrast_std": 30.2,
+   "lab_b_mean": 12.9,
+   "frac_px_L_lt15": 0.257,
    "frac_px_L_gt95": 0.0008
   },
   "s05": {
    "type": "CHAR_STAGE",
-   "dur": 4.1,
-   "luma_mean": 48.6,
-   "contrast_std": 33.2,
-   "lab_b_mean": 4.8,
-   "frac_px_L_lt15": 0.26,
-   "frac_px_L_gt95": 0.0178
+   "dur": 4.4,
+   "luma_mean": 47.6,
+   "contrast_std": 32.8,
+   "lab_b_mean": 4.7,
+   "frac_px_L_lt15": 0.256,
+   "frac_px_L_gt95": 0.0184
   },
   "s06h": {
    "type": "ARCH_HALL",
-   "dur": 2.0,
-   "luma_mean": 31.4,
-   "contrast_std": 12.4,
-   "lab_b_mean": 13.8,
-   "frac_px_L_lt15": 0.099,
-   "frac_px_L_gt95": 0.0002
+   "dur": 1.7,
+   "luma_mean": 25.0,
+   "contrast_std": 9.0,
+   "lab_b_mean": 13.0,
+   "frac_px_L_lt15": 0.341,
+   "frac_px_L_gt95": 0.0003
   },
   "s06": {
    "type": "CHAR_STAGE",
    "dur": 8.13,
-   "luma_mean": 35.6,
-   "contrast_std": 24.3,
-   "lab_b_mean": 10.7,
-   "frac_px_L_lt15": 0.376,
+   "luma_mean": 35.0,
+   "contrast_std": 24.4,
+   "lab_b_mean": 10.5,
+   "frac_px_L_lt15": 0.386,
    "frac_px_L_gt95": 0.013
   },
   "s07": {
    "type": "DOC_ON_DESK",
    "dur": 2.1,
-   "luma_mean": 52.6,
-   "contrast_std": 20.0,
-   "lab_b_mean": 20.4,
-   "frac_px_L_lt15": 0.0,
-   "frac_px_L_gt95": 0.0004
+   "luma_mean": 52.4,
+   "contrast_std": 21.1,
+   "lab_b_mean": 19.7,
+   "frac_px_L_lt15": 0.004,
+   "frac_px_L_gt95": 0.0005
   },
   "s08": {
    "type": "MICRO_VIEW",
    "dur": 11.0,
-   "luma_mean": 32.6,
-   "contrast_std": 33.1,
-   "lab_b_mean": -5.4,
-   "frac_px_L_lt15": 0.485,
-   "frac_px_L_gt95": 0.0018
+   "luma_mean": 32.1,
+   "contrast_std": 33.0,
+   "lab_b_mean": -5.2,
+   "frac_px_L_lt15": 0.489,
+   "frac_px_L_gt95": 0.0019
   },
   "s09": {
    "type": "POV_CLOSE",
-   "dur": 4.97,
-   "luma_mean": 14.8,
-   "contrast_std": 11.5,
-   "lab_b_mean": 0.7,
-   "frac_px_L_lt15": 0.571,
+   "dur": 5.67,
+   "luma_mean": 21.1,
+   "contrast_std": 12.5,
+   "lab_b_mean": 0.9,
+   "frac_px_L_lt15": 0.338,
    "frac_px_L_gt95": 0.0005
   },
   "s10": {
    "type": "END_CARD",
    "dur": 4.2,
-   "luma_mean": 5.3,
-   "contrast_std": 8.6,
-   "lab_b_mean": -2.5,
-   "frac_px_L_lt15": 0.923,
-   "frac_px_L_gt95": 0.0021
+   "luma_mean": 15.1,
+   "contrast_std": 8.2,
+   "lab_b_mean": 6.2,
+   "frac_px_L_lt15": 0.512,
+   "frac_px_L_gt95": 0.002
   }
  },
  "overlay_collisions": [],
@@ -255,16 +293,12 @@
   23.1,
   25.2,
   27.0,
-  30.2,
-  31.2,
   31.3,
   33.4,
   36.5,
-  39.6,
   39.7,
-  43.1,
   44.4,
-  45.9
+  46.6
  ],
  "contact_sheet": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\contact_sheet_final.jpg",
  "black": {
@@ -344,16 +378,16 @@
   {
    "shot": "s09",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s09_1.jpg",
-   "t0": 45.6,
-   "t1": 48.6,
+   "t0": 46.3,
+   "t1": 49.3,
    "frames": 15,
    "why": "camera move"
   },
   {
    "shot": "s09",
    "file": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\qa\\strips\\s09_2.jpg",
-   "t0": 48.6,
-   "t1": 49.0,
+   "t0": 49.3,
+   "t1": 49.7,
    "frames": 2,
    "why": "camera move"
   }
@@ -378,13 +412,13 @@
     "shot": null,
     "copy": null,
     "status": "ok",
-    "visible_s": 47.77,
+    "visible_s": 48.47,
     "required_s": 0.0,
     "short_by": 0.0,
     "binding_text": "小知识工坊",
     "cropped": false,
     "t0": 0.5,
-    "t1": 49.07
+    "t1": 49.77
    },
    {
     "id": "s02:title#18",
@@ -448,13 +482,13 @@
     "shot": "s05",
     "copy": "s05.readout",
     "status": "ok",
-    "visible_s": 2.47,
+    "visible_s": 2.77,
     "required_s": 2.389,
     "short_by": 0.0,
     "binding_text": "冰面温度",
     "cropped": false,
     "t0": 18.07,
-    "t1": 20.87
+    "t1": 21.17
    },
    {
     "id": "s06:plate#23",
@@ -507,7 +541,7 @@
     "visible_s": 1.57,
     "required_s": 0.0,
     "short_by": 0.0,
-    "binding_text": "论文版面为示意重排 · Rosenberg R., Physics Today 58(12), 2005",
+    "binding_text": "论文版面据原文重排 · Nagata Y. et al., Acc. Chem. Res. 52(4):1006, 2019 (CC BY)",
     "cropped": false,
     "t0": 31.2,
     "t1": 33.1
@@ -565,8 +599,8 @@
     "short_by": 0.0,
     "binding_text": "冰 为什么这么滑？",
     "cropped": false,
-    "t0": 49.37,
-    "t1": 53.27
+    "t0": 50.07,
+    "t1": 53.97
    }
   ],
   "keepout": {
@@ -630,9 +664,6 @@
      "legL",
      "shard",
      "shoeL"
-    ],
-    "s10": [
-     "mascot"
     ]
    },
    "hits": []
@@ -699,7 +730,7 @@
      "pairs": {}
     },
     "s05": {
-     "checked_frames": 75,
+     "checked_frames": 78,
      "placed": [
       {
        "prop": "skater",
@@ -715,7 +746,7 @@
      "pairs": {}
     },
     "s06h": {
-     "checked_frames": 21,
+     "checked_frames": 18,
      "placed": [
       {
        "prop": "faraday",
@@ -751,7 +782,7 @@
      "pairs": {}
     },
     "s09": {
-     "checked_frames": 51,
+     "checked_frames": 58,
      "placed": [
       {
        "prop": "shoeL",
@@ -762,17 +793,6 @@
        "prop": "shard",
        "on": "ice",
        "dz_mm": 7.08
-      }
-     ],
-     "pairs": {}
-    },
-    "s10": {
-     "checked_frames": 43,
-     "placed": [
-      {
-       "prop": "mascot",
-       "on": "floor",
-       "dz_mm": 1.0
       }
      ],
      "pairs": {}
@@ -792,8 +812,8 @@
      "expected": "你一脚踩上结冰的路面",
      "heard": "你一脚踩上结冰的露面。",
      "method": "forced_choice",
-     "forced_delta": 0.13,
-     "note": "transcript differs, but the audio fits the script (delta 0.13 <= 9.0): similarity 0.900 < 0.92"
+     "forced_delta": 0.43,
+     "note": "transcript differs, but the audio fits the script (delta 0.43 <= 9.0): similarity 0.900 < 0.92"
     },
     {
      "id": "l02",
@@ -814,7 +834,7 @@
      "numbers_heard": [],
      "reasons": [],
      "expected": "冰 为什么这么滑？",
-     "heard": "冰﹑为什么这么滑﹑",
+     "heard": "冰﹑为什么这么滑?",
      "method": "text"
     },
     {
@@ -862,10 +882,10 @@
      ],
      "reasons": [],
      "expected": "熔点只会降低大约千分之三度",
-     "heard": "溶点只会降低大约千分之三度。",
+     "heard": "容点只会降低大约千分之三度。",
      "method": "forced_choice",
-     "forced_delta": 2.32,
-     "note": "transcript differs, but the audio fits the script (delta 2.32 <= 9.0): similarity 0.889 < 0.92"
+     "forced_delta": 1.32,
+     "note": "transcript differs, but the audio fits the script (delta 1.32 <= 9.0): similarity 0.889 < 0.92"
     },
     {
      "id": "l08",
@@ -879,10 +899,10 @@
      ],
      "reasons": [],
      "expected": "可零下十几度的冰面 照样能让人摔跤",
-     "heard": "可淋下十几度的冰面照样能让人衰焦。",
+     "heard": "可临下十几度的冰面照样能让人衰焦。",
      "method": "forced_choice",
-     "forced_delta": 3.09,
-     "note": "transcript differs, but the audio fits the script (delta 3.09 <= 9.0): similarity 0.769 < 0.92; numbers differ: expected [('~', -10.0, '几')], heard [('~', 10.0, '几')]"
+     "forced_delta": 2.89,
+     "note": "transcript differs, but the audio fits the script (delta 2.89 <= 9.0): similarity 0.769 < 0.92; numbers differ: expected [('~', -10.0, '几')], heard [('~', 10.0, '几')]"
     },
     {
      "id": "l09",
@@ -913,8 +933,8 @@
      "expected": "法拉第把两块冰贴在一起",
      "heard": "法拉蒂把两块冰贴在一起。",
      "method": "forced_choice",
-     "forced_delta": 4.03,
-     "note": "transcript differs, but the audio fits the script (delta 4.03 <= 9.0): similarity 0.900 < 0.92"
+     "forced_delta": 3.51,
+     "note": "transcript differs, but the audio fits the script (delta 3.51 <= 9.0): similarity 0.900 < 0.92"
     },
     {
      "id": "l11",
@@ -926,8 +946,8 @@
      "expected": "它们竟然冻成了一块",
      "heard": "他们竟然动成了一块。",
      "method": "forced_choice",
-     "forced_delta": 7.08,
-     "note": "transcript differs, but the audio fits the script (delta 7.08 <= 9.0): similarity 0.778 < 0.92"
+     "forced_delta": 6.76,
+     "note": "transcript differs, but the audio fits the script (delta 6.76 <= 9.0): similarity 0.778 < 0.92"
     },
     {
      "id": "l12",
@@ -952,23 +972,19 @@
      "expected": "今天的研究大体支持了他",
      "heard": "今天的研究大体支持了它。",
      "method": "forced_choice",
-     "forced_delta": -0.44,
-     "note": "transcript differs, but the audio fits the script (delta -0.44 <= 9.0): similarity 0.909 < 0.92"
+     "forced_delta": -0.26,
+     "note": "transcript differs, but the audio fits the script (delta -0.26 <= 9.0): similarity 0.909 < 0.92"
     },
     {
      "id": "l14",
      "ok": true,
-     "similarity": 0.903,
+     "similarity": 1.0,
      "numbers_expected": [],
-     "numbers_heard": [
-      "1000.0"
-     ],
+     "numbers_heard": [],
      "reasons": [],
      "expected": "冰面最外层的水分子 少了邻居的牵绊",
-     "heard": "冰面最外层的水分子 少了邻居的千半。",
-     "method": "forced_choice",
-     "forced_delta": 1.22,
-     "note": "transcript differs, but the audio fits the script (delta 1.22 <= 9.0): similarity 0.903 < 0.92; numbers differ: expected [], heard [1000.0]"
+     "heard": "冰面最外层的水分子 少了邻居的牵绊。",
+     "method": "text"
     },
     {
      "id": "l15",
@@ -1022,6 +1038,12 @@
     "01_facts.yaml": {
      "status": "unsigned"
     },
+    "01.5_treatment.md": {
+     "status": "signed",
+     "writer": "agy",
+     "model": "gemini-4-carbon-high",
+     "time": "2026-12-04T10:38:37"
+    },
     "02_script.yaml": {
      "status": "unsigned"
     },
@@ -1029,7 +1051,13 @@
      "status": "signed",
      "writer": "agy",
      "model": "gemini-4-carbon-high",
-     "time": "2026-12-03T21:25:31"
+     "time": "2026-12-04T10:28:19"
+    },
+    "SOURCES.jsonl": {
+     "status": "signed",
+     "writer": "agy",
+     "model": "gemini-4-carbon-high",
+     "time": "2026-12-04T10:28:19"
     }
    },
    "problems": [
@@ -1052,30 +1080,34 @@
     "rebuilt": []
    },
    "probe": {
-    "hit": 11,
+    "hit": 10,
     "miss": 0,
     "rebuilt": []
    },
    "render.final": {
+    "hit": 11,
+    "miss": 0,
+    "rebuilt": []
+   },
+   "overlay": {
     "hit": 0,
-    "miss": 11,
+    "miss": 10,
     "rebuilt": [
-     "s01",
-     "s02",
-     "s03",
-     "s04",
-     "s05",
-     "s06h",
-     "s06",
-     "s07",
-     "s08",
-     "s09",
-     "s10"
+     "scrim",
+     "scrim",
+     "scrim",
+     "scrim",
+     "scrim",
+     "scrim",
+     "scrim",
+     "scrim",
+     "scrim",
+     "scrim"
     ]
    },
    "compose.segment.final": {
-    "hit": 0,
-    "miss": 11,
+    "hit": 1,
+    "miss": 10,
     "rebuilt": [
      "s01",
      "s02",
@@ -1086,15 +1118,14 @@
      "s06",
      "s07",
      "s08",
-     "s09",
-     "s10"
+     "s09"
     ]
    },
    "compose.video": {
     "hit": 0,
     "miss": 1,
     "rebuilt": [
-     "11/11 segments rendered + concat"
+     "10/11 segments rendered + concat"
     ]
    },
    "compose.audio": {
@@ -1112,7 +1143,7 @@
     ]
    }
   },
-  "wall_s": 2572.1,
+  "wall_s": 98.2,
   "draft_gates": [
    "G1",
    "G2",

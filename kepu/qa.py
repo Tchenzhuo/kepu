@@ -122,13 +122,13 @@ def overlay_collisions(layout: list[dict]) -> list[dict]:
             if ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah:
                 if {a["tpl"], b["tpl"]} == {"endcard", "logo"}:
                     continue
-                if "endcard" in (a["tpl"], b["tpl"]):
+                if "endcard" in (a["tpl"], b["tpl"]) or "scrim" in (a["tpl"], b["tpl"]):
                     continue
                 hits.append(dict(a=a["tpl"], b=b["tpl"], t=[max(a["t0"], b["t0"]), min(a["t1"], b["t1"])]))
     return hits
 
 
-KEEPOUT_EXEMPT = {"subtitle", "logo", "credit", "endcard"}   # fixed-position chrome; designed overlays are checked
+KEEPOUT_EXEMPT = {"subtitle", "scrim", "logo", "credit", "endcard"}   # fixed-position chrome; designed overlays are checked
 
 
 def overlay_keepout(layout: list[dict], keepout: dict, spans: list[dict], fps: int, max_frac=0.02) -> list[dict]:
@@ -178,7 +178,7 @@ def safe_area(layout, margin=20) -> list[dict]:
     bad = []
     for l in layout:
         x, y, w, h = l["box"]
-        if l["tpl"] == "endcard":
+        if l["tpl"] in ("endcard", "scrim"):
             continue
         if x < margin or y < margin or x + w > 1920 - margin or y + h > 1080 - margin:
             bad.append(dict(tpl=l["tpl"], box=l["box"]))
@@ -192,7 +192,8 @@ def advisories(shots) -> dict:
     return {"macro_establishing_shot": len(shots) < 6 or "macro" in tiers}
 
 
-MASTER_CHECKS = ("loudness_-14±0.4", "true_peak_le_-1.5", "lra_le_3")    # failures -> exit code 5 (others 6)
+MASTER_CHECKS = ("loudness_-14±0.4", "true_peak_le_-1.5", "lra_in_2.5_to_6.5")    # failures -> exit code 5 (others 6)
+LRA_RANGE = (2.5, 6.5)   # V2 6.2: natural documentary dynamics (V1 capped LRA at 3 LU and flattened the music)
 COVERAGE_MIN = 0.85
 END_CARD_EST_S = 4.0
 
@@ -240,6 +241,94 @@ def narrative_coverage(present, fps: float, tl: dict, ep, end_t0: float) -> dict
                 span=[round(a0, 2), round(end_t0, 2)], excluded_s=round(ex, 2))
 
 
+def shot_luma(ep, tl: dict, f05: np.ndarray, blackouts: list) -> dict:
+    """Per-shot mean L* on the 2 fps samples, leaving out designed darkness: fades through black at the shot's
+    edges and blackout windows. -> {shot: L* | None}."""
+    shots, spans = ep.storyboard.shots, tl["shots"]
+    out = {}
+    for i, (sh, sp) in enumerate(zip(shots, spans)):
+        a, b = sp["t0"], sp["t1"]
+        if sh.transition_in == "fade_black" or i == 0:
+            a += 0.5
+        if i + 1 < len(shots) and shots[i + 1].transition_in == "fade_black":
+            b -= 0.4
+        vals = []
+        for k in range(int(np.ceil(a * 2)), int(np.floor(b * 2)) + 1):
+            t = k / 2
+            if k < len(f05) and a <= t < b and not any(x0 - 0.1 <= t <= x1 + 0.1 for x0, x1 in blackouts):
+                lab = cv2.cvtColor(f05[k], cv2.COLOR_RGB2LAB)
+                vals.append(float(lab[..., 0].astype(np.float32).mean() * 100 / 255))
+        out[sh.id] = round(float(np.mean(vals)), 1) if vals else None
+    return out
+
+
+def luma_consistency(ep, tl: dict, f05: np.ndarray, qt: dict, blackouts: list) -> dict:
+    """V2 6.1 per_shot_luma_consistent: every shot (except BLACKOUT shots) inside the style's per-shot L* band
+    (no crushed-black shots: L* >= 16) and no jump > max_adjacent_luma_jump between neighbours."""
+    lo, hi = qt["per_shot_luma_min_max"]
+    jump = qt["max_adjacent_luma_jump"]
+    L = shot_luma(ep, tl, f05, blackouts)
+    probs, prev = [], None
+    for sh in ep.storyboard.shots:
+        v = L.get(sh.id)
+        if v is None or sh.type == "BLACKOUT":
+            prev = None
+            continue
+        if not lo <= v <= hi:
+            probs.append(dict(shot=sh.id, issue="L* outside band", L=v, band=[lo, hi]))
+        if prev is not None and abs(v - prev[1]) > jump:
+            probs.append(dict(shot=sh.id, issue="luma cliff", L=v, prev=prev[0], prev_L=prev[1], max_jump=jump))
+        prev = (sh.id, v)
+    vals = [v for v in L.values() if v is not None]
+    return dict(per_shot=L, range=[min(vals), max(vals)] if vals else None, problems=probs)
+
+
+def frame_at(path: str, t: float) -> np.ndarray | None:
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", f"{t:.3f}", "-i", str(path), "-frames:v", "1",
+                        "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+    pr = _probe(path)
+    v = next(s for s in pr["streams"] if s["codec_type"] == "video")
+    W, H = int(v["width"]), int(v["height"])
+    if len(p.stdout) < W * H * 3:
+        return None
+    return np.frombuffer(p.stdout[: W * H * 3], np.uint8).reshape(H, W, 3)
+
+
+def subtitle_contrast(path: str, layout: list[dict], style: dict) -> dict:
+    """V2 6.1 subtitle_bg_contrast_ok: on the finished video, at two moments of every subtitle, the luminance of
+    the pixels just behind the text (p90 inside the subtitle box, outside glyphs and halo; scrim included) must give
+    the style's ink colour a contrast ratio >= min_subtitle_contrast_ratio (WCAG 4.5:1)."""
+    from .compose import hex_luminance, subtitle_background
+    need = style["qa_targets"]["min_subtitle_contrast_ratio"]
+    lt = hex_luminance(style["typography_2d"]["colors"]["white"])
+    rows = []
+    for l in layout:
+        if l["tpl"] != "subtitle" or not l.get("png"):
+            continue
+        worst = None
+        for t in (l["t0"] + 0.3, (l["t0"] + l["t1"]) / 2):
+            fr = frame_at(path, t)
+            lb = subtitle_background(fr, l["box"], l["png"]) if fr is not None else None
+            if lb is not None:
+                r = (lt + 0.05) / (lb + 0.05)
+                worst = r if worst is None else min(worst, r)
+        rows.append(dict(t0=l["t0"], ratio=round(worst, 2) if worst else None))
+    bad = [r for r in rows if r["ratio"] is not None and r["ratio"] < need]
+    measured = [r["ratio"] for r in rows if r["ratio"] is not None]
+    return dict(ok=bool(measured) and not bad, min_ratio=min(measured) if measured else None, need=need, failing=bad,
+                n=len(rows))
+
+
+def sources_check(ep, out: dict) -> list[str]:
+    from . import sources
+    led = sources.load(ep.root)
+    doc_ids = [p.params["image"].get("data", {}).get("source_id") for sh in ep.storyboard.shots for p in sh.props
+               if isinstance(p.params.get("image"), dict) and p.params["image"].get("tex") == "doc_page"]
+    if led is None and not any(doc_ids):
+        return []                                         # V1 episode without a ledger: nothing to check
+    return sources.check(led, out.get("audio"), [d for d in doc_ids if d] + (["<doc_page without source_id>"] if None in doc_ids else []))
+
+
 def run_qa(ep, tl: dict, out: dict, quality: str, style: dict | None = None) -> dict:
     """style: the resolved modeling style; its qa_targets set the image bands (default style when None)."""
     if style is None:
@@ -269,6 +358,9 @@ def run_qa(ep, tl: dict, out: dict, quality: str, style: dict | None = None) -> 
     for sh, sp in zip(ep.storyboard.shots, tl["shots"]):
         sel = f05[int(sp["t0"] * 2):max(int(sp["t0"] * 2) + 1, int(sp["t1"] * 2))]
         per_shot[sh.id] = dict(type=sh.type, dur=round(sp["t1"] - sp["t0"], 2), **image_stats(sel))
+    luma = luma_consistency(ep, tl, f05, qt, out.get("blackouts", []))
+    contrast = subtitle_contrast(path, out["layout"], style)
+    src_problems = sources_check(ep, out)
     sheet = ep.path("qa", f"contact_sheet_{quality}.jpg")
     contact_sheet(frames_at(path, 1, W=320, H=180), 1.0, sheet, cols=8)
     col = overlay_collisions(out["layout"])
@@ -294,7 +386,7 @@ def run_qa(ep, tl: dict, out: dict, quality: str, style: dict | None = None) -> 
         "shot_types_ge5": len({s.type for s in shots}) >= 5,
         "loudness_-14±0.4": abs(loud["I_LUFS"] + 14) <= 0.4,
         "true_peak_le_-1.5": loud["true_peak_dBFS"] <= -1.5,
-        "lra_le_3": loud["LRA_LU"] <= 3.0,
+        "lra_in_2.5_to_6.5": LRA_RANGE[0] <= loud["LRA_LU"] <= LRA_RANGE[1],
         "no_unplanned_silence_ge1.5s": not bad_sil,
         "subtitle_onset_err_le_0.15s": max(errs) <= 0.15 if errs else False,
         "no_overlay_collisions": not col,
@@ -307,6 +399,9 @@ def run_qa(ep, tl: dict, out: dict, quality: str, style: dict | None = None) -> 
         "line_len_le_max": max(lens) <= ep.script.max_line_chars,
         "luma_mean_in_style_band": qt["luma_mean_range"][0] <= stats["luma_mean"] <= qt["luma_mean_range"][1],
         "clip_frac_in_style_limit": stats["frac_px_L_gt95"] < qt["clip_frac_max"],
+        "per_shot_luma_consistent": not luma["problems"],
+        "subtitle_bg_contrast_ok": contrast["ok"],
+        "sources_credited": not src_problems,
     }
     from .schemas import scale_tier
     summary = dict(video=path, duration=round(dur, 2), scale_tiers={sh.id: scale_tier(sh) for sh in shots},
@@ -321,6 +416,9 @@ def run_qa(ep, tl: dict, out: dict, quality: str, style: dict | None = None) -> 
                    silences=sil, image=stats, beats_per_min=beats_per_min(f2s),
                    checks=checks, passed=sum(checks.values()), total=len(checks))
     from .modeling_style import focal_advice
+    summary["luma_consistency"] = luma
+    summary["subtitle_contrast"] = contrast
+    summary["sources"] = dict(problems=src_problems)
     summary["style"] = dict(id=style["id"], hash=style["hash"][:12], luma_mean_range=qt["luma_mean_range"],
                             clip_frac_max=qt["clip_frac_max"], lens_outside_band=focal_advice(style, shots, scale_tier))
     return dict(summary=summary, per_shot=per_shot, overlay_collisions=col, unsafe_overlays=unsafe, keepout_hits=ko,

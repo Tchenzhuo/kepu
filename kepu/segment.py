@@ -190,6 +190,7 @@ def render_segment(job: dict) -> float:
         kscale = W / pr["size"][0]                                  # probe design space -> this frame's pixels
         anchors, keep = pr.get("anchors", {}), pr.get("keepout", {})
     prev = read_frame(Path(job["prev_dir"]) / f"f_{job['prev_frames']:05d}.jpg", W, H) if job.get("dissolve") else None
+    ev = 2.0 ** float(job.get("exposure", 0.0)) if job.get("exposure") else 0.0
     tmp = Path(job["out"]).with_suffix(".part.mp4")
     enc = subprocess.Popen(encoder_args(W, H, fps, job["crf"], job.get("threads", 0), job.get("film_grain", 0)) + [str(tmp)],
                            stdin=subprocess.PIPE)
@@ -197,6 +198,8 @@ def render_segment(job: dict) -> float:
         for lf in range(n):
             t = lf / fps
             img = read_frame(d / f"f_{lf + 1:05d}.jpg", W, H)
+            if ev:                                                   # Shot.post.exposure: gentle EV trim in linear light
+                img = np.clip(np.power(img, 2.2) * ev, 0.0, 1.0) ** (1 / 2.2)
             if prev is not None and lf < int(0.5 * fps):          # dissolve from the previous shot's last frame
                 u = lf / (0.5 * fps)
                 img = prev * (1 - u) + img * u

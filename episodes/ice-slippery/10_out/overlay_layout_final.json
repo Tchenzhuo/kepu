@@ -2,7 +2,7 @@
  {
   "tpl": "logo",
   "t0": 0.5,
-  "t1": 49.067,
+  "t1": 49.767,
   "box": [
    26,
    23,
@@ -10,7 +10,8 @@
    46
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_logo_4039b7d995b8e853.png"
  },
  {
   "tpl": "subtitle",
@@ -23,7 +24,8 @@
    78
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_2c7e2d4ca74d30ee.png"
  },
  {
   "tpl": "subtitle",
@@ -36,7 +38,8 @@
    78
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_44766e9e063c29cf.png"
  },
  {
   "tpl": "subtitle",
@@ -49,7 +52,8 @@
    78
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_69cbc450c9f35284.png"
  },
  {
   "tpl": "subtitle",
@@ -62,7 +66,8 @@
    77
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_a71fdf4958ac4529.png"
  },
  {
   "tpl": "subtitle",
@@ -75,7 +80,8 @@
    78
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_a51ce5d51ab2e9ee.png"
  },
  {
   "tpl": "subtitle",
@@ -88,7 +94,8 @@
    77
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_1a55db13cbf46a73.png"
  },
  {
   "tpl": "subtitle",
@@ -101,7 +108,8 @@
    79
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_0a2a846b6c29cabd.png"
  },
  {
   "tpl": "subtitle",
@@ -114,7 +122,8 @@
    76
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_c6de440bfc676bf6.png"
  },
  {
   "tpl": "subtitle",
@@ -127,7 +136,8 @@
    78
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_1167528f30374e27.png"
  },
  {
   "tpl": "subtitle",
@@ -140,7 +150,8 @@
    77
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_160d98a8da4bf6f4.png"
  },
  {
   "tpl": "subtitle",
@@ -153,7 +164,8 @@
    79
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_8c66337b882b8746.png"
  },
  {
   "tpl": "subtitle",
@@ -166,7 +178,8 @@
    77
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_92268eb67ccb4eb2.png"
  },
  {
   "tpl": "subtitle",
@@ -179,7 +192,8 @@
    79
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_f84625313e036c1f.png"
  },
  {
   "tpl": "subtitle",
@@ -192,7 +206,8 @@
    79
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_39c0246698442174.png"
  },
  {
   "tpl": "subtitle",
@@ -205,12 +220,13 @@
    77
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_016df49457953ee0.png"
  },
  {
   "tpl": "subtitle",
   "t0": 44.26,
-  "t1": 45.76,
+  "t1": 45.767,
   "box": [
    814,
    947,
@@ -218,12 +234,13 @@
    76
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_0ec6729e113cec26.png"
  },
  {
   "tpl": "subtitle",
-  "t0": 45.76,
-  "t1": 48.367,
+  "t0": 46.46,
+  "t1": 49.067,
   "box": [
    579,
    947,
@@ -231,7 +248,8 @@
    77
   ],
   "shot": null,
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_subtitle_14a722827bf41b76.png"
  },
  {
   "tpl": "title",
@@ -244,7 +262,8 @@
    210
   ],
   "shot": "s02",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_title_a6742a2bd6a48d1c.png"
  },
  {
   "tpl": "stamp",
@@ -257,7 +276,8 @@
    158
   ],
   "shot": "s03",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_stamp_b5e2da46c692120a.png"
  },
  {
   "tpl": "readout",
@@ -270,7 +290,8 @@
    186
   ],
   "shot": "s04",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_readout_c743ef47a33bcbd2.png"
  },
  {
   "tpl": "credit",
@@ -283,12 +304,13 @@
    26
   ],
   "shot": "s04",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_credit_b8bdc2a1aec87414.png"
  },
  {
   "tpl": "readout",
   "t0": 18.067,
-  "t1": 20.867,
+  "t1": 21.167,
   "box": [
    124,
    108,
@@ -296,7 +318,8 @@
    141
   ],
   "shot": "s05",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_readout_3eb58c9b5ac42d99.png"
  },
  {
   "tpl": "plate",
@@ -309,7 +332,8 @@
    120
   ],
   "shot": "s06",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_plate_09627aa688ab9920.png"
  },
  {
   "tpl": "person_label",
@@ -322,7 +346,8 @@
    92
   ],
   "shot": "s06",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_person_label_557553e01555a1a4.png"
  },
  {
   "tpl": "credit",
@@ -335,20 +360,22 @@
    26
   ],
   "shot": "s06",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_credit_5ab0cdc5f62f9244.png"
  },
  {
   "tpl": "credit",
   "t0": 31.2,
   "t1": 33.1,
   "box": [
-   1419,
+   1310,
    1029,
-   480,
+   589,
    29
   ],
   "shot": "s07",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_credit_afd0b224add80ead.png"
  },
  {
   "tpl": "person_label",
@@ -363,7 +390,8 @@
   "shot": "s08",
   "allow_over": [
    "lattice"
-  ]
+  ],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_person_label_c8c168cf737baba8.png"
  },
  {
   "tpl": "person_label",
@@ -378,7 +406,8 @@
   "shot": "s08",
   "allow_over": [
    "lattice"
-  ]
+  ],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_person_label_df56a6c482467892.png"
  },
  {
   "tpl": "keycard",
@@ -393,12 +422,13 @@
   "shot": "s08",
   "allow_over": [
    "lattice"
-  ]
+  ],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_keycard_2e7a9268b09218ab.png"
  },
  {
   "tpl": "endcard",
-  "t0": 49.367,
-  "t1": 53.267,
+  "t0": 50.067,
+  "t1": 53.967,
   "box": [
    0,
    0,
@@ -406,6 +436,157 @@
    1080
   ],
   "shot": "s10",
-  "allow_over": []
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_endcard_6bdf016ad8a002da.png"
+ },
+ {
+  "tpl": "scrim",
+  "t0": 0.293,
+  "t1": 4.427,
+  "box": [
+   543,
+   910,
+   835,
+   146
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_d1c6921ab9803769.png",
+  "alpha": 0.2
+ },
+ {
+  "tpl": "scrim",
+  "t0": 6.527,
+  "t1": 9.733,
+  "box": [
+   454,
+   909,
+   1013,
+   148
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_63e02b3f8ed19a8f.png",
+  "alpha": 0.25
+ },
+ {
+  "tpl": "scrim",
+  "t0": 10.993,
+  "t1": 16.6,
+  "box": [
+   499,
+   909,
+   922,
+   148
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_1ccb83084f7898c3.png",
+  "alpha": 0.35
+ },
+ {
+  "tpl": "scrim",
+  "t0": 16.927,
+  "t1": 20.167,
+  "box": [
+   425,
+   909,
+   1072,
+   148
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_7bd75a9575e3bd65.png",
+  "alpha": 0.55
+ },
+ {
+  "tpl": "scrim",
+  "t0": 21.027,
+  "t1": 23.027,
+  "box": [
+   665,
+   909,
+   591,
+   148
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_ce29662e2afb4303.png",
+  "alpha": 0.45
+ },
+ {
+  "tpl": "scrim",
+  "t0": 23.027,
+  "t1": 30.3,
+  "box": [
+   401,
+   909,
+   1119,
+   148
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_1cb2f0e769cc3b34.png",
+  "alpha": 0.5
+ },
+ {
+  "tpl": "scrim",
+  "t0": 31.16,
+  "t1": 33.26,
+  "box": [
+   542,
+   909,
+   836,
+   148
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_69472e76c1849c3d.png",
+  "alpha": 0.55
+ },
+ {
+  "tpl": "scrim",
+  "t0": 33.26,
+  "t1": 43.2,
+  "box": [
+   381,
+   909,
+   1159,
+   148
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_0552e1b3cdb26420.png",
+  "alpha": 0.5
+ },
+ {
+  "tpl": "scrim",
+  "t0": 44.26,
+  "t1": 45.767,
+  "box": [
+   658,
+   909,
+   604,
+   148
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_28718ecc6365e7a4.png",
+  "alpha": 0.3
+ },
+ {
+  "tpl": "scrim",
+  "t0": 46.46,
+  "t1": 49.067,
+  "box": [
+   446,
+   911,
+   1028,
+   144
+  ],
+  "shot": null,
+  "allow_over": [],
+  "png": "E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\overlays\\s_scrim_a5782e43cc994b79.png",
+  "alpha": 0.15
  }
 ]

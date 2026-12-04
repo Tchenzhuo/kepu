@@ -60,7 +60,7 @@
    "pairs": {}
   },
   "s05": {
-   "checked_frames": 75,
+   "checked_frames": 78,
    "placed": [
     {
      "prop": "skater",
@@ -76,7 +76,7 @@
    "pairs": {}
   },
   "s06h": {
-   "checked_frames": 21,
+   "checked_frames": 18,
    "placed": [
     {
      "prop": "faraday",
@@ -112,7 +112,7 @@
    "pairs": {}
   },
   "s09": {
-   "checked_frames": 51,
+   "checked_frames": 58,
    "placed": [
     {
      "prop": "shoeL",
@@ -123,17 +123,6 @@
      "prop": "shard",
      "on": "ice",
      "dz_mm": 7.08
-    }
-   ],
-   "pairs": {}
-  },
-  "s10": {
-   "checked_frames": 43,
-   "placed": [
-    {
-     "prop": "mascot",
-     "on": "floor",
-     "dz_mm": 1.0
     }
    ],
    "pairs": {}

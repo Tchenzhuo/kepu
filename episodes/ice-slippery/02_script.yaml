@@ -38,4 +38,4 @@ chapters:
     breath_after: 0.6
     lines:
       - {id: l17, text: 下次脚下一滑}
-      - {id: l18, text: 你踩到的 其实是一层看不见的“水”}
+      - {id: l18, text: 你踩到的 其实是一层看不见的“水”, hush_before: 0.7}

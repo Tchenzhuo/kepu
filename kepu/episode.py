@@ -53,6 +53,17 @@ class Episode:
                 oc.data = {**item, **{k: v for k, v in oc.data.items() if k not in item}}
                 keep.append(oc)
             sh.overlays = keep
+            for pr in sh.props:                 # prop textures ({tex, copy, data}) take their text from the same file
+                for k, v in pr.params.items():
+                    if isinstance(v, dict) and "tex" in v and v.get("copy"):
+                        item = self.onscreen.items.get(v["copy"])
+                        if item is None:
+                            self.copy_errors.append(f"{sh.id}.{pr.name}.{k}: copy key '{v['copy']}' not in {ONSCREEN_FILE}")
+                            continue
+                        clash = [f for f in item if f in v.get("data", {})]
+                        if clash:
+                            self.copy_errors.append(f"{sh.id}.{pr.name}.{k}: {clash} set both in the storyboard and in {ONSCREEN_FILE}")
+                        v["data"] = {**item, **{a: b for a, b in v.get("data", {}).items() if a not in item}}
 
     variant: str | None = None            # `build --style <id>` test builds: reports and video under variants/<id>/
     VARIANT_DIRS = ("qa", "10_out")
@@ -158,6 +169,8 @@ def lint_script(ep: Episode) -> list[dict]:
         for msg in ep.copy_errors:
             issues.append(dict(level="error", line="copy", msg=msg))
         referenced = {o.copy_ for s in ep.storyboard.shots for o in s.overlays if o.copy_} | set(ep.dropped_overlays)
+        referenced |= {v["copy"] for s in ep.storyboard.shots for p in s.props for v in p.params.values()
+                       if isinstance(v, dict) and "tex" in v and v.get("copy")}
         for k in ep.dropped_overlays:
             issues.append(dict(level="info", line="copy", msg=f"overlay '{k}' dropped: the writer emptied its on-screen copy"))
         for sh in ep.storyboard.shots:

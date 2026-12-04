@@ -5,6 +5,8 @@
                                        [--style <modeling style id>]
   python -m kepu style-board episodes/<slug> [--styles a,b,c,d] [--shots s05,s06,s08,s04] [--at 0.62]
   python -m kepu styles                     list the modeling styles in library/modeling_styles
+  python -m kepu storyboard-draft episodes/<slug>      -> 05_storyboard.draft.yaml (never overwrites the storyboard)
+  python -m kepu setup-asr [--download] [--mirror] [--model-dir DIR]   check / fetch the Whisper listen-back model
   python -m kepu draft  episodes/<slug> [--targets facts,treatment,script] [--feedback ...] [--no-sandbox] [--dry-run]
   python -m kepu polish episodes/<slug> --feedback "<the user's words>" [--targets script,onscreen] [--no-sandbox]
 Stages are cached by content hash; re-running after an edit only redoes what changed.
@@ -26,13 +28,13 @@ from .cache import Ledger
 from .episode import Episode, lint_script
 from .overlays import OverlayRenderer
 from . import modeling_style
-from .render3d import render_shot, resolve_cameras
+from .render3d import resolve_cameras
 from .timeline import build_timeline
 from .tts import synth_lines
 
 STAGES = ["lint", "tts", "timeline", "style", "probe", "render", "compose", "qa"]
 # tool contract: exit codes (a gate that could not run is NOT a pass)
-EXIT = dict(ok=0, build=1, lint=2, asr=3, readcheck=4, master=5, qa=6, nocheck=7, collision=8)
+EXIT = dict(ok=0, build=1, lint=2, asr=3, readcheck=4, master=5, qa=6, nocheck=7, collision=8, treatment=9)
 
 
 class GateFailure(Exception):
@@ -131,7 +133,18 @@ def provenance_report(ep: Episode, allow_manual: bool) -> dict:
 
 
 def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[str] | None, style_at=(0.62,),
-          soft_gates: bool = False, allow_manual_copy: bool = False, style_override: str | None = None):
+          soft_gates: bool = False, allow_manual_copy: bool = False, style_override: str | None = None,
+          render_workers: int = 2, web_workers: int = 3):
+    """One build per episode at a time: `<episode>/.build.lock` holds the PID (V2 5.1)."""
+    from .locks import PidLock
+    with PidLock(Path(ep_dir).resolve() / ".build.lock", f"episode {Path(ep_dir).name}"):
+        return _build(ep_dir, until, quality, allow_draft, only, style_at, soft_gates, allow_manual_copy, style_override,
+                      render_workers, web_workers)
+
+
+def _build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[str] | None, style_at=(0.62,),
+           soft_gates: bool = False, allow_manual_copy: bool = False, style_override: str | None = None,
+           render_workers: int = 2, web_workers: int = 3):
     t_start = time.time()
     ep = Episode(ep_dir)
     L = Ledger()
@@ -147,6 +160,7 @@ def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[
     ep.path("qa", "lint.json").write_text(json.dumps(issues, ensure_ascii=False, indent=1), encoding="utf-8")
     gate("lint", not errs, f"{len(errs)} lint error(s)", False, gates)      # lint is never soft
     provenance_report(ep, allow_manual_copy)
+    # (Phase D snapshot: the Phase E treatment gate is not part of this build)
     if until == "lint":
         return
     draft = check_gates(ep, quality, allow_draft)
@@ -184,14 +198,25 @@ def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[
             return
         if until == "style":
             print("== style frames (G3)")
-            outs = []
+            from .render3d import render_shots
+            from .render_web import render_web_shot
+            from .schemas import shot_engine
+            items, fsel = [], {}
             for sh, cam in zip(ep.storyboard.shots, cams):
                 if only and sh.id not in only:
                     continue
                 sp = spans[sh.id]
-                fs = [max(1, min(sp["frames"], int(sp["frames"] * u))) for u in style_at]
-                d = render_shot(sh, cam, sp, tl, style, "style", rroot, ov, L, only_frames=fs)
-                outs += [(f"{sh.id}@{u:.2f}", sh.type, d / f"f_{f:05d}.jpg") for u, f in zip(style_at, fs)]
+                fsel[sh.id] = [max(1, min(sp["frames"], int(sp["frames"] * u))) for u in style_at]
+                if shot_engine(sh) == "blender":
+                    items.append((sh, cam, sp, fsel[sh.id]))
+            dirs_s = render_shots(items, tl, style, "style", rroot, ov, L, render_workers)
+            outs = []
+            for sh in ep.storyboard.shots:
+                if sh.id not in fsel:
+                    continue
+                d = dirs_s.get(sh.id) or render_web_shot(sh, spans[sh.id], tl, style, "style", rroot, L, web_workers,
+                                                         only_frames=fsel[sh.id])
+                outs += [(f"{sh.id}@{u:.2f}", sh.type, d / f"f_{f:05d}.jpg") for u, f in zip(style_at, fsel[sh.id])]
             sheet = ep.path("qa", "style_frames.jpg")
             style_sheet(outs, sheet)
             print(f"  -> {sheet}")
@@ -224,12 +249,19 @@ def build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list[
         gate("collision", not coll["clips"], f"{npairs} 3D clipping pair(s), see qa/collision.json", soft_gates, gates)
         if until == "probe":
             return
-        print(f"== render ({quality})")
-        dirs = {}
-        for sh, cam in zip(ep.storyboard.shots, cams):
-            if only and sh.id not in only:
-                continue
-            dirs[sh.id] = render_shot(sh, cam, spans[sh.id], tl, style, quality, rroot, ov, L)
+        from .render3d import render_shots
+        from .render_web import render_web_shot
+        from .schemas import shot_engine
+        eng = {sh.id: shot_engine(sh) for sh in ep.storyboard.shots}
+        print(f"== render ({quality}; blender x{render_workers}, web x{web_workers}): "
+              + ", ".join(f"{k}={v}" for k, v in eng.items()))
+        sel = [(sh, cam) for sh, cam in zip(ep.storyboard.shots, cams) if not only or sh.id in only]
+        dirs = render_shots([(sh, cam, spans[sh.id], None) for sh, cam in sel if eng[sh.id] == "blender"], tl, style,
+                            quality, rroot, ov, L, render_workers)
+        for sh, _ in sel:
+            if eng[sh.id] == "web":
+                dirs[sh.id] = render_web_shot(sh, spans[sh.id], tl, style, quality, rroot, L, web_workers)
+        dirs = {sh.id: dirs[sh.id] for sh, _ in sel}             # storyboard order
         if until == "render" or only:
             return
         from .compose import compose
@@ -292,12 +324,20 @@ def main(argv=None):
     b.add_argument("--allow-manual-copy", action="store_true",
                    help="acknowledge copy files that were not written by the agy writer (recorded in the QA report)")
     b.add_argument("--style", default=None, help="swap the modeling style for a test build (outputs in variants/<id>/)")
+    b.add_argument("--render-workers", type=int, default=2, help="Blender shots rendered in parallel (V2 5.1)")
+    b.add_argument("--web-workers", type=int, default=3, help="browser processes per web-engine shot (3..6)")
     sb = sub.add_parser("style-board", help="render the same shots in every modeling style -> qa/modeling_style_board.jpg")
     sb.add_argument("episode")
     sb.add_argument("--styles", default="")
     sb.add_argument("--shots", default="")
     sb.add_argument("--at", type=float, default=0.62)
     sub.add_parser("styles", help="list the modeling styles")
+    sd = sub.add_parser("storyboard-draft", help="draft 05_storyboard.draft.yaml from brief, treatment, script, timeline and style")
+    sd.add_argument("episode")
+    sa = sub.add_parser("setup-asr", help="check (and with --download fetch) the faster-whisper listen-back model")
+    sa.add_argument("--download", action="store_true", help="download the model if it is missing (about 480 MB)")
+    sa.add_argument("--mirror", action="store_true", help="download through https://hf-mirror.com")
+    sa.add_argument("--model-dir", default=None, help="use / download into this folder instead of the HF cache")
     for name, targets, help_ in (("draft", "facts,treatment,script", "first draft of facts, treatment and narration by agy"),
                                  ("polish", "script,onscreen", "revise copy by agy from the user's feedback")):
         w = sub.add_parser(name, help=help_)
@@ -318,6 +358,15 @@ def main(argv=None):
             st = modeling_style.load(sid)
             print(f"{sid:26s} {st.name}  -  {st.description}")
         return
+    if a.cmd == "storyboard-draft":
+        from .storyboard_draft import write_draft
+        out, rep = write_draft(Path(a.episode))
+        print(f"-> {out}")
+        print(f"-> {rep}")
+        return
+    if a.cmd == "setup-asr":
+        from .asr_check import setup_asr
+        sys.exit(setup_asr(a.download, a.mirror, a.model_dir))
     if a.cmd == "style-board":
         from .style_board import build_board
         build_board(Path(a.episode), [s for s in a.styles.split(",") if s] or None, [s for s in a.shots.split(",") if s] or None, a.at)
@@ -327,10 +376,17 @@ def main(argv=None):
             ap.error(f"--style: unknown modeling style '{a.style}' (have {modeling_style.available()})")
         try:
             build(Path(a.episode), a.until, a.quality, a.allow_draft, [s for s in a.only.split(",") if s] or None,
-                  tuple(float(x) for x in a.style_at.split(",")), a.soft_gates, a.allow_manual_copy, a.style)
+                  tuple(float(x) for x in a.style_at.split(",")), a.soft_gates, a.allow_manual_copy, a.style,
+                  max(1, a.render_workers), max(1, min(6, a.web_workers)))
         except GateFailure as e:
             print("BUILD BLOCKED " + str(e), file=sys.stderr)
             sys.exit(e.code)
+        except Exception as e:
+            from .locks import LockError
+            if isinstance(e, LockError):
+                print("BUILD BLOCKED [lock] " + str(e), file=sys.stderr)
+                sys.exit(EXIT["build"])
+            raise
 
 
 if __name__ == "__main__":
