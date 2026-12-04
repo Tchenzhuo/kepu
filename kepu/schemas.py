@@ -31,11 +31,17 @@ TIER_BY_TYPE = {"ESTAB_WIDE": "macro", "ENV_AERIAL": "macro", "ARCH_HALL": "macr
 
 # ----------------------------------------------------------------------------- brief / facts
 class Voice(BaseModel):
-    provider: Literal["edge"] = "edge"
+    # V2 6.3: pluggable TTS backends (kepu/tts.py PROVIDERS). edge = Edge-TTS (default, free, word boundaries);
+    # kokoro_local = offline Kokoro-82M; gemini_tts / openai_compatible = commercial expressive voices.
+    provider: Literal["edge", "kokoro_local", "gemini_tts", "openai_compatible"] = "edge"
     voice_id: str = "zh-CN-YunxiNeural"
     rate: str = "+0%"
     pitch: str = "+0Hz"
     max_internal_pause: float = 0.22   # compress TTS comma/space pauses to this (s)
+    model: Optional[str] = None        # backend model id (gemini / openai_compatible) or Kokoro language code
+    endpoint: Optional[str] = None     # openai_compatible: base URL of the /v1/audio/speech server
+    api_key_env: Optional[str] = None  # name of the environment variable holding the API key (never the key)
+    instructions: Optional[str] = None # delivery direction for backends that take one (tone, pace)
 
 
 class Brand(BaseModel):

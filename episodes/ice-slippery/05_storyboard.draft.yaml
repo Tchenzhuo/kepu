@@ -1,0 +1,487 @@
+# Storyboard DRAFT (python -m kepu storyboard-draft) - review, tune, then rename to 05_storyboard.yaml.
+# modeling style: tabletop_miniature_v2 (art bible: library/modeling_styles/tabletop_miniature_v2/STYLE.md)
+# overlay/texture text: copy keys only - ask the agy writer for: s02.title, s05.dial_face, s05.readout, s08.person_label, s09.person_label, s10.doc_page, s10.credit, s11.keycard, s14.endcard
+shots:
+- id: s01
+  type: POV_CLOSE
+  lines:
+  - l01
+  - l02
+  set: night_street
+  camera:
+    start:
+      pos:
+      - 0.0
+      - -0.6
+      - 1.45
+      look_at:
+      - 0.0
+      - 0.9
+      - 0.0
+      lens: 90
+  props:
+  - kind: ice_patch
+    name: ice
+    at:
+    - 0.08
+    - 1.45
+    - 0.0
+    params:
+      radius: 0.6
+      aspect: 1.6
+      seed: 5
+  - kind: shoe
+    name: shoeL
+    at:
+    - -0.14
+    - 0.15
+    - 0.0
+    params:
+      color:
+      - 0.55
+      - 0.1
+      - 0.07
+    place_on: ground
+  post:
+    pov: true
+- id: s02
+  type: TITLE_CARD
+  lines:
+  - l03
+  set: stage
+  camera:
+    start:
+      pos:
+      - 0
+      - -2.8
+      - 0.9
+      look_at:
+      - 0
+      - 0.4
+      - 0.4
+      lens: 42
+  web:
+    tpl: backdrop
+    data:
+      level: 0.8
+      seed: 5
+  overlays:
+  - tpl: title
+    copy: s02.title
+    at: 0.15
+    data:
+      x: 150
+      y: 330
+- id: s03
+  type: PROP_METAPHOR
+  lines:
+  - l04
+  set: dark_desk
+  camera:
+    start:
+      pos:
+      - 0.3
+      - -0.62
+      - 0.3
+      look_at:
+      - 0.0
+      - 0.1
+      - 0.07
+      lens: 90
+  props:
+  - kind: ice_block
+    name: block
+    at:
+    - 0.0
+    - 0.1
+    - 0.0
+    params:
+      size:
+      - 0.12
+      - 0.12
+      - 0.1
+    place_on: desk
+- id: s04
+  type: PROP_METAPHOR
+  lines:
+  - l05
+  set: dark_desk
+  camera:
+    start:
+      pos:
+      - 0.3
+      - -0.62
+      - 0.3
+      look_at:
+      - 0.0
+      - 0.1
+      - 0.07
+      lens: 90
+  props:
+  - kind: ice_block
+    name: block
+    at:
+    - 0.0
+    - 0.1
+    - 0.0
+    params:
+      size:
+      - 0.12
+      - 0.12
+      - 0.1
+    place_on: desk
+- id: s05
+  type: DATA_PROP
+  lines:
+  - l06
+  - l07
+  set: dark_desk
+  camera:
+    start:
+      pos:
+      - 0.25
+      - -0.55
+      - 0.32
+      look_at:
+      - 0.0
+      - 0.12
+      - 0.12
+      lens: 90
+  props:
+  - kind: gauge
+    name: gauge
+    at:
+    - 0.0
+    - 0.12
+    - 0.0
+    params:
+      radius: 0.12
+      value: 0.5
+      face:
+        tex: dial_face
+        copy: s05.dial_face
+        w: 1024
+        h: 1024
+      tilt:
+      - 70
+      - 0
+      - 0
+    place_on: desk
+  overlays:
+  - tpl: readout
+    copy: s05.readout
+    at: line:l07
+    data:
+      x: 180
+      y: 170
+- id: s06
+  type: PROP_METAPHOR
+  lines:
+  - l08
+  set: dark_desk
+  camera:
+    start:
+      pos:
+      - 0.3
+      - -0.62
+      - 0.3
+      look_at:
+      - 0.0
+      - 0.1
+      - 0.07
+      lens: 90
+  props:
+  - kind: ice_block
+    name: block
+    at:
+    - 0.0
+    - 0.1
+    - 0.0
+    params:
+      size:
+      - 0.12
+      - 0.12
+      - 0.1
+    place_on: desk
+- id: s07
+  type: ARCH_HALL
+  lines:
+  - l09
+  set: grand_library_lab
+  transition_in: fade_black
+  audio_lead: 0.3
+  scale_tier: macro
+  camera:
+    start:
+      pos:
+      - 0.4
+      - -7.5
+      - 2.7
+      look_at:
+      - 0.0
+      - 10.0
+      - 3.4
+      lens: 24
+    end:
+      pos:
+      - 0.15
+      - -2.0
+      - 1.95
+      look_at:
+      - 0.0
+      - 7.2
+      - 1.3
+      lens: 28
+    ease: out
+- id: s08
+  type: CHAR_STAGE
+  lines:
+  - l10
+  - l11
+  set: stage
+  camera:
+    start:
+      pos:
+      - 0.0
+      - -2.2
+      - 0.75
+      look_at:
+      - 0.0
+      - 0.4
+      - 0.35
+      lens: 42
+  props:
+  - kind: peg_doll
+    name: person
+    at:
+    - 0.0
+    - 0.4
+    - 0.0
+    params:
+      height: 0.32
+      hat: top
+      hair: sides
+    place_on: floor
+  overlays:
+  - tpl: person_label
+    copy: s08.person_label
+    at: line:l10
+    data:
+      x: 1380
+      y: 560
+- id: s09
+  type: CHAR_STAGE
+  lines:
+  - l12
+  set: stage
+  camera:
+    start:
+      pos:
+      - 0.0
+      - -2.2
+      - 0.75
+      look_at:
+      - 0.0
+      - 0.4
+      - 0.35
+      lens: 42
+  props:
+  - kind: peg_doll
+    name: person
+    at:
+    - 0.0
+    - 0.4
+    - 0.0
+    params:
+      height: 0.32
+      hat: top
+      hair: sides
+    place_on: floor
+  overlays:
+  - tpl: person_label
+    copy: s09.person_label
+    at: line:l12
+    data:
+      x: 1380
+      y: 560
+- id: s10
+  type: DOC_ON_DESK
+  lines:
+  - l13
+  set: dark_desk
+  set_params:
+    pool_at:
+    - 0.0
+    - 0.05
+    dust: true
+  camera:
+    start:
+      pos:
+      - 0.1
+      - -0.3
+      - 0.62
+      look_at:
+      - 0.1
+      - 0.06
+      - 0.0
+      lens: 90
+    focus: paper
+  props:
+  - kind: panel
+    name: paper
+    at:
+    - 0.0
+    - 0.03
+    - 0.0
+    params:
+      size:
+      - 0.21
+      - 0.297
+      bend: 0.004
+      image:
+        tex: doc_page
+        copy: s10.doc_page
+        w: 1240
+        h: 1754
+    place_on: desk
+  overlays:
+  - tpl: credit
+    copy: s10.credit
+    at: 0.2
+- id: s11
+  type: MICRO_VIEW
+  lines:
+  - l14
+  - l15
+  set: void_micro
+  camera:
+    start:
+      pos:
+      - 0.2
+      - -3.2
+      - 1.6
+      look_at:
+      - 0.0
+      - 0.0
+      - 0.6
+      lens: 50
+  props:
+  - kind: lattice
+    name: lattice
+    at:
+    - 0.0
+    - 0.0
+    - 0.0
+    params:
+      n:
+      - 9
+      - 6
+      - 5
+      spacing: 0.28
+      free_layers: 2
+      value: 0.6
+  transition_in: dissolve
+  overlays:
+  - tpl: keycard
+    copy: s11.keycard
+    at: line:l15
+    data:
+      x: 1160
+      y: 300
+- id: s12
+  type: PROP_METAPHOR
+  lines:
+  - l16
+  set: dark_desk
+  camera:
+    start:
+      pos:
+      - 0.3
+      - -0.62
+      - 0.3
+      look_at:
+      - 0.0
+      - 0.1
+      - 0.07
+      lens: 90
+  props:
+  - kind: ice_block
+    name: block
+    at:
+    - 0.0
+    - 0.1
+    - 0.0
+    params:
+      size:
+      - 0.12
+      - 0.12
+      - 0.1
+    place_on: desk
+- id: s13
+  type: POV_CLOSE
+  lines:
+  - l17
+  - l18
+  set: night_street
+  camera:
+    start:
+      pos:
+      - 0.0
+      - -0.6
+      - 1.45
+      look_at:
+      - 0.0
+      - 0.9
+      - 0.0
+      lens: 90
+  props:
+  - kind: ice_patch
+    name: ice
+    at:
+    - 0.08
+    - 1.45
+    - 0.0
+    params:
+      radius: 0.6
+      aspect: 1.6
+      seed: 5
+  - kind: shoe
+    name: shoeL
+    at:
+    - -0.14
+    - 0.15
+    - 0.0
+    params:
+      color:
+      - 0.55
+      - 0.1
+      - 0.07
+    place_on: ground
+  post:
+    pov: true
+- id: s14
+  type: END_CARD
+  lines: []
+  set: stage
+  min_dur: 4.2
+  transition_in: fade_black
+  camera:
+    start:
+      pos:
+      - 0
+      - -2.8
+      - 0.9
+      look_at:
+      - 0
+      - 0.4
+      - 0.4
+      lens: 42
+  web:
+    tpl: backdrop
+    data:
+      level: 0.85
+      seed: 11
+  overlays:
+  - tpl: endcard
+    copy: s14.endcard
+    at: 0.3

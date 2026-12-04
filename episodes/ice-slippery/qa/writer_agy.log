@@ -14,3 +14,57 @@ exit: 0
 
 --- stderr ---
 
+
+===== 2026-12-04T09:53:07 =====
+cmd: ["C:\\Users\\Lenovo\\AppData\\Local\\agy\\bin\\agy.EXE", "-p", "请严格以 UTF-8 读取并执行 E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\agy_script_task.md 中的全部联网核查与写作任务，完成后直接写入指定目标文件，不要输出多余寒暄。", "--model", "gemini-4-carbon-high", "--effort", "high", "--mode", "accept-edits", "--add-dir", "E:\\claude code\\video\\kepu\\episodes\\ice-slippery", "--dangerously-skip-permissions", "--print-timeout", "15m", "--sandbox"]
+cwd: E:\claude code\video\kepu\episodes\ice-slippery
+seconds: 907.4
+exit: 3
+--- stdout ---
+
+--- stderr ---
+[agy] print timeout after 15m0s with turn in progress; returning partial output
+error: print timeout after 15m0s with the turn still in progress; the response is partial
+AGY_ERROR: {"short_error":"print timeout after 15m0s with the turn still in progress; the response is partial","status":"DEADLINE_EXCEEDED","retryable":false,"reason":"print_timeout"}
+
+
+===== 2026-12-04T10:28:19 =====
+cmd: ["C:\\Users\\Lenovo\\AppData\\Local\\agy\\bin\\agy.EXE", "-p", "请严格以 UTF-8 读取并执行 E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\agy_script_task.md 中的全部联网核查与写作任务，完成后直接写入指定目标文件，不要输出多余寒暄。", "--model", "gemini-4-carbon-high", "--effort", "high", "--mode", "accept-edits", "--add-dir", "E:\\claude code\\video\\kepu\\episodes\\ice-slippery", "--dangerously-skip-permissions", "--print-timeout", "35m", "--sandbox"]
+cwd: E:\claude code\video\kepu\episodes\ice-slippery
+seconds: 2070.3
+exit: 0
+--- stdout ---
+### 变更摘要
+
+1. **[02b_onscreen.yaml](file:///E:/claude%20code/video/kepu/episodes/ice-slippery/02b_onscreen.yaml)**
+   - **文献核查与替换（`s07.doc_page` / `s07.credit` / `s10.endcard.refs`）**：经 Crossref、OpenAlex 与 Europe PMC 交叉核实，`01_facts.yaml` 原引现代文献中 Rosenberg 2005（[Physics Today](https://doi.org/10.1063/1.2169444)）与 Slater & Michaelides 2019（[Nat. Rev. Chem.](https://doi.org/10.1038/s41570-019-0080-8)）均为保留版权（All rights reserved），Weber et al. 2018（[J. Phys. Chem. Lett.](https://doi.org/10.1021/acs.jpclett.8b01188)）为 `CC BY-NC-ND`；按规则改选同一研究团队发表的开放获取综述 Nagata Y. et al., *"The Surface of Ice under Equilibrium and Nonequilibrium Conditions"*, *Accounts of Chemical Research* 52(4):1006–1015, 2019（[DOI: 10.1021/acs.accounts.8b00615](https://doi.org/10.1021/acs.accounts.8b00615)，[Europe PMC6727213](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6727213/fullTextXML) 核实为 ACS AuthorChoice `CC BY` 开放许可）。
+   - **`s07.doc_page`**：填入真实期刊名与年月、完整标题与作者列表、卷期页码与 DOI、原文 Conspectus 连续逐字摘录（881 字符 ≤ 900 字符上限）、与 `l13` 口播直接对应的高亮原句（`highlight`）及 `CC BY` 版权页脚，`source_id` 绑定 `src-nagata2019`。
+   - **`s07.credit` 与 `s10.endcard.refs`**：同步更新 `s07.credit` 角标为 Nagata et al. 2019，并在片尾 `refs` 增补该文献及核实后的 Faraday 1860 起始页码（`10:440`，[Proc. R. Soc. Lond.](https://doi.org/10.1098/rspl.1859.0082)）；`s10.endcard.credits` 与 `s02.title`（与 `l03` 口播同步，阅读检查通过）等其余全部 key 保持不变。
+
+2. **[SOURCES.jsonl](file:///E:/claude%20code/video/kepu/episodes/ice-slippery/SOURCES.jsonl)**
+   - 新建剧集版权台账（共 10 条 UTF-8 JSONL）：收录全部 5 篇核实文献（`src-rosenberg2005`、`src-faraday1860`、`src-slater2019`、`src-weber2018`、`src-nagata2019`，如实标注各自许可协议与 DOI 链接），以及 `voice`（Edge-TTS `zh-CN-YunxiNeural`）、`music`（[VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)，`CC0-1.0`）、`sfx`（程序合成）、`visual`（Blender 3D 程序重建）、`font`（[Noto Sans/Serif SC](https://github.com/notofonts/noto-cjk)，`SIL-OFL-1.1`）共 5 条非文献署名，所有 `credit_line` 均控制在 24 字以内。
+
+--- stderr ---
+
+
+===== 2026-12-04T10:38:35 =====
+cmd: ["C:\\Users\\Lenovo\\AppData\\Local\\agy\\bin\\agy.EXE", "-p", "请严格以 UTF-8 读取并执行 E:\\claude code\\video\\kepu\\episodes\\ice-slippery\\.cache\\agy_script_task.md 中的全部联网核查与写作任务，完成后直接写入指定目标文件，不要输出多余寒暄。", "--model", "gemini-4-carbon-high", "--effort", "high", "--mode", "accept-edits", "--add-dir", "E:\\claude code\\video\\kepu\\episodes\\ice-slippery", "--dangerously-skip-permissions", "--print-timeout", "30m", "--sandbox"]
+cwd: E:\claude code\video\kepu\episodes\ice-slippery
+seconds: 583.3
+exit: 0
+--- stdout ---
+### 变更摘要
+
+- **新增目标文件**：[01.5_treatment.md](file:///E:/claude%20code/video/kepu/episodes/ice-slippery/01.5_treatment.md)（UTF-8 编码，未改动任何其他文件）。
+- **联网事实核查与引用对齐**：交叉核实了克劳修斯-克拉珀龙压致熔点斜率（约 `−0.0074 ℃/atm`）、严寒冰面摩擦与 `1850 年 6 月 7 日` 法拉第皇家学会复冰实验（[Rosenberg 2005, Physics Today](https://physicstoday.aip.org/features/why-is-ice-slippery)；[Faraday 1860](https://doi.org/10.1098/rspl.1859.0082)），以及冰表面纳米级准液态层（QLL）与表层低配位水分子滚动润滑机制（[Slater & Michaelides 2019](https://discovery.ucl.ac.uk/id/eprint/10074321/)；[Nagata et al. 2019](https://doi.org/10.1021/acs.accounts.8b00615)；[Weber et al. 2018](https://ir.amolf.nl/pub/10003/)）。
+- **必备与推荐章节完整覆盖**：
+  1. **3 套候选叙事结构**（流言证伪侦探线 / 科学史编年线 / 微观晶格直入线）与**最终选型理由**（选定方案 A）；
+  2. **6 步强勾留开场**（精确映射 `l01–l08` / `s01–s05` 的感官代入、失衡刺痛、天问、立靶、算账反杀与主线切入）；
+  3. **量级具象换算表**（6 组核心数字配水深、轿车胎压、体温计最小刻度、冰箱冷冻室、头发丝直径等日常类比）；
+  4. **反常识因果桥**（逐条讲透压化失灵、严寒打滑、法拉第两冰贴合冻结、表面预融准液态层 4 处机制）；
+  5. **逐镜尺度与构图理由**（对齐 `s01–s10` 共 11 镜，完整覆盖“近—中—宏—微”四级景别与 `tabletop_miniature_v2` 光学构图）；
+  6. **三层声效设计表**（按章节/镜头细化环境声场、程序合成拟音卡点与 VSCO 2 CE 五段织体配乐）；
+  7. **刻意静音与 J/L-cut 规划**（含 `s06h`“1850年 伦敦”黑场先行 `0.3 s` J-cut、`l18` 前配乐压至 `−36 dB` 的 `0.7 s` 刻意静音及主和弦落点，另附 `s01` 末尾 `0.32 s` 黑场抽离）及**全片叙事与视听节拍表**。
+
+--- stderr ---
+

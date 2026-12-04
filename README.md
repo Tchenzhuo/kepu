@@ -39,6 +39,7 @@ blender: 'D:\blender.exe'
 | 6 | keepout（渲染前）+ 其余 QA：**字幕覆盖率 ≥ 85%**（首句口播到片尾卡，扣除章节呼吸与刻意静音，像素实测）、片长在目标区间（`00_brief.yaml` 的 `target_duration`，缺省为脚本估算 ±25%）、意外黑帧、同一音效 0.08 s 内重复、动作条、外挂字幕命名等 | 渲染前 / 合成后 |
 | 7 | 无法检查（例如本机没有 Whisper 模型）——**不算通过** | — |
 | 8 | collision（V2）：探针阶段逐帧 BVH 精确求交（网格先内缩 2 mm，贴合不算），道具两两之间、道具与支撑面（桌面/地面/舞台/桌子）之间；晶格分子按球体精确判定；`Shot.allow_intersect` 豁免设计上的嵌套；报告 `qa/collision.json`（物体对、帧、时间、穿入深度、修复建议） | 渲染前 |
+| 9 | treatment（V2）：`01.5_treatment.md` 缺少必备部分（见“导演前置与分镜草拟”），报告 `qa/treatment.json` | 构建开始 |
 
 ## 做一期新题目 = 写 5 个文件
 | 文件 | 内容 | 门禁 |
@@ -116,6 +117,15 @@ python -m kepu style-board episodes/ice-slippery                                
 - `Line.hush_before`（秒，≤ 3）：该句前插入一段刻意静音，配乐在 0.25 s 内滑到 −36 dB 并保持，下一句（配一个和弦落点）把音乐带回来；字幕覆盖率统计扣除这段静音。
 - 总混不再做二次慢速电平拉平；章节呼吸处配乐抬升 3 dB；QA 的 LRA 门禁改为 2.5–6.5 LU（响度 −14 ± 0.4 LUFS、TP ≤ −1.5 dBTP 不变）。
 - 配乐：每章以本织体的解决和弦收尾并延音进入呼吸段（不再机械截断循环），节奏声部提前一拍停；`turn` 章节开头和静音后的那句各有一个重音落点。配乐按章节缓存（`.cache/music/`），改一章或改一个音效不会重渲其他章节的乐器。
+
+## 配音后端与回听增强（V2）
+- `00_brief.yaml` 的 `voice.provider`：`edge`（默认，免费，带词边界）/ `kokoro_local`（离线 Kokoro-82M，需 `pip install kokoro` 与模型）/ `gemini_tts` / `openai_compatible`（`voice.endpoint`、`voice.model`，密钥放在 `voice.api_key_env` 指定的环境变量里，不写进文件）。统一输出 48 kHz 单声道 WAV；没有词边界的后端用 Whisper 的词时间戳回填（逐字对齐到原稿，`words_from: whisper`），`word:` 锚点照常可用。edge 的缓存 key 与 V1 完全一致，已有配音不会重合成。
+- ASR：繁→简先用 `zhconv`（若已安装），否则用内置约 1,600 字的对照表；数字按值比较，覆盖时刻（3:50 = 三点五十 = 3点50分，三点半 = 3:30）、量级（1.9万 = 一万九千）与百分数（30% = 百分之三十）；装了 `pypinyin` 时，同音字可按无声调拼音相似度通过。
+- `python -m kepu setup-asr`：检查回听模型是否可用；`--download` 才会下载（约 480 MB，`--mirror` 走 hf-mirror.com，`--model-dir` 指定目录；也可用 `KEPU_ASR_MODEL_DIR` 或 `kepu.local.yaml` 的 `asr_model_dir` 指向已有模型）。
+
+## 导演前置与分镜草拟（V2）
+- 构建前检查 `01.5_treatment.md`（导演阐述，agy 撰写）：3 套候选叙事结构、最终选型理由、6 步开场、量级换算表、反常识因果桥、逐镜尺度与构图理由、三层声效表、至少 2 处刻意静音 / J-L-cut 规划。缺任何一项构建以退出码 9 停止（`qa/treatment.json`）。
+- `python -m kepu storyboard-draft episodes/<slug>`：按导演阐述、口播、事实表、时间轴、建模风格和 kit 现有的场景/道具，生成 `05_storyboard.draft.yaml`（不覆盖正式分镜）与说明 `qa/storyboard_draft.md`：台词分镜、镜头类型（标题/史实大景/人物/文献/数据/微观/第一人称/片尾）、至少 1 个宏观建立镜头并 J-cut 进入、道具一律 `place_on` 接地、焦段取风格焦段带中值、标题与片尾走 web 引擎、叠层只写 `copy:` key（文字仍交给 agy，说明里列出需要的 key）。
 
 ## 场景与道具词汇（`blender/kit.py`，可扩充）
 场景 `dark_desk / night_street / stage / room / void_micro`；

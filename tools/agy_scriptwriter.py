@@ -68,13 +68,8 @@ CONTEXT_FILES = ["00_brief.yaml", "01_facts.yaml", "01.5_treatment.md", "02_scri
 OPEN_LICENSES = ("CC-BY", "CC BY", "CC0", "PUBLIC DOMAIN", "PD", "CC-BY-SA", "CC BY-SA")   # verbatim excerpts allowed
 BANNED_PUNCT = "，。；：！"
 COVERAGE_MIN = 0.85
-TREATMENT_REQUIRED = {   # heading keyword -> what it is (the four the writer must always deliver)
-    "候选叙事结构": "3 套候选叙事结构 + 最终选型理由",
-    "开场": "6 步强勾留开场",
-    "量级": "量级具象换算表（每个关键数字配生活类比）",
-    "因果桥": "反常识因果桥（每个实验/反转一句话机制）",
-}
-TREATMENT_RECOMMENDED = {"逐镜": "逐镜构图理由", "节拍": "节拍表", "声效": "三层声效设计表"}
+from kepu.treatment import REQUIRED as TREATMENT_REQUIRED   # noqa: E402  V2 7.1: the rules `kepu build` enforces
+TREATMENT_RECOMMENDED = {"节拍": "节拍表"}
 
 
 class PolicyError(RuntimeError):
@@ -234,7 +229,7 @@ facts:
     note: 补充说明（可选）
     status: draft
 ```
-01.5_treatment.md 必须包含以下章节（标题含这些关键词）：{"、".join(TREATMENT_REQUIRED.values())}；建议同时包含：{"、".join(TREATMENT_RECOMMENDED.values())}。
+01.5_treatment.md 必须包含以下章节（标题含括号里的关键词）：{"、".join(f"{v}（{k}）" for k, v in TREATMENT_REQUIRED.items())}；建议同时包含：{"、".join(TREATMENT_RECOMMENDED.values())}。候选结构至少 3 套（列表或“方案 A/B/C”），开场 6 步逐条编号，量级表与三层声效表用 markdown 表格，刻意静音 / J-L-cut 规划至少写出 2 处（写明在哪一句前后、多长、为什么）。
 
 02_script.yaml：
 ```yaml
@@ -455,11 +450,9 @@ def writer_lint(ep_dir: Path, targets: list[str], before: dict[str, str | None] 
         issues += sources_lint(ep_dir, raw["sources"], raw.get("onscreen"))
     if "treatment" in targets and raw["treatment"] is not None:
         heads = "\n".join(l for l in raw["treatment"].splitlines() if l.lstrip().startswith("#"))
-        for kw, what in TREATMENT_REQUIRED.items():
-            if kw not in heads:
-                issues.append(dict(level="error", file=TARGET_FILES["treatment"], line=None, msg=f"缺少章节：{what}"))
-        if "选型" not in raw["treatment"]:
-            issues.append(dict(level="error", file=TARGET_FILES["treatment"], line=None, msg="缺少最终选型理由"))
+        from kepu.treatment import check as treatment_check
+        for msg in treatment_check(raw["treatment"]):
+            issues.append(dict(level="error", file=TARGET_FILES["treatment"], line=None, msg=msg))
         for kw, what in TREATMENT_RECOMMENDED.items():
             if kw not in heads:
                 issues.append(dict(level="warn", file=TARGET_FILES["treatment"], line=None, msg=f"建议补充章节：{what}"))

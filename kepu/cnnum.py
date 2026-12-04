@@ -18,7 +18,11 @@ BIG = {"万": 10 ** 4, "亿": 10 ** 8}
 APPROX = "几多余来"
 CN_CHARS = "".join(DIG) + "".join(UNIT) + "".join(BIG) + "点"
 _CN_RUN = re.compile(rf"(零下|负)?(?:([百千万])分之)?([{CN_CHARS}]+)([{APPROX}])?")
-_AR_RUN = re.compile(r"(零下|负)?([-−])?(\d+(?:\.\d+)?)\s*([%‰])?(几|多|余)?")
+_AR_RUN = re.compile(r"(零下|负)?([-−])?(\d+(?:\.\d+)?)\s*([万亿])?\s*([%‰])?(几|多|余)?")
+# clock times (V2 6.3): 3:50 / 3：50 / 3点50(分) / 三点五十(分) / 三点半 / 十点整 -> ("t", hour, minute). A Chinese
+# 点 phrase is a time only when its minute part could not be decimal digits (contains 十, ends in 分, or 半/整).
+_AR_TIME = re.compile(r"(\d{1,2})\s*[:：]\s*(\d{2})|(\d{1,2})点(\d{1,2})分?")
+_CN_TIME = re.compile(r"([零〇一二两三四五六七八九十]+)点(半|整|[零〇一二三四五六七八九十]*十[零〇一二三四五六七八九]?分?|[零〇一二三四五六七八九]+分)")
 
 
 def cn_int(s: str) -> int:
@@ -64,14 +68,29 @@ def number_spans(text: str) -> list:
     """(start, end, value) on the NFKC text, in reading order (bare 一 excluded, value 1 kept here)."""
     t = unicodedata.normalize("NFKC", text)
     out, spans = [], []
+    for m in _AR_TIME.finditer(t):
+        hh, mm = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        out.append((m.start(), m.end(), ("t", float(int(hh)), float(int(mm)))))
+        spans.append((m.start(), m.end()))
+    for m in _CN_TIME.finditer(t):
+        if any(a <= m.start() < b for a, b in spans):
+            continue
+        mp = m.group(2)
+        minute = 30 if mp == "半" else 0 if mp == "整" else cn_int(mp.rstrip("分"))
+        out.append((m.start(), m.end(), ("t", float(cn_int(m.group(1))), float(minute))))
+        spans.append((m.start(), m.end()))
     for m in _AR_RUN.finditer(t):
+        if any(a <= m.start() < b for a, b in spans):
+            continue
         neg = bool(m.group(1) or m.group(2))
         v = float(m.group(3)) * (-1 if neg else 1)
-        if m.group(4) == "%":
+        if m.group(4):                                          # 1.9万 = 19000 (V2 6.3 magnitude equivalence)
+            v *= BIG[m.group(4)]
+        if m.group(5) == "%":
             v /= 100
-        elif m.group(4) == "‰":
+        elif m.group(5) == "‰":
             v /= 1000
-        out.append((m.start(), m.end(), ("~", v, "几") if m.group(5) else v))
+        out.append((m.start(), m.end(), ("~", v, "几") if m.group(6) else v))
         spans.append((m.start(), m.end()))
     for m in _CN_RUN.finditer(t):
         if any(a <= m.start() < b for a, b in spans):
@@ -97,5 +116,5 @@ def number_spans(text: str) -> list:
 def same_numbers(expected: str, got: str) -> tuple[bool, list, list]:
     """Do two texts contain the same numbers (as a multiset, by value)?"""
     a, b = numbers(expected), numbers(got)
-    key = lambda v: (1, v[1], v[2]) if isinstance(v, tuple) else (0, round(v, 9), "")
+    key = lambda v: (1, str(v[0]), round(float(v[1]), 9), str(v[2])) if isinstance(v, tuple) else (0, "", round(v, 9), "")
     return sorted(map(key, a)) == sorted(map(key, b)), a, b

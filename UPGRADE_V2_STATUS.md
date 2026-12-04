@@ -8,7 +8,7 @@
 | B 防穿模与接触、宏观大景（模块二、三） | ✅ 2026-12-04 完成 |
 | C 建模风格模块（模块四） | ✅ 2026-12-04 完成 |
 | D 双引擎渲染、画质/音频门禁（模块五、六.1–6.2） | ✅ 2026-12-04 完成 |
-| E 多后端 TTS、ASR 增强、导演前置与分镜草拟（模块六.3、七） | 未开始 |
+| E 多后端 TTS、ASR 增强、导演前置与分镜草拟（模块六.3、七） | ✅ 2026-12-04 完成 |
 
 ## Phase A（模块一）
 
@@ -120,5 +120,16 @@
 
 测试：`tests/test_phaseD.py` 14 项（web 引擎真实渲染与缓存、PID 锁、J/L-cut 与刻意静音的时间轴、混音闪避、乐句收尾与章节缓存、LRA 门禁、亮度一致性、托底与对比度、台账署名、文献页模板）；`test_core` 的“台词必须在本镜头内开始”放宽为允许 J-cut 提前量。
 
-## 恢复计划
-2026-12-04 定时任务进行中（用户要求：先完成全部剩余 Phase，最后全部完成后再一次性上传 GitHub；中途只做本地提交）。Phase B、C、D 已本地提交；下一步 Phase E 最终构建、升级报告，然后一次性推送。
+## Phase E（模块六.3、七）
+- **TTS 后端接口**（`kepu/tts.py`）：`TTSProvider` + 注册表，`edge`（默认）/ `kokoro_local` / `gemini_tts` / `openai_compatible`；`Voice` 新增 `model`、`endpoint`、`api_key_env`（只写环境变量名，不写密钥）、`instructions`。统一输出 48 kHz 单声道 WAV；非 edge 后端用 ffmpeg 实现 `rate`/`pitch`；没有词边界的后端用 Whisper 词时间戳逐字对齐回填（实测 l07/l12 与 Edge 自带词边界的中位误差 0.04 s）。edge 的缓存 key 固定为 V1 的版本号，18 句已有配音全部命中、无需重合成。商用后端缺密钥或地址时明确报错，不会静默换后端。
+- **ASR 增强**（`kepu/asr_check.py`、`kepu/cnnum.py`、`kepu/t2s_table.py`）：繁→简优先 `zhconv`，未安装时用内置约 1,600 字对照表；数字等价覆盖时刻（3:50 = 三点五十 = 3点50分，三点半 = 3:30）、量级（1.9万 = 一万九千）、百分数（30% = 百分之三十），“零点零零三”仍按小数；装了 `pypinyin` 时同音字可按无声调拼音相似度通过（方法记为 `pinyin`）；`word_times()` 提供逐字时间；`python -m kepu setup-asr` 检查模型，`--download` 才下载（`--mirror` 走 hf-mirror.com，`--model-dir`、`KEPU_ASR_MODEL_DIR`、`kepu.local.yaml asr_model_dir` 指定已有模型）。本机检查结果：模型就绪，没有下载任何东西。
+- **导演前置**（`kepu/treatment.py`）：构建开始即检查 `01.5_treatment.md` 的 8 项必备内容，缺项退出码 9（`qa/treatment.json`）；agy 的文案 Lint 用同一套规则。ice-slippery 原本没有导演阐述，已交 agy（gemini-4-carbon-high，沙箱，583 s）按现有口播与分镜补写（`01.5_treatment.md`，9 节），如实记录了 s06h 的 0.3 s J-cut 与 l18 前 0.7 s 刻意静音。**需要用户过目。**
+- **分镜草拟**（`kepu/storyboard_draft.py`，`python -m kepu storyboard-draft`）：读简报/风格、导演阐述、口播、事实表、时间轴与 kit 现有场景道具，规则化生成 `05_storyboard.draft.yaml`（不覆盖正式分镜）+ `qa/storyboard_draft.md`。在 ice-slippery 上自动得到的 14 镜结构与人工分镜基本一致：第一人称开场 → 标题卡（web）→ 数据道具 → 1850 讲堂宏观建立镜头（J-cut 进入）→ 法拉第人物 → 桌面文献 → 微观晶格 → 第一人称结尾 → 片尾卡（web）；道具全部 `place_on`，焦段取风格焦段带中值，叠层只写 `copy:` key 并列出需要 agy 写的 9 个 key。
+
+### 最终构建（完整代码，不加 `--soft-gates`，exit 0，`episodes/ice-slippery/qa/phaseE_final_build.log`）
+- 导演阐述门禁通过；ASR 用新代码对 18 句全部重听：18/18 通过、数字全部一致（10 句文字一致，8 句同音字经强制比对）；渲染全部命中缓存，整次构建 93 s；QA 22/22，指标与 Phase D 相同（见升级报告）。
+
+测试：`tests/test_phaseE.py` 21 项（edge key 不变、无词边界后端的回填与语速、商用后端报错、繁简、11 组数字等价、逐字对齐插值、真实 Whisper 词时间、setup-asr、导演阐述检查与构建门禁、分镜草拟）；全量 **120 项通过**。
+
+## 收尾
+全部五个阶段已完成并本地提交，升级报告见 [UPGRADE_V2_REPORT.md](UPGRADE_V2_REPORT.md)。

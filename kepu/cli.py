@@ -160,7 +160,13 @@ def _build(ep_dir: Path, until: str, quality: str, allow_draft: bool, only: list
     ep.path("qa", "lint.json").write_text(json.dumps(issues, ensure_ascii=False, indent=1), encoding="utf-8")
     gate("lint", not errs, f"{len(errs)} lint error(s)", False, gates)      # lint is never soft
     provenance_report(ep, allow_manual_copy)
-    # (Phase D snapshot: the Phase E treatment gate is not part of this build)
+    from .treatment import check_episode                                   # V2 7.1: director's treatment first
+    tprob = check_episode(ep.root)
+    print("== treatment " + ("ok" if not tprob else "INCOMPLETE"))
+    for p_ in tprob:
+        print(f"  !! {p_}")
+    ep.path("qa", "treatment.json").write_text(json.dumps(dict(problems=tprob), ensure_ascii=False, indent=1), encoding="utf-8")
+    gate("treatment", not tprob, f"01.5_treatment.md incomplete: {tprob}", soft_gates, gates)
     if until == "lint":
         return
     draft = check_gates(ep, quality, allow_draft)
